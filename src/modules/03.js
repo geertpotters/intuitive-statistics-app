@@ -50,9 +50,9 @@ EXP['3.3'] = {
   },
   read: s => [['r', n2(s.m.r), 'ink'], ['p', pfmt(s.m.f.p[1])], ['say', labs('3.3')(s.p.how === 'give' ? (s.m.f.p[1] < .05 ? 'yes' : 'no') : 'open')]],
   r(p) {
-    const how = p.how, z = how === 'hold' ? 'rep(0.4, n)   # only regions that are equally rural' : 'rnorm(n)', c = 'sqrt(1 - 0.92^2) * rnorm(n)';
+    const how = p.how, z = how === 'hold' ? 'rep(0.4, n)' : 'rnorm(n)', c = 'sqrt(1 - 0.92^2) * rnorm(n)';
     const L = { z: [`       storks = ${how === 'give' ? 'rnorm(n),   # we decide' : `0.92 * rurality + ${c},`}`, `       births = 0.92 * rurality + ${c})`], xy: ['       storks = rnorm(n),', '       births = 0.72 * storks + 0.69 * rnorm(n))'], yx: how === 'give' ? ['       births = rnorm(n),', '       storks = rnorm(n))   # we decide'] : ['       births = rnorm(n),', '       storks = 0.72 * births + 0.69 * rnorm(n))'], luck: ['       storks = rnorm(n),', '       births = rnorm(n))'] }[p.world];
-    return HEAD(1) + R('n <- 20   # regions', `regions <- tibble(rurality = ${z}) |>`, '  mutate(' + L[0].trim(), '         ' + L[1].trim(), '', 'cor.test(~ storks + births, data = regions)', '', 'ggplot(regions, aes(storks, births, size = rurality)) +', '  geom_point(colour = "orange")').replace('rarely', '');
+    return HEAD(1) + R(how === 'hold' ? 'n <- 20   # regions, all equally rural' : 'n <- 20   # regions', `regions <- tibble(rurality = ${z}) |>`, '  mutate(' + L[0].trim(), '         ' + L[1].trim(), '', 'cor.test(~ storks + births, data = regions)', '', 'ggplot(regions, aes(storks, births, size = rurality)) +', '  geom_point(colour = "orange")');
   }
 };
 

@@ -625,6 +625,137 @@ LANG.en = {
       why: 'The Poisson model takes the extra variation for signal. Its intervals are too narrow, so it raises the alarm far more often than the 5% it promises.',
       tries: ['Compare the two standard errors at θ = 2, and again at θ = 20. What happens to the deviance divided by its degrees of freedom?', 'Set the rate ratio to 1 and run 500 studies with θ = 1, and again with θ = 100. When may you trust the Poisson model?', 'Go back to θ = 2 and a rate ratio of 1.5. How many plates does the negative binomial model need to find the effect in most studies?'],
       find: 'The Poisson model assumes that the variance equals the mean. You can check this cheaply: the residual deviance divided by its degrees of freedom should be close to 1, and a much larger value is a warning. The negative binomial model adds one parameter, θ, and the variance becomes λ + λ²/θ (with λ for the mean). When θ is small, the Poisson model gives standard errors that are far too small, and finds effects that do not exist. When θ is large, the extra term vanishes and the two models agree. With few plates the negative binomial model also exceeds 5% a little, since θ itself has to be estimated from the data.'
+    },
+    '10.1': {
+      tab: 'Batches', title: 'The signature that was a calendar',
+      lead: 'Twenty-four samples, of which twelve are treated, go through the sequencer in two runs. The second run reads differently from the first, as machines do. Decide which samples go into which run, or tap a tube to move it.',
+      params: { lay: 'Layout', eff: 'True effect of the treatment', bat: 'Difference between the runs' }, opts: { lay: { week: 'As they came in', random: 'By lot', block: 'Half of each group per run' } }, acts: { again: 'Take other samples' },
+      reads: { true: 'True effect', one: 'Estimate, run ignored', two: 'Estimate, run in the model', say: 'This layout' },
+      lab: { run: 'Run {n}', at: 'Treated sample {n}, move to the other run', ac: 'Control sample {n}, move to the other run', hint: 'Tap a tube to move it to the other run.', y: 'Expression', c: 'control', t: 'treated', stuck: 'cannot be computed', v: { stuck: 'cannot be rescued', single: 'uses one run only', even: 'is balanced', uneven: 'is uneven, but can be corrected' } },
+      q: 'All treated samples were in run 1 and all controls in run 2. How do you correct for the run afterwards?',
+      o: ['Put the run into the model', 'You cannot', 'Subtract the mean of each run'], a: 1,
+      why: 'Treated and "run 1" are the same samples. Any difference between them can come from either, and the data contain nothing to tell the two apart.',
+      tries: ['Start with the samples as they came in, and compare the estimate with the truth. Then turn the difference between the runs around.', 'Move one single treated tube to the other run. What becomes possible?', 'Choose half of each group per run. Does it still matter how large the difference between the runs is?', 'Let the lot decide a few times. Is the layout always balanced?'],
+      find: 'If the run and the treatment coincide, no analysis can separate them, and the study is lost, however many genes you measured. If both groups appear in both runs, the difference between the runs becomes a nuisance that you can put into the model. A lot usually takes care of that, and blocking (half of each group in every run) guarantees it. Both cost you nothing but a little thought before you start.'
+    },
+    '10.2': {
+      tab: 'True n', title: 'Twenty-four wells, how many mice?',
+      lead: 'You have money for 24 wells. Do you use 24 mice with one well each, or 3 mice with 8 wells each? Each cluster in the left graph is one mouse.',
+      params: { wells: 'Wells per mouse', sa: 'Standard deviation between mice', sw: 'Standard deviation between wells of one mouse' }, acts: { again: 'Repeat the measurement' },
+      reads: { a: 'Number of mice', real: 'True standard error of the mean', claim: 'Standard error if you count wells', k: 'You are really' },
+      lab: { x: 'Mouse', y: 'Measured value', wx: 'Wells per mouse', se: 'Standard error of the mean', kreal: 'the truth', kclaim: 'what you believe if every well counts', times: '{k} times as uncertain' },
+      q: 'You always measure 24 wells. Which plan gives the most precise mean?',
+      o: ['1 mouse, 24 wells', '3 mice, 8 wells each', '24 mice, 1 well each'], a: 2,
+      why: 'The mice differ from each other, and only more mice can average that out. More wells per mouse only average out the noise of the measurement.',
+      tries: ['Go from 1 to 24 wells per mouse, and follow both lines in the right graph.', 'Set the variation between mice to 0. Do the two kinds of replicates still differ?', 'Make the wells very noisy (4) and the mice nearly equal (0.5). When do technical replicates pay off?'],
+      find: 'The wells are technical replicates: they tell you more about the same mouse. The mice are biological replicates, and your conclusion is about mice. If you count wells, you obtain a small standard error that you have not earned. Technical replicates are useful when the measurement itself is noisy, but average them per mouse before you do anything else. (In practice a mouse costs more than a well, so the best plan is often a compromise.)'
+    },
+    '10.3': {
+      tab: 'Blocking', title: 'Friday is not Monday',
+      lead: 'You can process eight plates per day, so your 24 plates take three days. And no two days are alike. How do you keep the days out of your result?',
+      params: { lay: 'Layout', inc: 'Day in the model', day: 'Difference between the days', eff: 'True effect of the treatment' }, opts: { lay: { block: 'Four of each per day', random: 'By lot over all days' }, inc: { no: 'No', yes: 'Yes' } }, acts: { again: 'Repeat the experiment' },
+      reads: { one: 'Effect, day ignored', two: 'Effect, day in the model', s: 'Residual standard deviation, without / with day', n: 'Treated plates per day' },
+      lab: { y: 'Measured value', yadj: 'Measured value, corrected for the day', d: 'day {n}', c: 'control', t: 'treated', bx: 'Effect of the treatment, with 95% interval', without: 'day ignored', with: 'day in the model' },
+      q: 'Every day you process four treated plates and four controls. You forget to put the day into the model. What happens?',
+      o: ['The estimate is badly wrong', 'The estimate is fine, but the interval is far too wide', 'Nothing'], a: 1,
+      why: 'Both groups share the good and the bad days, so the difference between them stays fair. But the variation between the days still counts as noise.',
+      tries: ['With four of each per day, switch the day in the model on and off. What happens to the estimate, and what to the interval?', 'Now assign all plates by lot. How are the treated plates spread over the days?', 'Set the difference between the days to 0. Does it hurt to have the day in the model?'],
+      find: 'A block is a group of units that resemble each other: one day, one plate, one tray. If every treatment occurs in every block, you compare like with like, and the model can remove the difference between the blocks from the noise. You then find effects that would otherwise drown. The rule of thumb: block what you know, and leave the rest to the lot.'
+    },
+    '10.4': {
+      tab: 'Interaction', title: 'It depends',
+      lead: 'A drug lowers the expression of a gene in normal cells. Does it do the same in cells with a mutation? You test all four combinations of genotype and drug.',
+      params: { ge: 'Effect of the mutation', dr: 'Effect of the drug in normal cells', ix: 'Interaction: extra effect of the drug in mutants', sd: 'Standard deviation', n: 'Cultures per combination' }, acts: { again: 'Repeat the experiment' },
+      reads: { e0: 'Effect of the drug, normal cells', e1: 'Effect of the drug, mutant cells', avg: 'Average effect of the drug', ix: 'Interaction' },
+      lab: { y: 'Expression', b0: 'without drug', b1: 'with drug', a0: 'normal cells', a1: 'mutant cells' },
+      q: 'The two lines in the graph run parallel. What does that mean?',
+      o: ['The drug has no effect', 'The drug has the same effect in both genotypes', 'The genotypes do not differ'], a: 1,
+      why: 'Parallel lines rise or fall by the same amount. The effect of the drug does not depend on the genotype, so there is no interaction.',
+      tries: ['Set the interaction to 0. What do the lines do, and what does its p-value do?', 'Set the effect of the drug to −3 and the interaction to 5. What happens to the average effect of the drug, and whom would that number help?', 'Reduce the number of cultures to 3. Can you still trust the picture?'],
+      find: 'Lines that are not parallel show an interaction: the effect of one factor depends on the other. Then the average effect is a poor summary, as in the starting situation, where the drug lowers the expression in normal cells and does nothing in the mutant. So report the interaction first. You only see it because you tested all combinations. Had you tested the drug on normal cells alone, you would have missed the story. Module 13 goes further into this.'
+    },
+    '11.1': {
+      tab: 'Best view', title: 'Turn until it is longest',
+      lead: 'Two measurements per sample give a cloud. Turn the blue axis: every point casts its shadow on it. In which direction do the shadows spread most?',
+      params: { deg: 'Direction of the axis (degrees)', r: 'Correlation between the two measurements' }, acts: { pc: 'Show or hide the principal components', again: 'Take other samples' },
+      reads: { now: 'Variance along your axis', share: 'Share of the total', rest: 'Left over, at a right angle', best: 'First principal component' },
+      lab: { pic: 'A cloud of points with a rotating axis', deg: 'Direction (degrees)', var: 'Variance along the axis', kd: 'sample', kp: 'its shadow on the axis', hid: 'hidden' },
+      q: 'The two measurements are strongly correlated. How much of the variation can one single axis show?',
+      o: ['Exactly half', 'Most of it', 'Nothing'], a: 1,
+      why: 'If the two go together, the cloud is long and narrow. An axis along its length catches nearly everything.',
+      tries: ['Turn the axis until the variance is as large as possible, then show the principal components.', 'Read the variance along the best direction and at a right angle to it. What is their sum, and does it ever change?', 'Set the correlation to 0. Is one direction still much better than the others?'],
+      find: 'The first principal component is the direction in which the data spread most. The second one stands at a right angle to it and takes what is left. Turning the axes loses nothing, since the total variance stays the same. You only lose something when you drop the components that contribute little, and that is a bargain when the measurements are correlated. It works in the same way with 4 or 20 000 dimensions, only we cannot draw it any more.'
+    },
+    '11.2': {
+      tab: 'Scores', title: 'Nobody told it about the species',
+      lead: 'Four measurements on each of 150 irises, or 500 genes in 40 samples. PCA squeezes them into one flat picture, without knowing which flower or patient is which.',
+      params: { data: 'Data', lab: 'Show the groups', sh: 'Genes: shift in tumours', k: 'Genes: how many differ' }, opts: { data: { iris: 'Iris flowers', genes: 'Genes (simulated)' }, lab: { no: 'No', yes: 'Yes' } }, acts: { again: 'Simulate other genes' },
+      reads: { p1: 'Variation in PC1', p2: 'Variation in PC1 and PC2 together', n95: 'Components needed for 95%', top: 'Top ten genes of PC1 that really differ' },
+      lab: { pic: 'Scores of the samples', scree: 'Share of the variation', load: 'Loadings', gene: 'Gene', gload: 'Weight in PC1 (absolute loading)', h: 'healthy', t: 'tumour', kg: 'gene that really differs' },
+      q: 'In the gene data, PC1 and PC2 show only about 15% of the variation. Is the picture useless?',
+      o: ['Yes, 85% is missing', 'No, the groups can still stand out clearly', 'Only if PC1 is below 10%'], a: 1,
+      why: 'Most of the variation is noise that each gene has for itself. What many genes share ends up in the first component.',
+      tries: ['Look at the irises without the groups. How many groups would you see? Then show them.', 'Take the genes and lower the shift step by step. When do the groups melt together?', 'Which genes weigh most in PC1? And if only 5 genes differ?', 'Compare the bar charts of both data sets. Where is the elbow?'],
+      find: 'The scores are the positions of your samples in the new picture: samples close together resemble each other. The loadings tell you which measurements make up a component. The bar chart (the scree plot) shows how much each component contributes. PCA found the groups without being told, and that makes it a fine way to explore your data. But it is not a test, and a gap that you see is a hypothesis for the next experiment.'
+    },
+    '11.3': {
+      tab: 'Scaling', title: 'Whoever shouts loudest',
+      lead: 'The same irises, but you may choose the unit of one measurement: the petal length. The flowers do not change by a hair.',
+      params: { unit: 'Unit of the petal length (the others stay in cm)', sc: 'Scale every variable first' }, opts: { unit: { m: 'm', cm: 'cm', mm: 'mm', um: 'µm' }, sc: { no: 'No', yes: 'Yes' } }, acts: {},
+      reads: { sd: 'Standard deviations of the four variables', p1: 'Variation in PC1', w: 'Part of PC1 made up by the petal length' },
+      lab: { pic: 'Scores of the flowers', load: 'Weight in PC1 (absolute loading)' },
+      q: 'You express the petal length in micrometres instead of centimetres, without scaling. What becomes PC1?',
+      o: ['The same as before', 'Nearly only the petal length', 'Nearly only the other three'], a: 1,
+      why: 'The numbers become 10 000 times larger, and so does their standard deviation. PCA looks for variance, and it finds it there.',
+      tries: ['Go through the four units without scaling. In which unit does the petal length disappear?', 'In micrometres, PC1 shows 100% of the variation. Is that good news?', 'Now switch the scaling on, and go through the units again.'],
+      find: 'PCA follows the variance, and the variance depends on the unit. Without scaling, the variable with the largest numbers wins, whether it is interesting or not. Scaling divides every variable by its own standard deviation, so that all of them start as equals and the unit no longer matters. Only leave it out if all variables have the same unit and you want the ones that vary more to count for more.'
+    },
+    '11.4': {
+      tab: 'Batch or biology', title: 'Who is shouting?',
+      lead: 'Forty samples, healthy and tumour, went through two sequencing runs. The picture shows two neat groups. But groups of what?',
+      params: { bat: 'Shift between the runs (61 genes)', bio: 'Shift between healthy and tumour (50 genes)', col: 'Colour by', lay: 'Layout' }, opts: { col: { group: 'Tissue', batch: 'Run' }, lay: { cross: 'Both tissues in both runs', same: 'Each tissue in its own run' } }, acts: { again: 'Take other samples' },
+      reads: { g1: 'PC1 / PC2 explained by the tissue (R²)', b1: 'PC1 / PC2 explained by the run (R²)', say: 'PC1 follows' },
+      lab: { pic: 'Scores of the samples', h: 'healthy', t: 'tumour', r1: 'run 1', r2: 'run 2', batch: 'the run', bio: 'the tissue', none: 'neither of them clearly', same: 'both, and you cannot tell which' },
+      q: 'The samples form two clear groups along PC1. What do you do first?',
+      o: ['Write the paper', 'Colour the points by run, day, and plate', 'Test all genes'], a: 1,
+      why: 'PC1 shows the largest source of variation, whatever it may be. Before you call it biology, rule out the calendar.',
+      tries: ['Look at the picture coloured by tissue. Then colour it by run.', 'Where does the tissue show up in the picture?', 'Remove the shift between the runs. What does PC1 follow now?', 'Give each tissue its own run. Can any colour still help you?'],
+      find: 'PCA finds the loudest signal and does not know where it comes from. Here that is the run, and the biology only comes second. Colouring the picture by everything you know about the samples is a cheap check, and one of the best uses of PCA. If both tissues went through both runs, you can still correct for the run. If each tissue had its own run, the two are one and the same, and no picture or model can separate them (experiment 10.1).'
+    },
+    '12.1': {
+      tab: 'Seeds', title: 'Chance, but the same chance every time',
+      lead: 'You simulate the weight of 24 mice and test the difference. Then a colleague runs your script. Will they get the same p-value? Press the button twice.',
+      params: { set: 'set.seed() at the top', seed: 'Seed', extra: 'An extra random step before the simulation' }, opts: { set: { no: 'No', yes: 'Yes' }, extra: { no: 'No', yes: 'Yes' } }, acts: { go: 'Run the script', clear: 'Clear the table' },
+      reads: { n: 'Runs in the table', same: 'Last two runs identical' },
+      lab: { start: 'Nothing has been run yet.', run: 'Run', seed: 'Seed', first: 'First three weights', diff: 'Difference', now: 'last one', ago: '{n} before', none: 'none', cap: 'Your runs, the latest one on top', key: 'Shaded: runs with exactly the same outcome. An asterisk marks a run with the extra random step.', yes: 'yes', no: 'no' },
+      q: 'Two people run the same script with the same seed. What do they get?',
+      o: ['Similar numbers', 'Exactly the same numbers', 'Different numbers, since it is random'], a: 1,
+      why: 'The computer calculates its random numbers from the seed. The same start gives the same series, to the last decimal.',
+      tries: ['Run the script three times without a seed, then three times with one.', 'Use another seed. Is your result right for one seed and wrong for another?', 'Keep the seed and add the extra random step. Why is a seed alone not enough?'],
+      find: 'A seed fixes the series of random numbers, so that everyone who runs the script gets your numbers. That holds as long as the script and the versions of the software stay the same: one extra random step shifts everything after it. So keep the whole script under version control and note the versions (sessionInfo() in R, or the package renv). And a warning: do not try seeds until the p-value pleases you. That is fishing again.'
+    },
+    '12.2': {
+      tab: 'Gene names', title: 'The gene that became a date',
+      lead: 'You type gene names into a spreadsheet, and the program wants to be helpful. Look at what remains in the cells.',
+      params: { how: 'Format of the column', new: 'Gene names' }, opts: { how: { general: 'General (as usual)', late: 'Text, set afterwards', text: 'Text, set beforehand' }, new: { old: 'Old names', new: 'New names' } }, acts: { clear: 'Remove my own names' },
+      reads: { bad: 'Names damaged' },
+      lab: { typed: 'You typed', cell: 'The cell contains', what: 'What happened', ok: 'nothing', date: 'read as a date', num: 'read as a number', cap: 'One column of a spreadsheet', own: 'Try a name of your own, and press Enter:' },
+      q: 'SEPT2 has turned into 2-Sep. You now change the format of the column to text. What do you see?',
+      o: ['SEPT2', '2-Sep', 'A number such as 46267'], a: 2,
+      why: 'The cell no longer holds the text that you typed. It holds a date, and a spreadsheet stores a date as a count of days.',
+      tries: ['Change the format to text afterwards. Can you still find out which gene it was?', 'Type a few codes from your own work: samples, strains, plots.', 'Switch to the new gene names. Whose behaviour had to change, that of the program or that of the biologists?'],
+      find: 'With its usual settings, a spreadsheet replaces what you typed by what it thinks you meant, and it does not tell you. Nobody can restore the original afterwards. Such errors were found in a considerable part of the gene lists published with papers, and in 2020 several genes even received another name because of them. (Recent versions of some programs allow you to switch this off.) Set the format before you enter anything, or better: let a script read the original file, so that every change is written down and can be checked.'
+    },
+    '12.3': {
+      tab: 'Tidy data', title: 'Tidy up your table first',
+      lead: 'Four plants on two kinds of soil, measured on three days. Whoever typed this table understands it perfectly. R does not. Carry out the four repairs, in any order you like.',
+      params: {}, acts: { reset: 'Make a mess again' }, reads: { rows: 'Rows × columns', obs: 'Measurements per row', plot: 'Can you plot it?' },
+      lab: { cap: 'The table as it is now', dead: 'dead?', day: 'Day', height: 'Height (cm)', chalk: 'chalk', sand: 'sand', one: 'one', three: 'three', can: 'yes, in one line of code', cannot: 'not yet', todo: 'Still to repair: {n}. The graph appears when the table is tidy.', fix: { fill: 'Fill in the empty cells: every row says which soil', miss: 'Write what is missing as NA, not as a remark', unit: 'One unit, and put it in the name of the column', long: 'One row per measurement, with the day as a variable' } },
+      q: 'The heights stand in three columns: day 7, day 14, and day 21. What is wrong with that?',
+      o: ['Nothing, it saves space', 'The day is a variable, but it is hidden in the names of the columns', 'There should be more days'], a: 1,
+      why: 'You want to put the day on the axis of a graph or into a model, and for that it needs a column of its own.',
+      tries: ['Carry out the repairs one by one. Which one changes the shape of the table?', 'One plant was measured in millimetres. Would you have noticed that in a table of 4 000 rows?', 'Which piece of information do you lose when "dead?" becomes NA, and where would you write it down?'],
+      find: 'In a tidy table every variable has a column, every observation a row, and every cell one value. Such a table goes straight into a graph or a model. Everything that a human being understands at a glance (an empty cell that means "same as above", a unit between the numbers, a remark) is a riddle for a computer. Collect your data in this form from the start, and write a short list next to it that explains every column: its name, its meaning, and its unit.'
     }
   }
 };

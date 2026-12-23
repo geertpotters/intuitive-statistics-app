@@ -15,7 +15,7 @@ EXP['6.1'] = {
   },
   drag(s, id, px, py) { s.m[id] = Math.round(hold(back(s.m.P, px, py)[1], -55, 615)); s.m.best = false; },
   read(s) { const { x, y, l, r } = s.m, b1 = (r - l) / 27, b0 = l - 14 * b1, f = S.ols(x, y), q = (a, b) => S.sum(x.map((v, i) => (y[i] - a - b * v) ** 2)), mine = q(b0, b1), best = q(f.b0, f.b1), L = labs('6.1'); return [['line', `${neg(f0(b0))} ${b1 < 0 ? '−' : '+'} ${f1(Math.abs(b1))} × ${L('len')}`, 'blue'], ['mine', f0(mine), 'orange'], ['over', mine < best * 1.0005 ? L('min') : L('more', { p: mine > 20 * best ? '> 1900' : f0(100 * (mine / best - 1)) })]]; },
-  r: (p, s) => R('library(tidyverse)', '', `fish <- tibble(body_length = ${s ? vec(s.m.x) : 'c(20, 25, 30)'},`, `               clutch_size = ${s ? vec(s.m.y, 0) : 'c(250, 330, 400)'})`, '', 'fit <- lm(clutch_size ~ body_length, data = fish)', 'coef(fit)', 'sum(residuals(fit)^2)     # the smallest total any line can reach', '', 'ggplot(fish, aes(body_length, clutch_size)) +', '  geom_segment(aes(yend = fitted(fit)), colour = "orange") +', '  geom_point(size = 3) +', '  geom_smooth(method = "lm", formula = y ~ x, se = FALSE)')
+  r: (p, s) => R('library(tidyverse)', '', `fish <- tibble(body_length = ${s ? vec(s.m.x) : 'c(20, 25, 30)'},`, `               clutch_size = ${s ? vec(s.m.y, 0) : 'c(250, 330, 400)'})`, '', 'fit <- lm(clutch_size ~ body_length, data = fish)', 'coef(fit)', 'sum(residuals(fit)^2)     # the smallest total any line can reach', '', 'fish <- mutate(fish, on_line = fitted(fit))', 'ggplot(fish, aes(body_length, clutch_size)) +', '  geom_segment(aes(xend = body_length, yend = on_line), colour = "orange") +', '  geom_point(size = 3) +', '  geom_smooth(method = "lm", formula = y ~ x, se = FALSE)')
 };
 
 EXP['6.2'] = {
