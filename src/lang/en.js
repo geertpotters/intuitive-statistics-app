@@ -237,7 +237,7 @@ LANG.en = {
       o: ['It becomes smaller', 'It stays about 5%', 'It becomes larger'], a: 1,
       why: 'Larger samples make every interval narrower, and exactly so much narrower that 5% of them still miss. The confidence level sets that share, not the sample size.',
       tries: ['Go from 30 to 120 fish. What changes, and what does not?', 'Set the level to 50%, and then to 99%. What do you pay for more confidence?', 'Pick one interval with your finger and cover the line of the true mean. Could you tell whether it is one of the misses?'],
-      find: 'The 95% describes the method: if you repeat the study over and over, about 95% of the intervals contain the true value. It is no statement about your one interval, which either contains the truth or does not. In reality you have only that one, without the line of the true mean. The intervals that miss are no mistakes. They are the price of a method that works 95 times out of 100.'
+      find: 'The 95% describes the method: if you repeat the study over and over, about 95% of the intervals contain the true value. It is no statement about your one interval, which either contains the truth or does not. In reality you have only that one, without the line of the true mean. The intervals that miss are no mistakes. They are what you pay for a method that works 95 times out of 100.'
     },
     '4.2': {
       tab: 'p-value', title: 'How surprised should you be?',
@@ -851,7 +851,7 @@ LANG.en = {
       o: ['Find an effect in 5% of the experiments', 'Find an effect far more often than 5%', 'Never find an effect'], a: 1,
       why: 'One subject for whom everything works gives five successes at once. Such clusters look like an effect if you take them for five separate witnesses.',
       tries: ['Set the effect to 0 and the variation between subjects to 3, and simulate a few hundred experiments. How many false alarms does each model give?', 'Now set the variation between subjects to 0. Does the glmer() still differ from the glm()?', 'Watch the overdispersion while you change the variation between subjects. Do you recognize it from module 9?'],
-      find: 'A generalized mixed model combines module 9 with a random effect: yes or no data, in clusters. Outcomes of the same subject resemble each other, so the spread is larger than a binomial distribution allows. That is overdispersion, and here you know where it comes from. The random effect absorbs it and gives you honest intervals. (With only ten subjects even this model is somewhat too optimistic, so do not stare at a p-value of 0.04.) Its odds ratio is usually further from 1, since it applies to one subject instead of an average over all of them.'
+      find: 'A generalized mixed model combines module 9 with a random effect: yes or no data, in clusters. Outcomes of the same subject resemble each other, so the spread is larger than a binomial distribution allows. That is overdispersion, and here you know where it comes from. The random effect absorbs it and gives you honest intervals. (With only ten subjects even this model is too optimistic: about one false alarm in ten instead of one in twenty. So do not stare at a p-value of 0.04.) Its odds ratio is usually further from 1, since it applies to one subject instead of an average over all of them.'
     },
     '14.5': {
       tab: 'Fish or readings', title: 'No machine for making fish',

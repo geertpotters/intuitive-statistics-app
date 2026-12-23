@@ -1,8 +1,8 @@
 # Intuitive Statistics for Biologists: the app
 
-Interactive experiments that go with the course *Intuitive Statistics for Biologists*, for the web and for Android. Change a setting, watch what happens, and find out why. Each experiment also shows the matching R code (tidyverse).
+Interactive experiments that go with the course *Intuitive Statistics for Biologists*, for the web and for Android. The website is at https://geertpotters.github.io/intuitive-statistics-app/. Change a setting, watch what happens, and find out why. Each experiment also shows the matching R code (tidyverse).
 
-This is a pilot with modules 1 (Thinking statistically in biology) and 9 (Generalized linear models). All data are simulated. The app asks for no permissions, works offline and records nothing.
+There are 72 experiments, spread over the 16 modules of the course. The data are simulated, except for three classical data sets that come with R (`PlantGrowth`, `iris` and `anscombe`). The app asks for no permissions, works offline and records nothing.
 
 ## Installing on Android
 
@@ -25,14 +25,16 @@ The key is stored as two repository secrets, `SIGNING_KEY_BASE64` and `SIGNING_K
 ## Changing the app
 
 - **Texts:** `src/lang/en.js`. For a translation, copy that file to `uk.js`, `nl.js`, `fr.js` or another language, translate it, and add the code to `LANGS` in `build.mjs`. The app then shows a language menu.
-- **Experiments:** `src/experiments.js`, one entry per experiment. A learner's own data (CSV) can later be fed in at `run()`.
-- **Calculations:** `src/stats.js`. Drawing: `src/plot.js`.
+- **Experiments:** `src/modules/`, one file per module with one entry per experiment. `src/experiments.js` explains the parts of an entry and holds what the modules share. A learner's own data (CSV) can later be fed in at `run()`.
+- **Calculations:** `src/stats.js` and `src/models.js`. Drawing: `src/plot.js`.
 
 ## Checks
 
 | Command | What it checks |
 |---|---|
 | `node test/dump.cjs out && Rscript test/check.R out` | Model fits against `glm()` and `MASS::glm.nb()`, and random settings. It also writes the R code that the app shows, so that you can run it. |
+| `node test/models.cjs m.R && Rscript m.R` | Tests, regression, ANOVA, PCA, mixed models and survival against R (needs the packages lme4 and survival). |
+| `node test/clicks.cjs` | Presses every button of every experiment on a phone screen (needs Playwright). |
 | `node test/shots.cjs` | Script errors and overflow, on a wide and a narrow screen (needs Playwright). Screenshots go to `/tmp/shots`. |
 | `node test/site.cjs` | The website version: shared settings, back button, offline use (needs Playwright). |
 
@@ -40,6 +42,9 @@ The key is stored as two repository secrets, `SIGNING_KEY_BASE64` and `SIGNING_K
 
 - The lake in 1.1 holds 300 perch instead of 20 000, so that you can see each of them.
 - In 1.3, the net prefers heavy fish gradually. In the book, the mesh lets everything under a kilogram through.
+- In 13.3 the nutrient has three levels instead of two, because Tukey has nothing to correct with one comparison per watering.
+- In 14.3 every fish is measured both with and without the drug. A response per fish cannot be estimated if each fish gets only one treatment.
+- 16.3 shows the mean next to the median, because the bootstrap interval for the median of 5 values hardly falls short.
 - The app draws other random numbers than R, so the estimates differ from the printed ones while the settings are the same.
 
 ## Licence

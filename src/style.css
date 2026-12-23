@@ -77,3 +77,4 @@ path.line.thin{stroke-width:1.5}path.line.red{stroke:var(--no)}.pt.red{fill:var(
 .pt.empty{fill:var(--bg);stroke:var(--soft);stroke-width:1.5}.k.empty{background:var(--bg);border:1.5px solid var(--soft)}
 .k.drop{border-radius:0;width:22px;height:0;background:none;border-top:2px dashed var(--soft)}
 .pt.hollow{fill:var(--bg);stroke:var(--ink);stroke-width:3}.band.blue{fill:var(--blue);fill-opacity:.15}.band.orange{fill:var(--orange);fill-opacity:.18}
+.bar.red{fill:var(--no)}

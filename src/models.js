@@ -57,7 +57,11 @@ Object.assign(S, {
     const W = w => k * S.simpson(z => S.dnorm(z) * (ph(z) - ph(z - w)) ** (k - 1), -7, 7, 100);
     return Math.max(0, 1 - S.overScale(s => W(q * s), v));
   },
-  qtukey: (p, k, v) => { let lo = 0, hi = 60; for (let i = 0; i < 26; i++) { const m = (lo + hi) / 2; S.ptukeyu(m, k, v) > 1 - p ? lo = m : hi = m; } return (lo + hi) / 2; },
+  qtukey(p, k, v) { /* by the Illinois rule; the same quantile is often asked again */
+    const key = [p, k, v].join(), C = S.QT || (S.QT = {}); if (C[key]) return C[key]; const f = q => S.ptukeyu(q, k, v) - (1 - p); let side = 0, a = 0, fa = p, b = 5, fb = f(5); while (fb > 0) { a = b; fa = fb; b *= 2; fb = f(b); }
+    for (let i = 0; i < 40 && b - a > 1e-7; i++) { const c = (a * fb - b * fa) / (fb - fa), fc = f(c); if (Math.abs(fc) < 1e-10) { a = b = c; break; } if (fc > 0) { a = c; fa = fc; fb = side === 1 ? fb / 2 : fb; side = 1; } else { b = c; fb = fc; fa = side === -1 ? fa / 2 : fa; side = -1; } }
+    return C[key] = (a + b) / 2;
+  },
   /* power of a two-sample t-test with n per group, as power.t.test() */
   power(n, d, sd, a = 0.05) { const v = 2 * n - 2, c = S.qt(1 - a / 2, v), L = d / sd * Math.sqrt(n / 2); return S.overScale(s => 1 - S.pnorm(c * s - L), v, 120); },
   powerN(d, sd, pw = 0.8, a = 0.05) { let lo = 2, hi = 1e6; if (S.power(2, d, sd, a) >= pw) return 2; while (hi / lo > 1.00001) { const m = Math.sqrt(lo * hi); S.power(m, d, sd, a) < pw ? lo = m : hi = m; } return hi; },
