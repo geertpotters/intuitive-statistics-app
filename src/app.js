@@ -99,7 +99,7 @@ document.addEventListener('click', e => {
   else if (b.dataset.act) { if (b.dataset.act === 'again') S0.seed++; E.run(b.dataset.act, S0); paint(); if (b.dataset.act === 'again') keep(); }
   else if (b.dataset.o) {
     const a = T(`exp.${S0.id}.a`), good = +b.dataset.o === a;
-    document.querySelectorAll('.opt').forEach((x, i) => { x.classList.toggle('yes', i === a); x.classList.toggle('no', x === b && !good); x.setAttribute('aria-pressed', x === b); });
+    document.querySelectorAll('.predict .opt').forEach((x, i) => { x.classList.toggle('yes', i === a); x.classList.toggle('no', x === b && !good); x.setAttribute('aria-pressed', x === b); });
     $('.why').innerHTML = `<b>${good ? U('right') : U('wrong')}</b> ${esc(T(`exp.${S0.id}.why`))}`;
   }
   else if (b.id === 'copy') copy($('#rcode').textContent, b);

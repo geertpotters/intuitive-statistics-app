@@ -3,8 +3,8 @@
 EXP['10.1'] = {
   params: { lay: { opts: ['week', 'random', 'block'], def: 'week' }, eff: { min: 0, max: 3, step: 0.25, def: 1 }, bat: { min: -4, max: 4, step: 0.5, def: 2 } }, acts: ['again'],
   run(act, s) {
-    const g = S.rng(s.seed + 1000), t = many(24, i => +(i >= 12)), m = s.m; m.e = many(24, () => g.norm()); m.t = t; m.noise = m.e;
-    if (s.p.lay === 'week') m.run = t.map(v => 1 - v); else if (s.p.lay === 'random') { const r = S.shuffle(many(24, i => +(i >= 12)), g); m.run = r; } else m.run = t.map((_, i) => i % 2); EXP['10.1'].fit(s);
+    const g = S.rng(s.seed + 1000), t = many(24, i => +(i >= 12)), m = s.m, key = s.p.lay + s.seed, moved = m.key === key; m.e = many(24, () => g.norm()); m.t = t; m.key = key;
+    if (moved) { /* keep the tubes that were moved by hand */ } else if (s.p.lay === 'week') m.run = t.map(v => 1 - v); else if (s.p.lay === 'random') { const r = S.shuffle(many(24, i => +(i >= 12)), g); m.run = r; } else m.run = t.map((_, i) => i % 2); EXP['10.1'].fit(s);
   },
   fit(s) { const m = s.m, { eff, bat } = s.p; m.y = m.t.map((v, i) => 10 + eff * v + bat * m.run[i] + m.e[i]); m.one = S.lm(m.y, m.t); const c = new Set(m.t.map((v, i) => v + '' + m.run[i])), runs = new Set(m.run).size; m.state = runs === 1 ? 'single' : c.size === 2 ? 'stuck' : 'ok'; m.two = m.state === 'ok' ? S.lm(m.y, m.t, m.run) : m.state === 'single' ? m.one : null; },
   draw(s, w) {

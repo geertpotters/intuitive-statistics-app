@@ -756,6 +756,54 @@ LANG.en = {
       why: 'You want to put the day on the axis of a graph or into a model, and for that it needs a column of its own.',
       tries: ['Carry out the repairs one by one. Which one changes the shape of the table?', 'One plant was measured in millimetres. Would you have noticed that in a table of 4 000 rows?', 'Which piece of information do you lose when "dead?" becomes NA, and where would you write it down?'],
       find: 'In a tidy table every variable has a column, every observation a row, and every cell one value. Such a table goes straight into a graph or a model. Everything that a human being understands at a glance (an empty cell that means "same as above", a unit between the numbers, a remark) is a riddle for a computer. Collect your data in this form from the start, and write a short list next to it that explains every column: its name, its meaning, and its unit.'
+    },
+    '13.1': {
+      tab: 'Interaction first', title: 'Read the last line first',
+      lead: 'Plants grow with little or much water, on poor or rich soil. Drag the four means and watch the table. Which line do you read first?',
+      params: { sd: 'Standard deviation within a group', n: 'Plants per combination' }, acts: { flip: 'Helps here, hurts there', one: 'Only both together', par: 'No interaction' },
+      reads: { e0: 'Effect of rich soil, little water', e1: 'Effect of rich soil, much water', avg: 'Average effect of rich soil', ix: 'Difference between the two effects' },
+      lab: { y: 'Biomass (g)', n0: 'poor soil', n1: 'rich soil', w0: 'little water', w1: 'much water', src: 'Source', ix: 'Water × soil', w: 'Water', n: 'Soil', cap: 'Two-way ANOVA of the plants in the graph (shaded: p below 0.05)' },
+      q: 'Rich soil raises the biomass by 4 g with little water, and lowers it by 4 g with much water. What does the main effect of the soil say?',
+      o: ['A strong effect', 'No effect', 'It cannot be calculated'], a: 1,
+      why: 'The main effect is the average of +4 and −4, and that is 0. The table is right, and still the conclusion "soil does not matter" is nonsense.',
+      tries: ['Press "Helps here, hurts there". Which lines of the table are significant?', 'Drag the points until the two lines are parallel. What happens to the interaction?', 'Look for a situation in which only one of the four combinations stands out. Which main effects appear, and are they true?'],
+      find: 'A two-way ANOVA tests three things: two main effects and the interaction. A main effect is an average over the levels of the other factor, and such an average only makes sense if the effects resemble each other. So read the interaction first. If it is there, describe the effect of one factor for each level of the other, and mention the main effects as what they are: averages over conditions that behave differently.'
+    },
+    '13.2': {
+      tab: 'Types I, II, III', title: 'Three answers to one question',
+      lead: 'Some plants died before the harvest, so the four groups are no longer equally large. And suddenly the p-value depends on which factor you type first.',
+      params: { sizes: 'Plants per combination', ew: 'True effect of water', en: 'True effect of rich soil', ix: 'True interaction' }, opts: { sizes: { equal: '6, 6, 6, 6', book: '4, 4, 6, 8', skew: '2, 9, 9, 2' } }, acts: { again: 'Repeat the experiment' },
+      reads: { n: 'Plants per combination', w: 'p for water, over all types', nu: 'p for soil, over all types', ix: 'p for the interaction' },
+      lab: { y: 'Biomass (g)', n0: 'poor', n1: 'rich', w0: 'dry', w1: 'wet', type: 'Sums of squares', w: 'p for water', n: 'p for soil', t1: 'Type I, water first', t1r: 'Type I, soil first', t2: 'Type II', t3: 'Type III (sum-to-zero)', cap: 'The same data, four tables (shaded: p below 0.05)' },
+      q: 'When do all types of sums of squares give the same answer?',
+      o: ['When the groups are equally large', 'When there are many plants', 'Never'], a: 0,
+      why: 'With equal groups the two factors are independent of each other, so it does not matter which one is taken into account first.',
+      tries: ['Start with 6 plants everywhere, and compare the four lines of the table.', 'Take 2, 9, 9, 2. Most of the wet plants now stand on poor soil. How far do the p-values move apart?', 'Set the effect of water to 0, keep an effect of 5 for the soil, and take the most unequal groups. Which type accuses the water without reason?', 'Add an interaction. Which types change most?'],
+      find: 'In an unbalanced design the factors overlap: if most of the wet plants stand on poor soil, part of the variation belongs to both. Type I gives that part to the factor that you typed first. Type II tests each main effect after the other one, whatever the order, and is a good choice without a strong interaction. Type III corrects for everything, the interaction included, and needs a special coding (experiment 13.4). None of them is wrong, but they answer different questions. The standard aov() of R uses type I, so check your group sizes first.'
+    },
+    '13.3': {
+      tab: 'Simple effects', title: 'And where exactly?',
+      lead: 'The interaction is there. Now you want to know under which conditions the nutrients help. Three doses, two watering levels, and many possible comparisons.',
+      params: { within: 'Compare', adj: 'Correction', e: 'Effect of the full dose, dry', ix: 'Extra effect of the full dose, wet', n: 'Plants per combination' }, opts: { within: { water: 'Doses, within each watering', nutrient: 'Waterings, within each dose' }, adj: { none: 'None', tukey: 'Tukey' } }, acts: { again: 'Repeat the experiment' },
+      reads: { ix: 'p for the interaction', k: 'Comparisons', sig: 'Significant', df: 'Degrees of freedom' },
+      lab: { y: 'Biomass (g)', nx: 'Nutrient', n0: 'none', n1: 'half', n2: 'full', w0: 'dry', w1: 'wet', dx: 'Difference in biomass (g), with 95% interval' },
+      q: 'Why not simply do a separate t-test for each pair?',
+      o: ['A t-test needs more plants', 'Every extra test is an extra chance of a false alarm', 'A t-test cannot handle water'], a: 1,
+      why: 'Three doses give three pairs per watering, so six tests. That is the multiple testing of module 7, through the back door.',
+      tries: ['Compare the doses within each watering, with and without the correction. What happens to the intervals?', 'Now compare the waterings within each dose. Does the correction still make a difference? Why (not)?', 'Set both effects to 0 and repeat the experiment many times without correction. How often does something become significant?'],
+      find: 'A simple effect is the effect of one factor within one level of the other. Estimated marginal means (emmeans in R) take them from the whole model, so every comparison uses the variation of all plants, and they can correct for the number of comparisons. The correction works per level: with only two waterings there is one comparison per dose, and then Tukey has nothing to correct. Choose the direction that fits your question before you look at the results.'
+    },
+    '13.4': {
+      tab: 'The coding trap', title: 'The test of nothing',
+      lead: 'One set of data, one model, one line in the table: the effect of water, type III. Now change the coding of the factors, and look at the p-value. No plant was harmed.',
+      params: { code: 'Coding of the factors', base: 'Reference level of the soil', ix: 'True interaction', n: 'Plants per combination' }, opts: { code: { treat: 'Treatment (default in R)', sum: 'Sum-to-zero' }, base: { poor: 'Poor', rich: 'Rich' } }, acts: { again: 'Repeat the experiment' },
+      reads: { ask: 'What is really being tested', d: 'Difference', p: 'p for "the effect of water"', ix: 'p for the interaction' },
+      lab: { y: 'Biomass (g)', n0: 'poor soil', n1: 'rich soil', w0: 'dry', w1: 'wet', gap: 'the difference that is being tested', cod: 'Coding', c1: 'Treatment, reference poor', c2: 'Treatment, reference rich', c3: 'Sum-to-zero', cap: 'Type III test of water, same data (shaded: p below 0.05)', avg: 'water, averaged over both soils', at0: 'water, on poor soil only', at1: 'water, on rich soil only' },
+      q: 'You change the reference level of the soil from poor to rich. What happens to the type III test of water?',
+      o: ['Nothing, they are the same data', 'It may change completely', 'R gives an error'], a: 1,
+      why: 'With treatment coding, "the effect of water" means: the effect at the reference level of the soil. Another reference is another question.',
+      tries: ['Compare the three lines of the table. Which one would you report as the effect of water?', 'Set the interaction to 0. How large is the difference between the three codings now?', 'Look at the thick black line in the graph while you change the coding.'],
+      find: 'With the default coding of R (treatment contrasts) and an interaction in the model, a type III test of water only looks at one kind of soil. The output does not mention it. With sum-to-zero coding you test the effect of water averaged over the soils, which is what most people think they are reading. That is also the main reason why R and other statistical programs sometimes disagree about the same data. So set the contrasts before you ask for type III, and state in your paper what you used.'
     }
   }
 };

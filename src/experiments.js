@@ -39,6 +39,8 @@ const boxplot = (p, data, y, h, cls = '') => {
 };
 /* an interval with its estimate, at height y of the plot */
 const interval = (p, y, lo, hi, m, c, r = 6) => p.clip(() => p.path([[Math.max(lo, p.x[0] - 1e6), y], [hi, y]], 'line fat ' + c)).dot(Math.max(p.x[0], Math.min(p.x[1], m)), y, r, 'pt ' + c);
+/* a figure with labelled intervals below each other; rows are [label, lo, hi, estimate, colour] */
+const intervals = (w, xl, truth, rows, { x, fx = neg, logx = false } = {}) => { const n = rows.length, p = new Plot({ w, h: 60 + 42 * n, ml: 14, x: x || minmax([...rows.flatMap(r => [r[1], r[2]]), truth], .08), y: [.4, n + .75], mt: 12, logx }); p.axes({ xl, yt: null, fx, xt: logx ? [.01, .1, 1, 10, 100, 1000].filter(v => v >= x[0] && v <= x[1]) : undefined }).v(truth, 'truth'); rows.forEach((r, i) => { interval(p, n - i, ...r.slice(1, 5)); p.text(p.x0, p.sy(n - i) - 13, r[0], 'lab strong bg'); }); return p.svg(xl); };
 const dash = (p, x1, y1, x2, y2, c = 'drop') => p.add(`<path class="${c}" d="M${p.sx(x1).toFixed(1)} ${p.sy(y1).toFixed(1)}L${p.sx(x2).toFixed(1)} ${p.sy(y2).toFixed(1)}"/>`);
 /* a point that can be dragged or moved with the arrow keys */
 const grab = (p, x, y, id, c, label, r = 8) => p.add(`<circle class="${c} grab" cx="${p.sx(x).toFixed(1)}" cy="${p.sy(y).toFixed(1)}" r="${r}" data-grab="${id}" tabindex="0" role="slider" aria-label="${esc(label)}" aria-valuetext="${esc(label)}"/>`);
