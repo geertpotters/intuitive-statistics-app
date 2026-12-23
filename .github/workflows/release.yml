@@ -1,36 +1,59 @@
 name: Check and release
 
-# A pull request to main is checked. When it is MERGED, the app is built, signed and
-# published as a release, and the website is updated. A direct push to main publishes nothing.
+# A pull request to main is checked. Merging it starts this workflow again, on main: the app
+# is built, signed and published as a release, and the website is updated. (GitHub lets only
+# main deploy the website, so this cannot run in the pull request itself.)
+# A direct push to main publishes nothing.
 # Signing needs two repository secrets: SIGNING_KEY_BASE64 and SIGNING_KEY_PASSWORD.
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, closed]
+  push:
+    branches: [main]
 
 permissions:
   contents: read
-
-env:
-  COMMIT: ${{ github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
+  pull-requests: read
 
 jobs:
   check:
-    if: github.event.action != 'closed' || github.event.pull_request.merged
     runs-on: ubuntu-24.04
+    outputs:
+      merged: ${{ steps.source.outputs.merged }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ env.COMMIT }}
           fetch-depth: 2
           persist-credentials: false
 
+      - name: Was a pull request merged?
+        id: source
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in 1 2 3 4 5; do
+            URL=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '[.[] | select(.merged_at != null and .merge_commit_sha == env.GITHUB_SHA)][0].html_url // ""')
+            if [ -n "$URL" ]; then break; fi
+            sleep 5
+          done
+          if [ -n "$URL" ]; then echo "merged=$URL" >> "$GITHUB_OUTPUT"; else echo "::notice::Not a merged pull request, so nothing is published."; fi
+
+      - name: Are the signing secrets there?
+        env:
+          FOUND: ${{ secrets.SIGNING_KEY_BASE64 != '' && secrets.SIGNING_KEY_PASSWORD != '' }}
+        run: |
+          if [ "$FOUND" != true ]; then
+            echo "::warning::The secrets SIGNING_KEY_BASE64 and SIGNING_KEY_PASSWORD are missing. Add them before you merge."
+          fi
+
       - name: The version is new
+        if: github.event_name == 'pull_request' || steps.source.outputs.merged
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           read -r NAME CODE < android/version.txt
-          if gh release view "v$NAME" > /dev/null 2>&1; then
+          if gh release view "v$NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             echo "::error::Version $NAME is already released. Raise both numbers in android/version.txt."; exit 1
           fi
           OLD=$(git show HEAD^1:android/version.txt 2> /dev/null | cut -d' ' -f2 || true)
@@ -63,14 +86,13 @@ jobs:
 
   release:
     needs: check
-    if: github.event.pull_request.merged
+    if: needs.check.outputs.merged
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ env.COMMIT }}
           persist-credentials: false
 
       - name: Build and sign
@@ -93,7 +115,7 @@ jobs:
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_URL: ${{ needs.check.outputs.merged }}
         run: |
           read -r NAME CODE < android/version.txt
           cat > /tmp/notes.md <<EOF
@@ -107,11 +129,11 @@ jobs:
 
           You can install a newer version over the old one.
           EOF
-          gh release create "v$NAME" "dist/Statistics-$NAME.apk" --repo "$GITHUB_REPOSITORY" --target "$COMMIT" --title "Version $NAME" --notes-file /tmp/notes.md --latest
+          gh release create "v$NAME" "dist/Statistics-$NAME.apk" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Version $NAME" --notes-file /tmp/notes.md --latest
 
   website:
     needs: check
-    if: github.event.pull_request.merged
+    if: needs.check.outputs.merged
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -123,7 +145,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ env.COMMIT }}
           persist-credentials: false
       - run: node build.mjs
       # Needs Settings > Pages > Source: GitHub Actions
