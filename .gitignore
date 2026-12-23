@@ -1,5 +1,6 @@
 # built files
 dist/
+node_modules/
 *.apk
 !download/*.apk
 *.idsig
