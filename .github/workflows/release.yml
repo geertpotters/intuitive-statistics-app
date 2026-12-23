@@ -83,6 +83,7 @@ jobs:
           if [ -z "$KEY_BASE64" ] || [ -z "$KEYPASS" ]; then
             echo "::error::Add the secrets SIGNING_KEY_BASE64 and SIGNING_KEY_PASSWORD, then re-run this job."; exit 1
           fi
+          KEYPASS=$(printf '%s' "$KEYPASS" | tr -d '\r\n')   # a pasted line may end with a line break
           export KEYSTORE="$RUNNER_TEMP/key.p12"
           trap 'rm -f "$KEYSTORE"' EXIT
           printf '%s' "$KEY_BASE64" | base64 -di > "$KEYSTORE"
