@@ -1,0 +1,134 @@
+name: Check and release
+
+# A pull request to main is checked. When it is MERGED, the app is built, signed and
+# published as a release, and the website is updated. A direct push to main publishes nothing.
+# Signing needs two repository secrets: SIGNING_KEY_BASE64 and SIGNING_KEY_PASSWORD.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: read
+
+env:
+  COMMIT: ${{ github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
+
+jobs:
+  check:
+    if: github.event.action != 'closed' || github.event.pull_request.merged
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.COMMIT }}
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: The version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          read -r NAME CODE < android/version.txt
+          if gh release view "v$NAME" > /dev/null 2>&1; then
+            echo "::error::Version $NAME is already released. Raise both numbers in android/version.txt."; exit 1
+          fi
+          OLD=$(git show HEAD^1:android/version.txt 2> /dev/null | cut -d' ' -f2 || true)
+          if [ "$CODE" -le "${OLD:-2}" ]; then
+            echo "::error::Version code $CODE must be higher than ${OLD:-2}."; exit 1
+          fi
+
+      - name: Build the app and the website
+        run: node build.mjs
+
+      - name: Compare the calculations with R
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends r-base-core r-cran-mass
+          node test/dump.cjs /tmp/calc | tee /tmp/dump.txt
+          grep -q 'random settings that failed: 0' /tmp/dump.txt
+          Rscript test/check.R /tmp/calc
+
+      - name: Try the app in a browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+          node test/shots.cjs | tee /tmp/shots.txt; grep -qx 'no errors' /tmp/shots.txt
+          node test/site.cjs | tee /tmp/site.txt; grep -q '^ok' /tmp/site.txt && ! grep -q FAIL /tmp/site.txt
+
+      - name: Build the Android app with a throwaway key
+        run: |
+          export KEYPASS=throwaway KEYSTORE=/tmp/throwaway.p12
+          keytool -genkeypair -keystore "$KEYSTORE" -storetype PKCS12 -storepass "$KEYPASS" -alias app -keyalg RSA -keysize 2048 -dname CN=test
+          bash android/ci-build.sh
+
+  release:
+    needs: check
+    if: github.event.pull_request.merged
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.COMMIT }}
+          persist-credentials: false
+
+      - name: Build and sign
+        env:
+          KEY_BASE64: ${{ secrets.SIGNING_KEY_BASE64 }}
+          KEYPASS: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          # Fingerprint of the certificate of all earlier versions (public, not a secret).
+          CERTIFICATE: 3038fdf9df13c812ccb4f9243af3ac72c9bb92c0eff9d5d707a3754e41f17d25
+        run: |
+          if [ -z "$KEY_BASE64" ] || [ -z "$KEYPASS" ]; then
+            echo "::error::Add the secrets SIGNING_KEY_BASE64 and SIGNING_KEY_PASSWORD, then re-run this job."; exit 1
+          fi
+          export KEYSTORE="$RUNNER_TEMP/key.p12"
+          trap 'rm -f "$KEYSTORE"' EXIT
+          printf '%s' "$KEY_BASE64" | base64 -di > "$KEYSTORE"
+          node build.mjs
+          bash android/ci-build.sh
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          read -r NAME CODE < android/version.txt
+          cat > /tmp/notes.md <<EOF
+          What changed: $PR_URL
+
+          **On an Android phone (Android 8 or later)**
+
+          1. Tap \`Statistics-$NAME.apk\` below and open the downloaded file.
+          2. Android asks whether your browser may install apps. Allow it.
+          3. If Play Protect warns that it does not know the developer, choose to install anyway. The app does not come from the Play Store.
+
+          You can install a newer version over the old one.
+          EOF
+          gh release create "v$NAME" "dist/Statistics-$NAME.apk" --repo "$GITHUB_REPOSITORY" --target "$COMMIT" --title "Version $NAME" --notes-file /tmp/notes.md --latest
+
+  website:
+    needs: check
+    if: github.event.pull_request.merged
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.COMMIT }}
+          persist-credentials: false
+      - run: node build.mjs
+      # Needs Settings > Pages > Source: GitHub Actions
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/site
+      - id: deploy
+        uses: actions/deploy-pages@v5

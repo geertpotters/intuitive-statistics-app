@@ -2,7 +2,7 @@
 
 Interactive experiments that go with the course *Intuitive Statistics for Biologists*, for the web and for Android. Change a setting, watch what happens, and find out why. Each experiment also shows the matching R code (tidyverse).
 
-This is a pilot (version 0.2) with modules 1 (Thinking statistically in biology) and 9 (Generalized linear models). All data are simulated. The app asks for no permissions, works offline and records nothing.
+This is a pilot with modules 1 (Thinking statistically in biology) and 9 (Generalized linear models). All data are simulated. The app asks for no permissions, works offline and records nothing.
 
 ## Installing on Android
 
@@ -14,6 +14,13 @@ This is a pilot (version 0.2) with modules 1 (Thinking statistically in biology)
 
 - **App and website:** `node build.mjs` (no packages needed). This writes `dist/statistics-app.html`, the whole app in one file, and `dist/site/`, the website that also works offline.
 - **Android (8 or later):** see the comments at the top of `android/build-apk.sh`. The signing key is not in this repository. Without it you can build and sign your own version, but not an update of an installed one.
+
+## Releasing a version
+
+1. Open a pull request to `main` and raise both numbers in `android/version.txt` (name and version code). GitHub then runs the checks below and builds the app with a throwaway key.
+2. Merge it. GitHub builds the app, signs it with the real key, publishes it as a release and updates the website (GitHub Pages). A direct push to `main` publishes nothing.
+
+The key is stored as two repository secrets, `SIGNING_KEY_BASE64` and `SIGNING_KEY_PASSWORD`. The workflow is `.github/workflows/release.yml`.
 
 ## Changing the app
 
