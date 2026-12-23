@@ -19,7 +19,7 @@ EXP['13.1'] = {
   fit(s) { const d = s.m.mu.map((v, i) => s.m.e[i].map(e => v + e)), c = crossed(d); return { d, t: S.twoway(c.y, c.a, c.b) }; },
   draw(s, w) {
     const L = labs('13.1'), { d, t } = EXP['13.1'].fit(s), mu = s.m.mu, p = s.m.P = interPlot(w, 330, mu, [0, 24], L, { pts: d }); mu.forEach((v, i) => grab(p, WN[i][1], v, String(i), 'pt ' + (WN[i][0] ? 'orange' : 'blue'), `${L('w' + WN[i][0])}, ${L('n' + WN[i][1])}: ${f1(v)}`, 11));
-    return p.svg(L('y')) + legend(['line blue', L('w0')], ['line orange', L('w1')]) + table([L('src'), 'F', 'p'], [[L('ix'), f2(t.int.F), pcell(t.int.p)], [L('w'), f2(t.I.a.F), pcell(t.I.a.p)], [L('n'), f2(t.I.b.F), pcell(t.I.b.p)]], L('cap'));
+    return p.svg(L('y')) + legend(['line blue', L('w0')], ['line orange', L('w1')]) + table([L('src'), 'F', 'p'], [[L('w'), f2(t.I.a.F), pcell(t.I.a.p)], [L('n'), f2(t.I.b.F), pcell(t.I.b.p)], [L('ix'), f2(t.int.F), pcell(t.int.p)]], L('cap'));
   },
   drag(s, id, px, py) { s.m.mu[+id] = Math.round(hold(back(s.m.P, px, py)[1], 2, 22) * 10) / 10; },
   read(s) { const m = s.m.mu, a = m[1] - m[0], b = m[3] - m[2]; return [['e0', n1(a), 'blue'], ['e1', n1(b), 'orange'], ['avg', n1((a + b) / 2)], ['ix', n1(b - a), 'ink']]; },
