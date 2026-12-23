@@ -9,8 +9,8 @@ function T(k, v) {
   return v && typeof t === 'string' ? t.replace(/\{(\w+)\}/g, (_, n) => v[n]) : t;
 }
 const U = (k, v) => esc(T('ui.' + k, v)), $ = (q, e = document) => e.querySelector(q);
-const ids = m => Object.keys(EXP).filter(i => i.split('.')[0] === String(m));
-const all = () => Object.keys(EXP);
+const ids = m => all().filter(i => i.split('.')[0] === String(m));
+const all = () => Object.keys(EXP).sort((a, b) => a.split('.')[0] - b.split('.')[0] || a.split('.')[1] - b.split('.')[1]);
 const href = id => '#' + id.replace('.', '-');
 const web = /^https?:$/.test(location.protocol) && !window.SINGLE;
 let S0 = null; /* the experiment on screen: { id, p, seed, m } */
@@ -26,7 +26,7 @@ function parse(id, q) { /* settings from the address, checked against the allowe
   }
   const s = parseInt(u.get('seed'), 10); return { p, seed: s > 0 && s < 1e6 ? s : 1 };
 }
-const shown = v => String(typeof v === 'number' ? +v.toFixed(3) : v).replace('-', '−');
+const shown = v => String(typeof v === 'number' ? +v.toFixed(3) : v).replace('-', '−').replace(/^\d{4,}$/, d => d.replace(/\B(?=(\d{3})+$)/g, '\u00a0'));
 
 function home() {
   S0 = null; document.title = T('ui.title');
@@ -69,9 +69,11 @@ function page(id, q) {
 }
 function paint() {
   if (!S0) return; const E = EXP[S0.id], el = $('#fig');
+  const f = document.activeElement, sel = f && el.contains(f) ? f.dataset.grab ? `[data-grab="${f.dataset.grab}"]` : f.dataset.pick ? `[data-pick="${CSS.escape(f.dataset.pick)}"]` : null : null;
   hideTip(); el.innerHTML = E.draw(S0, Math.max(280, Math.floor(el.clientWidth)));
+  if (sel) { const g = $(sel, el); if (g) g.focus({ preventScroll: true }); }
   $('#reads').innerHTML = E.read(S0).map(([k, v, c]) => `<div><dt>${esc(T(`exp.${S0.id}.reads.${k}`))}</dt><dd class="${c || ''}">${esc(v)}</dd></div>`).join('');
-  $('#rcode').textContent = E.r(S0.p);
+  $('#rcode').textContent = E.r(S0.p, S0);
 }
 const addr = () => { const q = new URLSearchParams(S0.p); q.set('seed', S0.seed); return `${href(S0.id)}?${q}`; };
 const keep = () => { if (web) try { history.replaceState(null, '', addr()); } catch (e) { /* not possible in every embedded view */ } };
@@ -93,16 +95,28 @@ document.addEventListener('change', e => { if (S0 && e.target.dataset.k) keep();
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !S0) return; const E = EXP[S0.id];
   if (b.dataset.nud) { const r = $('#p-' + b.dataset.nud); b.dataset.d > 0 ? r.stepUp() : r.stepDown(); set(b.dataset.nud, fromSlider(r)); keep(); }
+  else if (b.dataset.pick !== undefined) { E.pick(S0, b.dataset.pick); paint(); }
   else if (b.dataset.act) { if (b.dataset.act === 'again') S0.seed++; E.run(b.dataset.act, S0); paint(); if (b.dataset.act === 'again') keep(); }
   else if (b.dataset.o) {
     const a = T(`exp.${S0.id}.a`), good = +b.dataset.o === a;
-    document.querySelectorAll('.opt').forEach((x, i) => { x.classList.toggle('yes', i === a); x.classList.toggle('no', x === b && !good); x.setAttribute('aria-pressed', x === b); });
+    document.querySelectorAll('.predict .opt').forEach((x, i) => { x.classList.toggle('yes', i === a); x.classList.toggle('no', x === b && !good); x.setAttribute('aria-pressed', x === b); });
     $('.why').innerHTML = `<b>${good ? U('right') : U('wrong')}</b> ${esc(T(`exp.${S0.id}.why`))}`;
   }
   else if (b.id === 'copy') copy($('#rcode').textContent, b);
   else if (b.id === 'link') { keep(); copy(location.href.split('#')[0] + addr(), b); }
   else if (b.id === 'reset') { const id = S0.id; try { history.replaceState(null, '', href(id)); } catch (x) { /* see keep() */ } page(id, ''); }
 });
+/* points that can be moved */
+let held = null;
+const move = (id, x, y) => { EXP[S0.id].drag(S0, id, x, y); cancelAnimationFrame(raf); raf = requestAnimationFrame(paint); };
+document.addEventListener('pointerdown', e => { const t = e.target.closest && e.target.closest('[data-grab]'); if (!t || !S0) return; e.preventDefault(); t.focus({ preventScroll: true }); const v = t.ownerSVGElement, r = v.getBoundingClientRect(); held = { id: t.dataset.grab, r, k: v.viewBox.baseVal.width / r.width, sy: scrollY }; });
+document.addEventListener('pointermove', e => { if (held && S0) move(held.id, (e.clientX - held.r.left) * held.k, (e.clientY - held.r.top + scrollY - held.sy) * held.k); });
+for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, () => { held = null; });
+document.addEventListener('keydown', e => {
+  const t = e.target, d = { ArrowLeft: [-4, 0], ArrowRight: [4, 0], ArrowUp: [0, -4], ArrowDown: [0, 4] }[e.key]; if (!d || !S0 || !t.dataset || !t.dataset.grab) return;
+  e.preventDefault(); move(t.dataset.grab, +t.getAttribute('cx') + d[0], +t.getAttribute('cy') + d[1]);
+});
+document.addEventListener('change', e => { if (S0 && e.target.dataset.type !== undefined) { EXP[S0.id].pick(S0, 'type:' + e.target.value); paint(); } });
 /* the small label that appears on a point, a bar or a fish */
 const tip = () => $('#tip'), hideTip = () => { tip().hidden = true; };
 document.addEventListener('pointerover', e => { const t = e.target.closest && e.target.closest('[data-tip]'); t ? showTip(t) : hideTip(); });

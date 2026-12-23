@@ -8,7 +8,7 @@ const G = { latin: 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+0
 const needCyr = LANGS.includes('uk');
 const fonts = [['Literata', 'literata', ['latin', 'cyrillic'], '200 900'], ['Commissioner', 'commissioner', ['latin', 'cyrillic', 'greek'], '100 900']]
   .flatMap(([n, f, subs, w]) => subs.filter(s => s !== 'cyrillic' || needCyr).map(s => `@font-face{font-family:${n};font-weight:${w};font-display:swap;unicode-range:${G[s]};src:url(data:font/woff2;base64,${fs.readFileSync(src(`fonts/${f}-${s}-wght-normal.woff2`)).toString('base64')}) format("woff2")}`)).join('');
-const js = ['const LANG = {};', ...LANGS.map(l => rd(`lang/${l}.js`)), ...['stats.js', 'plot.js', 'experiments.js', 'app.js'].map(rd)].join('\n').replace(/^'use strict';$/gm, '').replace(/<\/script/g, '<\\/script');
+const js = ['const LANG = {};', ...LANGS.map(l => rd(`lang/${l}.js`)), ...['stats.js', 'models.js', 'plot.js', 'experiments.js'].map(rd), ...fs.readdirSync(src('modules')).sort().map(f => rd('modules/' + f)), rd('app.js')].join('\n').replace(/^'use strict';$/gm, '').replace(/<\/script/g, '<\\/script');
 const page = (head, flags) => rd('index.template.html').replace('<!--HEAD-->', () => head).replace('/*CSS*/', () => fonts + rd('style.css')).replace('/*JS*/', () => `'use strict';${flags}\n${js}`);
 const out = (f, d) => { const p = path.join(root, 'dist', f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, d); };
 out('statistics-app.html', page('', 'window.SINGLE=true;'));

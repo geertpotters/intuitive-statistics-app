@@ -17,15 +17,27 @@ mv('normal', () => g.norm(), 0, 1); mv('gamma(2)', () => g.gamma(2), 2, 2); mv('
 fs.writeFileSync(out + '/data.csv', rows.join('\n')); fs.writeFileSync(out + '/res.csv', res.join('\n'));
 fs.writeFileSync(out + '/p.csv', 'z,p\n' + [0, .3, 1, 1.96, 2.9, 3.1, 5].map(z => z + ',' + S.p2(z)).join('\n'));
 fs.writeFileSync(out + '/t.csv', 'v,t\n' + [8, 10, 20, 58, 118].map(v => v + ',' + S.t975(v)).join('\n'));
-const vm = require('vm'), rd = f => fs.readFileSync(__dirname + '/../src/' + f, 'utf8'); const ctx = { console }; vm.createContext(ctx);
-vm.runInContext('var T=k=>k;' + rd('stats.js') + rd('plot.js') + rd('experiments.js') + ';globalThis.EXP=EXP', ctx);
-for (const id in ctx.EXP) { const E = ctx.EXP[id], d = Object.fromEntries(Object.entries(E.params).map(([k, v]) => [k, v.def])), sets = [d];
+/* the experiments: the R code behind every setting, and settings at random (nothing may crash or give NaN) */
+const vm = require('vm'), path = require('path'), src = path.join(__dirname, '../src'), rd = f => fs.readFileSync(path.join(src, f), 'utf8'); const ctx = { console }; vm.createContext(ctx);
+vm.runInContext('var LANG={};' + rd('lang/en.js') + 'var T=(k,v)=>{const m=/^exp\\.(\\d+\\.\\d+)\\.(.+)$/.exec(k);let t=(m?m[2]:k).split(".").reduce((a,q)=>a==null?a:a[q],m?LANG.en.exp[m[1]]:LANG.en);if(t===undefined){MISS.add(k);return k}return v&&typeof t==="string"?t.replace(/\\{(\\w+)\\}/g,(_,n)=>v[n]):t};var MISS=new Set();'
+  + ['stats.js', 'models.js', 'plot.js', 'experiments.js', ...fs.readdirSync(path.join(src, 'modules')).sort().map(f => 'modules/' + f)].map(rd).join('\n').replace(/^'use strict';$/gm, '') + ';globalThis.EXP=EXP;globalThis.MISS=MISS;globalThis.TX=T', ctx);
+const only = process.argv[3] && new RegExp('^(' + process.argv[3] + ')\\.'), IDS = Object.keys(ctx.EXP).filter(id => !only || only.test(id)); let bad = 0; const fail = (id, p, m) => { if (bad++ < 15) console.log(id, JSON.stringify(p), m); }, h = S.rng(9), one = a => a[Math.floor(h.u() * a.length)];
+const look = (E, s) => { const o = [350, 900].map(w => E.draw(s, w)).join('') + JSON.stringify(E.read(s)) + E.r(s.p, s); const m = /.{0,60}(NaN|Infinity|undefined).{0,30}/.exec(o); if (m) throw Error(m[0]); return o; };
+for (const id of IDS) {
+  const E = ctx.EXP[id], d = Object.fromEntries(Object.entries(E.params).map(([k, v]) => [k, v.def])), sets = [d], end = i => Object.fromEntries(Object.entries(E.params).map(([k, v]) => [k, v.opts ? v.def : v.vals ? v.vals[i ? v.vals.length - 1 : 0] : i ? v.max : v.min]));
   for (const [k, v] of Object.entries(E.params)) if (v.opts) v.opts.forEach(o => o !== v.def && sets.push({ ...d, [k]: o }));
-  sets.push(Object.fromEntries(Object.entries(E.params).map(([k, v]) => [k, v.opts ? v.def : v.vals ? v.vals[0] : v.min])));
-  sets.push(Object.fromEntries(Object.entries(E.params).map(([k, v]) => [k, v.opts ? v.def : v.vals ? v.vals[v.vals.length - 1] : v.max])));
-  sets.forEach((p, i) => fs.writeFileSync(`${out}/exp-${id}-${i}.R`, E.r(p) + '\n')); }
-/* settings at random: nothing may crash or give NaN */
-let bad = 0; const h = S.rng(9);
-for (const id in ctx.EXP) for (let t = 0; t < 150; t++) { const E = ctx.EXP[id], p = {}; for (const [k, v] of Object.entries(E.params)) p[k] = v.opts ? v.opts[Math.floor(h.u() * v.opts.length)] : v.vals ? v.vals[Math.floor(h.u() * v.vals.length)] : +(v.min + Math.round(h.u() * (v.max - v.min) / v.step) * v.step).toFixed(4);
-  const s = { p, seed: 1 + t, m: {} }; try { E.run('init', s); for (const a of E.acts) if (t % 25 === 0 || a !== 'many') { if (a === 'again') s.seed++; E.run(a, s); const o = E.draw(s, 350) + JSON.stringify(E.read(s)); if (/NaN|Infinity|undefined/.test(o)) throw Error('NaN after ' + a); } if (/NaN|Infinity|undefined/.test(E.draw(s, 350) + JSON.stringify(E.read(s)))) throw Error('NaN'); } catch (e) { if (bad++ < 12) console.log(id, JSON.stringify(p), e.message); } }
-console.log('random settings that failed:', bad);
+  sets.push(end(0), end(1)); sets.forEach((p, i) => { const s = { p, seed: 1, m: {} }; try { E.run('init', s); fs.writeFileSync(`${out}/exp-${id}-${i}.R`, E.r(p, s) + '\n'); } catch (e) { fail(id, p, e.stack.slice(0, 300)); } });
+  for (const k of ['tab', 'title', 'lead', 'q', 'o', 'a', 'why', 'tries', 'find']) ctx.TX(`exp.${id}.${k}`); for (const a of E.acts) ctx.TX(`exp.${id}.acts.${a}`); for (const [k, v] of Object.entries(E.params)) { ctx.TX(`exp.${id}.params.${k}`); (v.opts || []).forEach(o => ctx.TX(`exp.${id}.opts.${k}.${o}`)); }
+  const t0 = Date.now(); let runs = 0;
+  for (let t = 0; t < 60; t++) {
+    const p = Object.fromEntries(Object.entries(E.params).map(([k, v]) => [k, v.opts ? one(v.opts) : v.vals ? one(v.vals) : +(v.min + Math.round(h.u() * (v.max - v.min) / v.step) * v.step).toFixed(4)])), s = { p, seed: 1 + t, m: {} };
+    try {
+      E.run('init', s); let o = look(E, s); runs++; E.read(s).forEach(r => ctx.TX(`exp.${id}.reads.${r[0]}`));
+      for (const a of E.acts) if (t % 20 === 0 || !/many|thousand/.test(a)) { if (a === 'again') s.seed++; E.run(a, s); o = look(E, s); }
+      if (E.drag) for (let i = 0; i < 6; i++) { const g = [...o.matchAll(/data-grab="([^"]+)"/g)]; if (!g.length) break; E.drag(s, one(g)[1], h.u() * 1000 - 50, h.u() * 500 - 50); o = look(E, s); }
+      if (E.pick) for (let i = 0; i < 8; i++) { const g = [...o.matchAll(/data-pick="([^"]*)"/g)]; if (!g.length) break; E.pick(s, one(g)[1]); o = look(E, s); }
+    } catch (e) { fail(id, p, e.stack.slice(0, 400)); }
+  }
+  const ms = (Date.now() - t0) / 60; if (ms > 400) console.log(id, 'slow:', ms.toFixed(0), 'ms per setting');
+}
+console.log('random settings that failed:', bad); if (ctx.MISS.size) { console.log('texts missing in en.js:', [...ctx.MISS].join(' ')); bad++; } if (bad) process.exitCode = 1;
