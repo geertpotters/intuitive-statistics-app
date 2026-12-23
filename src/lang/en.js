@@ -864,6 +864,102 @@ LANG.en = {
       why: 'The two fish differ anyway, with or without a drug. With one fish per group you cannot separate the fish from the treatment.',
       tries: ['Start with one fish per group, and add one at a time. Which step helps most?', 'Make the fish expensive (20 euros). Where is the best plan now?', 'Set the standard deviation between the fish to 0. When does it make sense to take many readings of a few fish?'],
       find: 'A mixed model shows honestly how little you know, but it does not create replicates. With one fish per group there are 0 degrees of freedom, and a thousand readings do not change that. The interval becomes much narrower with every fish you add in the beginning, and hardly narrower with extra readings (we allow at most 50 per fish). So spend your budget on fish first, and on readings only as far as the measurement is noisy. Module 10 said the same, and it remains the most expensive mistake in the book.'
+    },
+    '15.1': {
+      tab: 'Censoring', title: 'And the seeds that did nothing?',
+      lead: 'You sow 60 seeds and look every day. After two weeks the trial ends, and some seeds have not germinated. What do you do with them?',
+      params: { how: 'What do you do with the seeds that have not germinated?', mean: 'True average time to germination (days)', end: 'End of the trial (day)' }, opts: { how: { drop: 'Leave them out', event: 'Write down the last day', keep: 'Keep them as censored' } }, acts: { again: 'Sow again' },
+      reads: { d: 'Germinated during the trial', c: 'Not yet germinated at the end' },
+      lab: { x: 'Day', y: 'Not yet germinated', lanes: 'One line per seed', ger: 'germinated', cen: 'still waiting at the end', true: 'true curve', m: 'Method', med: 'Median (days)', avg: 'Average (days)', left: 'Left after the trial', truth: 'Truth', cap: 'Three ways to treat the same seeds', h: { drop: 'Left out', event: 'Last day', keep: 'Censored' } },
+      q: 'You leave out all seeds that did not germinate, and calculate the average time of the others. What do you get?',
+      o: ['A good estimate', 'A time that is too short', 'A time that is too long'], a: 1,
+      why: 'You have removed precisely the slowest seeds. What remains are the fast ones.',
+      tries: ['Compare the three curves with the true one. Which one follows it?', 'End the trial after 6 days, and then after 40 days. When does it matter most what you do?', 'Writing down the last day gives a decent median. Look at the average and at the end of the curve. What goes wrong there?'],
+      find: 'A seed that has not germinated on day 14 is not a missing value. You know something about it: it takes longer than 14 days. That is a censored observation. If you leave it out, you throw away the slowest seeds, and if you write down 14 as its time, you invent a germination that nobody saw. Keep it and mark it as censored, and the method uses exactly what you know. (The average of the censored version assumes that the chance to germinate stays the same every day. The median and the curve do not need that.)'
+    },
+    '15.2': {
+      tab: 'Kaplan–Meier', title: 'A staircase, step by step',
+      lead: 'Ten seeds, fourteen days. Drag the end of a line to another day, or declare a seed censored, and see how the curve is built.',
+      params: { band: 'Show the 95% interval' }, opts: { band: { no: 'No', yes: 'Yes' } }, acts: { again: 'Take other seeds', all: 'Let all seeds germinate' },
+      reads: { ev: 'Germinated', cen: 'Censored', med: 'Median (days)', end: 'Not yet germinated at the last observation' },
+      lab: { lanes: 'Seed', seed: 'Seed {n}', day: 'day {d}', x: 'Day', y: 'Not yet germinated', tog: 'Tap a number to make that seed censored, or to undo it:', ger: 'germinated', cen: 'censored (last seen on that day)', day0: 'Day', risk: 'At risk', ev: 'Germinated', step: 'Step', s: 'Remains', cap: 'The calculation: only days with a germination count', not: 'not reached' },
+      q: 'One seed is lost on day 6 (someone dropped the pot). What does the curve do on day 6?',
+      o: ['It goes down one step', 'Nothing yet, but the later steps become larger', 'It starts again'], a: 1,
+      why: 'Nothing germinated, so there is no step. But from then on fewer seeds are at risk, and each next germination weighs more.',
+      tries: ['Follow the table from top to bottom, and multiply the fractions yourself.', 'Make an early seed censored, and compare the later steps before and after.', 'Make the last seed germinate or not. Where does the curve end in either case?', 'Show the interval. Why does it become wider to the right?'],
+      find: 'On every day on which something happens, you ask: how many were still at risk, and which fraction of those got through? The curve is the product of all those fractions. A censored seed counts among those at risk until the day you last saw it, and then it leaves the calculation in silence (the small tick on the curve). So the method uses everybody for as long as they were followed. To the right only a few seeds are left, and there the curve is least certain.'
+    },
+    '15.3': {
+      tab: 'Two curves', title: 'Who gets there first?',
+      lead: 'Soaked (primed) seeds germinate faster than untreated ones, or so the seed merchant claims. Two curves, one test, and one number for the difference.',
+      params: { a: 'Average time, untreated (days)', b: 'Average time, primed (days)', n: 'Seeds per group', end: 'End of the trial (day)' }, acts: { again: 'Sow again', many: 'Repeat the trial 100 times' },
+      reads: { ma: 'Median, untreated (days)', mb: 'Median, primed (days)', lr: 'p, log-rank test', hr: 'Hazard ratio, untreated against primed', pw: 'Trials with p below 0.05' },
+      lab: { x: 'Day', y: 'Not yet germinated', a: 'untreated', b: 'primed', hr: 'Hazard ratio, with 95% interval', est: 'untreated against primed' },
+      q: 'The hazard ratio of untreated against primed seeds is 0.5. What does that mean?',
+      o: ['Untreated seeds need half the time', 'At any moment, an untreated seed that is still waiting has half the chance to germinate', 'Half of the untreated seeds germinate'], a: 1,
+      why: 'The hazard is the chance that it happens now, for those to whom it has not happened yet. The ratio compares that between the groups.',
+      tries: ['Give both groups the same average time and repeat the trial 100 times. How often is the difference significant, and how often should it be?', 'Take 7 days for the primed seeds. How many seeds do you need to show that?', 'End the trial on day 4. What do you lose, and is it as much as you expected?'],
+      find: 'The log-rank test compares two whole curves: on every day it checks whether the germinations are divided over the groups as you would expect from the numbers at risk. It gives a p-value and no size. The Cox model does give a size, the hazard ratio, and it can take other variables into account as well. Read it as in module 9: 1 means no difference, and below 1 means slower (here a slower germination, in a mortality study a longer life). The model assumes that the ratio stays the same during the whole trial, and here it does, since we simulated it that way.'
+    },
+    '15.4': {
+      tab: 'Guilty censoring', title: 'Who leaves, and why?',
+      lead: 'In a toxicity study, animals disappear before the end. Sometimes that has nothing to do with their health (another project needed the cage). Sometimes they are removed because they are so ill. The computer treats both in the same way.',
+      params: { why: 'Why do animals leave the study?', q: 'Share that leaves (%)', n: 'Animals' }, opts: { why: { random: 'For another reason', sick: 'Because they are dying' } }, acts: { again: 'Take other animals' },
+      reads: { out: 'Removed before the end', mt: 'True median survival (days)', me: 'Estimated median survival (days)', st: 'Truly alive on day 14', se: 'Estimated alive on day 14' },
+      lab: { x: 'Day', y: 'Still alive', full: 'what would have happened without removal', est: 'Kaplan–Meier estimate' },
+      q: 'Animals that are about to die are taken out and recorded as censored. What does the curve look like?',
+      o: ['Too optimistic', 'Too pessimistic', 'Correct, since the method can handle censoring'], a: 0,
+      why: 'Their deaths never appear in the data. The method assumes that they would have done as well as the others.',
+      tries: ['Compare the two reasons with the same share of removals. What happens to the black curve?', 'Let 80% leave for another reason. Is the curve wrong now, or only uncertain?', 'Take 500 animals that leave because they are dying. Does a larger study help?'],
+      find: 'Kaplan–Meier assumes that a censored animal had the same prospects as the animals that stayed. If the reason for leaving has to do with the outcome, that is false, and the curve is systematically wrong, whatever the size of the study. Nothing in the output warns you, and no command repairs it. So write down why every individual left, count a humane endpoint as an event if it stands for death, and report how many left and for which reason.'
+    },
+    '16.1': {
+      tab: 'Bootstrap', title: 'Pulling yourself up by your own data',
+      lead: 'You have one sample, and you want an interval for its median. There is no simple formula. Then draw a new sample from your sample, with replacement, and again, and again...',
+      params: { stat: 'Statistic', n: 'Size of your sample' }, opts: { stat: { median: 'Median', mean: 'Mean', sd: 'Standard deviation', iqr: 'Interquartile range' } }, acts: { one: 'Resample once', many: 'Resample 1 000 times', again: 'Take another sample' },
+      reads: { obs: 'In your sample', b: 'Resamples', se: 'Standard error', ci: '95% interval', true: 'In the population (which you never know)' },
+      lab: { mine: 'Your only sample', res: 'The last resample (stacked: drawn more than once)', start: 'Resample once, and see which values are drawn more than once and which not at all.', count: 'Resamples', s: { median: 'Median of the resample', mean: 'Mean of the resample', sd: 'Standard deviation of the resample', iqr: 'Interquartile range of the resample' }, kb: 'resamples', ko: 'your sample', kc: 'middle 95%' },
+      q: 'Why do you have to draw with replacement?',
+      o: ['Otherwise you get your own sample back each time', 'Otherwise it takes too long', 'It makes no difference'], a: 0,
+      why: 'If you draw 25 values from 25 without replacement, you have the same 25 again, and the same median.',
+      tries: ['Resample a few times one by one. How many of your values are missing each time?', 'Resample 1 000 times, and compare the interval with the true value.', 'Compare the shape of the histogram for the median and for the mean. Why does the one for the median look like a broken comb?', 'Take a sample of 100. What happens to the interval?'],
+      find: 'In module 1 you could sample from the whole population as often as you liked. In real life you cannot, so you use your sample as a stand-in for the population. The spread of the resamples shows how much your statistic would wobble from sample to sample, and the middle 95% is an interval. It works in the same way for a median, a ratio, or an index of your own invention. The histogram lies around the value of your sample, not around the truth: a strange sample gives a strange interval.'
+    },
+    '16.2': {
+      tab: 'Permutation', title: 'Shuffle the labels',
+      lead: 'Two groups differ. If the treatment does nothing, the labels "control" and "treated" mean nothing either, and you may shuffle them. How often does shuffling alone give a difference as large as yours?',
+      params: { b: 'True mean of the treated group (control: 5)', shape: 'Shape of the data', n: 'Observations per group' }, opts: { shape: { skew: 'Skewed', normal: 'Normal' } }, acts: { one: 'Shuffle once', many: 'Shuffle 1 000 times', again: 'Take other data' },
+      reads: { d: 'Observed difference', k: 'Shuffles', pp: 'p, permutation test', pt: 'p, t-test', pw: 'p, Mann–Whitney test' },
+      lab: { real: 'Your data', shuf: 'After the last shuffle', a: 'control', b: 'treated', start: 'Shuffle once: every value stays, only the labels move.', dx: 'Difference after shuffling', count: 'Shuffles', ko: 'your difference', kf: 'at least as far from 0' },
+      q: 'Of 1 000 shuffles, 30 give a difference at least as large as yours, in either direction. What is the p-value?',
+      o: ['0.30', '0.03', '0.97'], a: 1,
+      why: 'The p-value is the share of shuffles that do at least as well as your data: 30 in 1 000.',
+      tries: ['Shuffle one by one, and follow the colours: they show where each value came from.', 'Shuffle 1 000 times and compare the three p-values.', 'Set the true mean of the treated group to 5 and take other data a few times. Do small p-values still occur?', 'Take 4 observations per group. How small can the p-value become, at best?'],
+      find: 'The histogram is the null hypothesis made visible: everything that can happen if the labels do not matter. The p-value is the part of it that lies at least as far from 0 as your own difference. It needs no normal distribution and no formula. What it does need is that the observations could have been exchanged under the null hypothesis, and that they are independent. For two groups of 4 there are only 70 ways to divide the labels, so the p-value cannot become smaller than about 0.03.'
+    },
+    '16.3': {
+      tab: 'Five points', title: 'Precise, and very often wrong',
+      lead: 'The bootstrap also gives an interval for a sample of five. But does it keep its promise? Let the computer carry out 100 studies, and count how many intervals contain the truth.',
+      params: { stat: 'Statistic', n: 'Size of each sample' }, opts: { stat: { mean: 'Mean', median: 'Median' } }, acts: { go: 'Do 100 studies', clear: 'Start again' },
+      reads: { cov: 'Intervals that contain the truth', k: 'Studies so far', w: 'Average width of the interval', true: 'True value' },
+      lab: { start: 'Do 100 studies. Each one takes its own sample and makes its own bootstrap interval.', last: 'The first 40 of the last 100 studies', x: 'Interval of each study', nx: 'Size of the sample', cov: 'Contains the truth', mean: 'mean', median: 'median', miss: 'misses the truth', true: 'truth, and the promise of 95%' },
+      q: 'You bootstrap the mean of a sample of 5 from a skewed population. How many of the "95% intervals" contain the true mean?',
+      o: ['About 95%', 'Clearly fewer', 'More than 95%'], a: 1,
+      why: 'Five values cannot show how far the tail of the population reaches. The resamples only repeat those five, so the interval is too narrow.',
+      tries: ['Do a few hundred studies with 5 values, then with 12, 30, and 50. Watch the graph on the right grow.', 'On which side do the red intervals usually miss? What does that have to do with the skewed population?', 'Do the same for the median. Does it behave in the same way?'],
+      find: 'With very few values the bootstrap promises more than it delivers. For the mean of 5 skewed values, about 80% of the intervals contain the truth instead of 95%, and it takes some 30 values or more to come close. The median does better here, but look at its intervals: they simply run from about the smallest to the largest value, since with 5 points there is little else to choose from. The computer makes no new information, it only repeats what you have.'
+    },
+    '16.4': {
+      tab: 'Biased sample', title: 'Garbage in, confidence out',
+      lead: 'Your net lets the small ones through, so the lowest part of the population never reaches your sample. Does the bootstrap notice?',
+      params: { cut: 'Part of the population that you never see (%)', n: 'Size of the sample' }, acts: { again: 'Take another sample' },
+      reads: { true: 'True median', est: 'Median of your sample', ci: '95% bootstrap interval', ok: 'Contains the truth' },
+      lab: { pic: 'The population and the sample', x: 'Measured value', in: 'can be caught', out: 'never caught', true: 'true median', ix: 'Median, with 95% interval', ci: 'bootstrap interval, n = {n}', yes: 'yes', no: 'no' },
+      q: 'Half of the population never reaches your sample. You go from 25 to 400 observations. What happens to the interval?',
+      o: ['It moves towards the truth', 'It becomes narrower around the wrong value', 'It becomes wider, as a warning'], a: 1,
+      why: 'More of the same biased data make you more certain, not more right.',
+      tries: ['Set the invisible part to 0 and take a few samples. How often does the interval contain the truth?', 'Now raise it step by step, for 25 and for 400 observations. Which of the two goes wrong first?', 'Look at the interval alone, as your reader will. Can you see that something is wrong?'],
+      find: 'Resampling repeats what is in the sample, the bias included. The interval only tells you how much your result would wobble if you repeated the same study with the same net. It says nothing about who was never caught. That was the message of the very first module, and it is a good one to end with: no method, however clever, replaces a good sample. So think about the net first.'
     }
   }
 };
