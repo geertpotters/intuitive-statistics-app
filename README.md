@@ -29,4 +29,8 @@ This is a pilot (version 0.2) with modules 1 (Thinking statistically in biology)
 - In 1.3, the net prefers heavy fish gradually. In the book, the mesh lets everything under a kilogram through.
 - The app draws other random numbers than R, so the estimates differ from the printed ones while the settings are the same.
 
-Fonts: Literata and Commissioner, both under the SIL Open Font License (see `src/fonts/`).
+## Licence
+
+The code, texts and drawings of this app are shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (full text in `LICENSE`). You may use, share and adapt them if you name the source ("Intuitive Statistics for Biologists: the app", with a link to this repository) and say what you changed, if your use is not commercial, and if you share your version under the same licence.
+
+The fonts are not covered by this: Literata and Commissioner keep their own licence, the SIL Open Font License (see `src/fonts/`). The book itself is not part of this repository or of this licence.
