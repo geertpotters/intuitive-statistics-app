@@ -6,7 +6,7 @@ This is a pilot (version 0.2) with modules 1 (Thinking statistically in biology)
 
 ## Installing on Android
 
-1. On the phone, download [Statistics-0.2.apk](https://github.com/geertpotters/intuitive-statistics-app/raw/main/download/Statistics-0.2.apk) (Android 8 or later) and open the file.
+1. On the phone, go to the [latest release](https://github.com/geertpotters/intuitive-statistics-app/releases/latest), tap the `.apk` file under "Assets" (Android 8 or later) and open it.
 2. Android asks whether your browser may install apps. Allow it.
 3. If Play Protect warns that it does not know the developer, choose to install anyway. The app does not come from the Play Store.
 
