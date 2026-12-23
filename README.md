@@ -43,8 +43,7 @@ The key is stored as two repository secrets, `SIGNING_KEY_BASE64` and `SIGNING_K
 - The lake in 1.1 holds 300 perch instead of 20 000, so that you can see each of them.
 - In 1.3, the net prefers heavy fish gradually. In the book, the mesh lets everything under a kilogram through.
 - In 13.3 the nutrient has three levels instead of two, because Tukey has nothing to correct with one comparison per watering.
-- In 14.3 every fish is measured both with and without the drug. A response per fish cannot be estimated if each fish gets only one treatment.
-- 16.3 shows the mean next to the median, because the bootstrap interval for the median of 5 values hardly falls short.
+- 16.3 shows the median next to the mean of the book. The bootstrap interval for the median of 5 values hardly falls short.
 - The app draws other random numbers than R, so the estimates differ from the printed ones while the settings are the same.
 
 ## Licence
