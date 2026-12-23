@@ -287,6 +287,278 @@ LANG.en = {
       tries: ['Take 60 plants per group. Does the dance calm down?', 'Remove the effect altogether. How many of the 30 studies still report something?', 'Imagine that only the blue studies get published. What would a reader believe?'],
       find: 'A p-value is no fixed property of an effect. It is one more draw from a distribution. With 15 plants per group, fewer than half of the studies find this real effect, and the others report "nothing". That does not mean that the studies contradict each other. A study with enough power calms the dance, and repeating a study teaches you more than staring at one p-value of 0.049.'
     },
+    '5.1': {
+      tab: 'Decision tree', title: 'Which test was it again?',
+      lead: 'Two questions decide nearly everything: what do you want to know, and what kind of data did you measure? Answer them one by one, for your own study or for one of ours.',
+      params: {}, acts: { study: 'Give me a study', clear: 'Start again' }, reads: { steps: 'Questions answered', test: 'Test' },
+      lab: {
+        first: 'Answer the questions first. The code of the test you reach will appear here.',
+        ask: { q: 'What do you want to know?', groups: 'How many groups do you compare?', pair: 'Where do the two sets of measurements come from?', shape2: 'What do the measurements look like?', shape3: 'What do the measurements look like?', shapeP: 'What do the differences within the pairs look like?', aim: 'What do you want to say about the two measured variables?', line: 'What does the relation look like?', cells: 'What are the smallest expected counts in your table?' },
+        say: {
+          q: { compare: 'Do groups differ in something I measured?', relate: 'Do two measured variables go together?', assoc: 'Are two categories linked (I counted)?' }, groups: { two: 'Two', more: 'Three or more' }, pair: { sep: 'Different individuals', same: 'The same individuals, twice' },
+          shape2: { normal: 'Roughly normal', skew: 'Skewed, or with outliers' }, shape3: { normal: 'Roughly normal', skew: 'Skewed, or with outliers' }, shapeP: { normal: 'Roughly normal', skew: 'Skewed, or with outliers' },
+          aim: { strength: 'How strongly they go together', predict: 'How much y changes with x' }, line: { straight: 'Roughly a straight line', bent: 'It keeps rising or falling, but not in a line' }, cells: { big: 'All about 5 or more', small: 'At least one below about 5' }
+        },
+        test: { T: 'Two-sample t-test', PT: 'Paired t-test', PW: 'Wilcoxon signed-rank test', MW: 'Mann–Whitney U test', ANOVA: 'ANOVA, followed by Tukey', KW: 'Kruskal–Wallis test, followed by corrected pairwise tests', PEARSON: 'Pearson correlation', SPEARMAN: 'Spearman rank correlation', REG: 'Regression', CHI: 'Chi-square test', FISHER: 'Fisher exact test' },
+        note: { T: 'Report the difference between the means, with its interval. In R, t.test() uses the version of Welch, which does not need equal variances.', PT: 'Each individual is its own control, so the variation between individuals drops out. The test works on the differences.', PW: 'The counterpart of the paired t-test, on the ranks of the differences.', MW: 'It compares ranks, so a single extreme value cannot take over.', ANOVA: 'ANOVA tells you that there is a difference somewhere. Tukey tells you where. See experiment 5.2.', KW: 'The first test says that not all groups are equal, the second one which pairs differ. See experiment 5.3.', PEARSON: 'Strength and direction of a linear relation. See module 3.', SPEARMAN: 'The correlation of the ranks. It asks whether y keeps rising (or falling) with x, in whatever shape.', REG: 'An equation, with an effect in real units: so much more y per unit of x. See module 6.', CHI: 'It compares your counts with the counts you would expect without a link. See experiment 5.4.', FISHER: 'It answers the same question as the chi-square test, and it also works for small counts.' },
+        case: { fert: 'You give fertilizer to 15 plants and none to 15 other plants. After a month you measure their height, which looks roughly normal.', hearts: 'You measure the resting heart rate of 12 volunteers, and again after six weeks of training. The changes look roughly normal.', sites: 'You count insects in traps at three sites, 12 traps per site. Most traps hold a few insects, some hold a great many.', light: 'You grow seedlings under low, medium, and strong light, 20 plants each, and measure their growth. The values look roughly normal.', mass: 'You know the body mass and the metabolic rate of 40 mammals, and you want to know by how much the rate rises per kilogram.', flowers: 'You note for 80 plants whether they stand in the sun or in the shade, and whether their flowers are purple or white. Every cell of the table holds at least 10 plants.', rare: 'You note for 16 orchids whether they stand on chalk or on sand, and whether a fungus is present. You expect only 4 plants in one of the cells.', parasites: 'You count the parasites on 15 fish from one lake and 15 fish from another. A few fish carry extreme numbers.', depth: 'You measure light at many depths in a lake. It fades quickly at first, then ever more slowly. How strongly do depth and light go together?' },
+        hit: 'That is the test we would choose as well.', miss: 'We would end somewhere else. Read the study again: which answer does not fit?'
+      },
+      q: 'You compare the number of parasites on fish from two lakes, and a few fish carry extreme numbers. Which test?',
+      o: ['Two-sample t-test', 'Mann–Whitney U test', 'Chi-square test'], a: 1,
+      why: 'You compare two groups, but the values are skewed. The Mann–Whitney test works with ranks, and extreme values do not upset it.',
+      tries: ['Ask for a few studies and find the test for each of them.', 'Follow the tree for an experiment of your own. Is there a question you cannot answer yet?', 'Which question is missing from this tree? (Experiment 5.5 is about that one.)'],
+      find: 'Hardly anyone knows all tests by heart, and you do not need to. Is your question a comparison, a relation, or a link between categories? Is the response a number or a category, and does it look normal? A few answers lead you to the test. The tree assumes one thing without asking: that every measurement comes from an independent individual. If that is not so, no branch is right. Counts, yes-or-no data and censored times have models of their own (modules 9 and 15).'
+    },
+    '5.2': {
+      tab: 'ANOVA, Tukey', title: 'Somewhere, but where?',
+      lead: 'Plants grow under low, medium, and strong light. On the left you see every plant, on the right the three differences between the groups, with corrected intervals.',
+      params: { a: 'True mean, low light (cm)', b: 'True mean, medium light (cm)', c: 'True mean, strong light (cm)', sd: 'Standard deviation within a group (cm)', n: 'Plants per group' }, acts: { again: 'Grow other plants' },
+      reads: { f: 'F', p: 'p-value of the ANOVA', ba: 'Medium − low', ca: 'Strong − low', cb: 'Strong − medium' },
+      lab: { y: 'Growth (cm)', low: 'low', medium: 'medium', high: 'strong', dx: 'Difference in mean growth (cm)', sig: 'interval excludes zero', ns: 'interval contains zero' },
+      q: 'The ANOVA gives p < 0.001. What do you know now?',
+      o: ['All three groups differ', 'At least one group differs from another', 'Strong light works best'], a: 1,
+      why: 'ANOVA asks one question: could all these groups share the same mean? If the answer is no, you still have to find out which ones differ.',
+      tries: ['All three differences are real. Grow other plants a few times: which of them keeps appearing and disappearing?', 'Increase the number of plants to 80. Does that difference show up every time now?', 'Make the three true means equal and draw new plants, again and again. How often does the ANOVA raise a false alarm?', 'Raise the spread within the groups from 2 to 6 cm. What happens to F?'],
+      find: 'F compares the variation between the groups with the variation within them. A large F means that at least one mean stands apart. Tukey then looks at all pairs, and makes the intervals a little wider to pay for making several comparisons. And these intervals tell you how large each difference is. A pair whose interval contains zero has not been proven equal: with 20 plants per group, a real difference of 1 cm often stays hidden.'
+    },
+    '5.3': {
+      tab: 'Ranks', title: 'Who came first, and never mind by how much',
+      lead: 'The same data twice: on the left as you measured them, on the right as ranks (the lowest value gets 1, the next one 2). One test uses the values, the other only the ranks.',
+      params: { k: 'Groups', shape: 'Shape of the data', n: 'Observations per group', out: 'One extreme value in group A' }, opts: { k: { two: 'Two', three: 'Three' }, shape: { skew: 'Skewed', normal: 'Normal' }, out: { no: 'No', yes: 'Yes' } }, acts: { again: 'Draw other data', many: 'Run 500 studies' },
+      reads: { t: 'p, t-test (values)', w: 'p, Mann–Whitney (ranks)', f: 'p, ANOVA (values)', kw: 'p, Kruskal–Wallis (ranks)', pw: 'Corrected p per pair', many: 'Out of 500 studies, p < 0.05 (values / ranks)' },
+      lab: { y: 'Measured value', rank: 'Rank', a: 'site A', b: 'site B', c: 'site C', line: 'The horizontal lines show the mean of each group.', press: 'press the button' },
+      q: 'One value in group A turns out ten times too large. What happens to the test on the ranks?',
+      o: ['It changes as much as the t-test', 'It hardly changes', 'It can no longer be used'], a: 1,
+      why: 'The highest value has the highest rank, whether it wins by a millimetre or by a mile.',
+      tries: ['Add the extreme value and compare both p-values. Then look at the lines in both graphs.', 'With normal data and no extreme value, run 500 studies. What does the test on ranks cost you?', 'With skewed data and one extreme value, run 500 studies again. Who wins now?', 'Take three groups. Which pairs differ, after correction?'],
+      find: 'Ranks throw away how far apart the values lie and keep their order. That is why outliers and skewness hardly bother them. The price is small: with normal data, the test on ranks finds slightly fewer effects. With extreme values it is the t-test that fails, because one single value inflates both the mean and the spread. With three groups or more, Kruskal–Wallis only says that something differs, and you still need corrected tests per pair.'
+    },
+    '5.4': {
+      tab: 'Chi-square', title: 'Purple in the sun, white in the shade',
+      lead: 'You note the colour and the habitat of 80 flowers. Are the two linked? The filled circles are your counts. The rings show what you would expect if habitat did not matter.',
+      params: { a: 'Sunny, purple', b: 'Sunny, white', c: 'Shady, purple', d: 'Shady, white' }, acts: {},
+      reads: { share: 'Purple in the sun / in the shade', x: 'Chi-square', p: 'p, chi-square test', fish: 'p, Fisher exact test', low: 'Smallest expected count' },
+      lab: { r0: 'sunny', r1: 'shady', c0: 'purple', c1: 'white', pic: 'Observed and expected counts per cell', key: 'Under each circle: the observed count, with the expected count in brackets.', part: 'Contribution of each cell to chi-square', shaky: '(below 5)', empty: 'One row or column is empty. Then there is nothing to compare.' },
+      q: 'In the sun 75% of the flowers are purple. When do you expect chi-square to be zero?',
+      o: ['When all four counts are equal, and only then', 'When 75% of the flowers in the shade are purple too', 'When there are no white flowers in the sun'], a: 1,
+      why: 'The test compares shares. If the share of purple flowers is the same in both habitats, then habitat tells you nothing about colour.',
+      tries: ['Change the shady row until circles and rings match. What do the two shares look like?', 'Divide all counts by five (6, 2, 3, 5). The shares stay the same. What happens to p?', 'Look at those small counts again. How far apart are the chi-square test and the Fisher exact test?'],
+      find: 'The expected counts follow from the totals of the rows and the columns alone, as if colour and habitat had nothing to do with each other. Every cell adds its own distance between observed and expected, and chi-square is the sum. The size of the sample matters as much as the pattern: the same shares with fewer plants prove less. If an expected count drops below about 5, chi-square becomes shaky and the Fisher exact test is safer. (R applies a small correction to a two by two table, and so do we.)'
+    },
+    '5.5': {
+      tab: 'Pseudoreplication', title: 'Two fish and 240 heartbeats',
+      lead: 'One zebrafish gets a drug, another one does not. You record the heart rate of each fish 120 times. In this experiment, the drug does nothing at all.',
+      params: { fish: 'Fish per group', read: 'Readings per fish', sf: 'Standard deviation between fish (beats per minute)' }, acts: { again: 'Take other fish', many: 'Run 500 studies' },
+      reads: { naive: 'p, counting every reading', fair: 'p, one mean per fish', n: 'Readings / fish per group', m1: 'False alarms in 500 studies, every reading', m2: 'False alarms in 500 studies, per fish' },
+      lab: { y: 'Heart rate (beats per minute)', c: 'control', t: 'drug', key: 'Each cloud is one fish. The line is the mean of that fish.', none: 'impossible with one fish', press: 'press the button' },
+      q: 'You take 120 readings of one treated fish and 120 of one control fish. What is your sample size per group?',
+      o: ['120', '1', '240'], a: 1,
+      why: 'The drug was given to one fish. The 120 readings tell you a great deal about that fish, and almost nothing about fish in general.',
+      tries: ['Look at the first p-value, and remember that the drug does nothing. Then take other fish a few times.', 'Run 500 studies. How often does the naive test raise a false alarm?', 'Compare 3 fish with 120 readings and 20 fish with 5 readings. Which study do you trust?', 'Set the variation between fish to 0. Is the naive test still wrong?'],
+      find: 'Readings of the same fish resemble each other. A test that counts every reading as a separate fish believes it knows far more than it does, and with one fish per group it raises a false alarm in most studies. The remedy is simple: ask to which unit you applied the treatment (the fish, the tank, the plot), and analyse one value per unit. More readings make each fish more precise. Only more fish tell you something about fish. (Module 14 shows how to use all readings honestly.)'
+    },
+    '6.1': {
+      tab: 'Least squares', title: 'Draw your own line',
+      lead: 'Larger fish carry more eggs. Take hold of the two blue handles and lay the line through the points as well as you can. Then ask the computer.',
+      params: { n: 'Number of fish', sq: 'Show the squares' }, opts: { sq: { yes: 'Yes', no: 'No' } }, acts: { best: 'Show the best line', far: 'Add or remove a strange fish', again: 'Catch other fish' },
+      reads: { line: 'Your line: eggs =', mine: 'Sum of the squared residuals', over: 'Compared with the best line' },
+      lab: { x: 'Body length (cm)', y: 'Clutch size (eggs)', len: 'length', pt: '{x} cm, {y} eggs', left: 'Left handle, at {v} eggs', right: 'Right handle, at {v} eggs', min: 'this is the minimum', more: '{p}% more' },
+      q: 'A fish of 39.5 cm turns up with only 40 eggs. What does the best line do?',
+      o: ['It ignores this fish', 'It bends towards this fish', 'It moves up'], a: 1,
+      why: 'The residual of that fish is large, and it counts as a square. The line can lower the total a great deal by giving in to it.',
+      tries: ['How close to the minimum can you get by eye?', 'Show the best line, then move one handle a little. Can you find a line with a smaller total?', 'Add the strange fish and show the best line again. What happens to the slope? And with 20 fish instead of 8?'],
+      find: 'A residual is the vertical distance between a point and the line. Least squares chooses the line for which the sum of all squared residuals is as small as possible, and there is exactly one such line. Because of the squares, distant points weigh heavily, above all when they lie at the far left or right, where they work like a hand at the end of a lever. So always look at the points before you trust the line.'
+    },
+    '6.2': {
+      tab: 'summary(lm)', title: 'Reading the small print',
+      lead: 'This is what R prints after a regression. Press a number in the table, and the graph shows what it stands for.',
+      params: { b1: 'True slope (eggs per cm)', sd: 'Noise around the line (eggs)', n: 'Number of fish' }, acts: { again: 'Catch other fish' },
+      reads: { slope: 'Slope, with 95% interval', s: 'Residual standard error', r2: 'R²' },
+      lab: {
+        x: 'Body length (cm)', y: 'Clutch size (eggs)', pt: '{x} cm, {y} eggs', cap: 'Coefficients',
+        say: {
+          slope: 'The slope: a fish that is 1 cm longer carries {b} more eggs, on average. This is the effect, with its unit.', int: 'The intercept: the line predicts {a} eggs for a fish of 0 cm. Such a fish does not exist, so do not read anything into it.',
+          se: 'The standard error of the slope is {se}. With other fish the slope would come out a little different, somewhere between {lo} and {hi} (95% interval).', t: 't is the estimate divided by its standard error: this slope lies {t} standard errors away from zero. The p-value follows from that.',
+          s: 'The typical distance between a fish and the line: {s} eggs. The band shows one residual standard error on either side.', r2: 'R² is {r}: the part of the variation in clutch size that disappears when you replace the mean (dashed) by the line.'
+        }
+      },
+      q: 'You double the noise around the line. What happens to the slope?',
+      o: ['It becomes half as steep', 'It stays about the same, but you know it less precisely', 'It doubles'], a: 1,
+      why: 'The slope belongs to the fish, the noise to the scatter around the line. More noise makes the standard error larger, not the slope itself.',
+      tries: ['Press every number in the table once. Which one would you put in the summary of your paper?', 'Raise the noise from 40 to 150. Which numbers change, and which stay about the same?', 'Set the true slope to 0 and catch other fish a few times. How large does the slope become by chance?', 'Go from 20 to 250 fish. What happens to the standard error, and what happens to R²?'],
+      find: 'Of all these numbers, the slope with its interval matters most: it says how much y changes with x, in real units. The standard error tells you how precisely you know it, and t and p say whether you can tell it from zero. R² says how closely the points follow the line, so it depends on the noise and hardly on the number of fish. The intercept only means something if x = 0 is possible, as in the next experiment.'
+    },
+    '6.3': {
+      tab: 'Standard curve', title: 'Above the highest standard, silence',
+      lead: 'You measured the absorbance of seven known protein concentrations, in duplicate, and you read an unknown sample off the line. The shaded part is the range of your standards.',
+      params: { c: 'True concentration of the unknown (mg/ml)', world: 'What the assay does above 1.2 mg/ml', sd: 'Measurement error (absorbance)' }, opts: { world: { line: 'Stays linear', flat: 'Levels off' } }, acts: { again: 'Measure again', show: 'Show or hide the truth' },
+      reads: { eq: 'Fitted line', a: 'Absorbance of the unknown', est: 'Read off the line', true: 'True concentration', in: 'Compared with the standards' },
+      lab: { x: 'Protein (mg/ml)', y: 'Absorbance', std: 'Standard of {c} mg/ml: absorbance {a}', kstd: 'standards', kest: 'your unknown', ktrue: 'the unknown, in reality', kcurve: 'what the assay really does', hid: 'hidden', in: 'inside', ok: 'within their range', out: 'above the highest one' },
+      q: 'The absorbance of the unknown lies above your highest standard. What do you do?',
+      o: ['Extend the line and read off the concentration', 'Dilute the sample and measure again', 'Report the highest standard'], a: 1,
+      why: 'Your standards say nothing about that region. Diluting brings the sample back to where you do know the line.',
+      tries: ['Read a few unknowns below 1.2 mg/ml. How far do you miss the truth?', 'Now take an unknown of 2.5 mg/ml, for both kinds of assay. Can you see from the data in which of the two you are?', 'What is the intercept here? Is that number meaningless, as with the fish?'],
+      find: 'Within the range of the standards, the line turns an absorbance into a concentration without trouble. Above it, two different worlds give you the same standards and completely different answers, and nothing in your data tells you which one you live in. So dilute and measure again. The intercept does mean something here: it is the absorbance of the blank, without any protein.'
+    },
+    '6.4': {
+      tab: 'LINE', title: 'What the residuals whisper',
+      lead: 'Linear, Independent, Normal, Equal variance: LINE. Spoil the data on purpose and learn to recognize the trace that each problem leaves behind in the residuals.',
+      params: { curve: 'Curvature', fan: 'Spread that grows with x', skew: 'Skewed errors', n: 'Number of points' }, acts: { again: 'Draw other data' },
+      reads: { b: 'Slope, with 95% interval (true value 2)', sw: 'p, Shapiro–Wilk (normal errors?)', bp: 'p, Breusch–Pagan (equal spread?)' },
+      lab: { x: 'x', y: 'y', fit: 'Fitted value', res: 'Residual', q: 'Expected under a normal distribution', key: 'Healthy residuals form a cloud without any shape around zero, equally wide everywhere (upper graphs), and follow the line in the Q–Q plot below. The dark line connects the averages of six groups of residuals.' },
+      q: 'The residuals form a cone that becomes wider to the right. Which assumption is in trouble?',
+      o: ['Linear', 'Normal', 'Equal variance'], a: 2,
+      why: 'The scatter around the line grows with the fitted value, and the standard errors assume that it is the same everywhere.',
+      tries: ['Turn up one problem at a time. In which graph do you notice each of them first?', 'Take a little skewness (0.3) with 20 points, then with 1000. What does the Shapiro–Wilk test say, and what do your eyes say?', 'Turn the curvature up to 0.6. Does any of the two tests warn you?', 'Which letter of LINE has no slider here, and why?'],
+      find: 'Curvature shows as a bow in the residuals, unequal spread as a cone, and skewed errors as a bend in the Q–Q plot. The tests help, but they miss serious problems in small samples and complain about harmless ones in large samples, so look first. And note what they do not test: neither of them is meant to detect a curve. Independence has no graph at all. You only know it if you know how the data were collected.'
+    },
+    '6.5': {
+      tab: 'Kleiber', title: 'From shrew to rat, along one line',
+      lead: 'The metabolic rate of 60 simulated mammals, from 0.1 g to 1 kg. On the raw scale, nearly all of them huddle in a corner.',
+      params: { scale: 'Axes', k: 'True exponent', sd: 'Noise' }, opts: { scale: { raw: 'Raw', log: 'Log–log' } }, acts: { again: 'Measure other animals' },
+      reads: { b: 'Slope, with 95% interval', r2: 'R²', dbl: 'Twice the mass: metabolic rate', neg: 'Rate predicted for an animal of 0 g' },
+      lab: { x: 'Body mass (g)', xl: 'Body mass (g, logarithmic scale)', y: 'Metabolic rate', yl: 'Metabolic rate (logarithmic scale)', res: 'Residual', pt: '{m} g: rate {r}', neg: 'below zero for some animals' },
+      q: 'An animal becomes twice as heavy. With an exponent of 0.75, what happens to its metabolic rate?',
+      o: ['It doubles', 'It rises by about 68%', 'It rises by 75%'], a: 1,
+      why: 'Two to the power 0.75 is about 1.68. Larger animals burn more, but less per gram.',
+      tries: ['Look at the residuals on the raw scale. Which two problems of the previous experiment do you recognize?', 'Switch to log–log axes. What happens to the curve, and what happens to the cone?', 'Set the true exponent to 1. What would that mean for the metabolism per gram?'],
+      find: 'On the raw scale, a straight line is the wrong model: the relation bends, and the spread grows with the mass. After taking logarithms on both axes, both problems disappear at once. The slope of the new line is the exponent, close to 0.75, as Max Kleiber described in 1932. An exponent below 1 means that a gram of mouse burns more than a gram of rat.'
+    },
+    '6.6': {
+      tab: 'Two predictors', title: 'Holding the elephant still',
+      lead: 'A treatment affects the response, and so does body size. Unfortunately, the larger animals also received more of the treatment. What is the effect of the treatment itself?',
+      params: { r: 'Correlation between treatment and body size', b: 'True effect of the treatment', z: 'True effect of body size', inc: 'Body size in the model', n: 'Number of animals' }, opts: { inc: { no: 'No', yes: 'Yes' } }, acts: { again: 'Measure other animals' },
+      reads: { true: 'True effect of the treatment', one: 'Estimate without body size', two: 'Estimate with body size', size: 'Estimated effect of body size' },
+      lab: { x: 'Treatment', y: 'Response', yadj: 'Response, with body size held at 50', bx: 'Estimated effect of the treatment', truth: 'truth', without: 'without body size', with: 'with body size', small: 'small animals', mid: 'medium', large: 'large animals' },
+      q: 'Larger animals received more treatment and also respond more strongly. You leave body size out of the model. What happens to the effect of the treatment?',
+      o: ['You overestimate it', 'You underestimate it', 'It stays correct, but less precise'], a: 0,
+      why: 'Part of what body size does is credited to the treatment, because the two go together.',
+      tries: ['Look at the colours in the left graph, then put body size into the model. What do you see happen?', 'Set the true effect of the treatment to 0. What would you have published without body size?', 'Set the correlation to 0. Is the simple model wrong now? Compare the two intervals.', 'Raise the correlation to 0.9. What is the price for the interval of the better model?'],
+      find: 'In a model with several predictors, a coefficient is the effect of one of them while the others stay the same. That corrects for a confounder (module 3), as long as you measured it and put it into the model. Even without any correlation it pays to include body size: it explains part of the noise, and the interval becomes narrower. When the predictors are strongly correlated, the data can hardly tell them apart and the intervals become wide. Only an experiment, with treatment assigned by lot, protects you against confounders you did not think of.'
+    },
+    '6.7': {
+      tab: 'Extrapolation', title: 'From mouse to elephant in one line of code',
+      lead: 'You fit a model to mammals of up to 100 g. Then you ask R for the metabolic rate of an elephant of 4 000 kg. R does not hesitate for a moment. (Both axes are logarithmic, so a straight line on the raw scale appears as a curve.)',
+      params: { top: 'Heaviest animal in your data (g)', at: 'Mass for which you predict (g)', model: 'Your model', world: 'The real law, above 100 g' }, opts: { model: { line: 'Straight line', power: 'Line on log scale' }, world: { holds: 'Stays the same', bends: 'Bends' } }, acts: { again: 'Measure other animals' },
+      reads: { r2: 'R² within your data', pred: 'Prediction', true: 'Truth', off: 'Prediction compared with the truth', in: 'This mass is' },
+      lab: { x: 'Body mass (logarithmic scale)', y: 'Metabolic rate (logarithmic scale)', data: 'your data', fit: 'your model', truth: 'the truth', high: '{k} times too high', low: '{k} times too low', close: 'about right', inside: 'inside your data', outside: '{k} times your heaviest animal' },
+      q: 'Your model has an R² of 0.95. How much does that tell you about its prediction for an elephant?',
+      o: ['The prediction is 95% reliable', 'Hardly anything', 'The error is at most 5%'], a: 1,
+      why: 'R² describes the fit within your data. No animal in your data comes anywhere near an elephant.',
+      tries: ['Predict for 50 g, then for 1 kg, and so on. Where does the straight line go wrong?', 'Take the better model, the line on log scale. What if the real law bends above 100 g? Could your data have warned you?', 'Fit your model to animals of up to 5 g only. How well does it do at 100 g?'],
+      find: 'Inside the range of the data, both models do reasonably well, and their R² looks fine. Far outside it, the wrong shape leads to absurd answers. The better shape helps only as long as the law itself goes on, and nothing in your data can tell you whether it does. So predict within the range of your data. If you must go further, say so, and treat the answer as a guess.'
+    },
+    '7.1': {
+      tab: 'Truncated axis', title: 'How to make three per cent look like a triumph',
+      lead: 'The treated plants yield 103, the control plants 100. Both numbers are correct, and they stay correct. Now choose where the axis starts.',
+      params: { a: 'Control', b: 'Treated', from: 'The axis starts at' }, acts: {},
+      reads: { real: 'Real difference', look: 'Treated bar, compared with the control bar', lie: 'Difference on paper, compared with the real one' },
+      lab: { c: 'control', t: 'treated', yours: 'Your graph: the axis starts at {v}', zero: 'The axis starts at 0', times: '{k} times as high' },
+      q: 'You let the axis start at 99. How much higher does the bar of 103 look than the bar of 100?',
+      o: ['3% higher', 'Twice as high', 'Four times as high'], a: 2,
+      why: 'Above 99, one bar has a height of 1 and the other a height of 4. Your eye compares these heights, and it does not read the axis first.',
+      tries: ['Move the start of the axis from 0 to 99. At which point would you call the graph misleading?', 'Let the control win: 103 against 100. Does the trick work in both directions?', 'Open the R code. Why is a graph with points allowed to start at 95?'],
+      find: 'We read a bar by its length, so a bar has to start at zero. If you cut off the axis, every number remains correct and the impression is false. Points and lines are read by their position, and there a shorter axis is fine, as long as you say so. And ask yourself: is a difference of 3% worth showing at all? If it is, show it with its interval instead of making it look large.'
+    },
+    '7.2': {
+      tab: 'Many tests', title: 'The multiple-testing machine',
+      lead: 'Each box is a test on something that does not exist: two groups from the same population. The red boxes come out as significant all the same.',
+      params: { m: 'Number of tests', a: 'Significance level α' }, acts: { again: 'Run the tests again', many: 'Repeat 500 times', clear: 'Start over' },
+      reads: { now: 'False alarms in this series', th: 'Chance of at least one', obs: 'Series so far with at least one', exp: 'False alarms you may expect' },
+      lab: { x: 'Number of tests', y: 'Chance of at least one false alarm', pic: 'The p-values of all tests' },
+      q: 'You run 20 tests, and nothing is going on in any of them. How likely is at least one significant result?',
+      o: ['5%', '36%', '64%'], a: 2,
+      why: 'Each test has a chance of 95% to stay silent. That all twenty stay silent happens in 0.95 to the power 20, or 36% of the series.',
+      tries: ['Run the series ten times with 20 tests. In how many of them do you find something to publish?', 'How many tests do you need to be almost certain of a false alarm?', 'Lower α to 0.001. How many tests can you afford now?'],
+      find: 'A significance level of 5% holds for one test. In a series, the chance of at least one false alarm grows quickly: 1 − 0.95 to the power of the number of tests, or 64% for 20 tests. So nobody made a mistake if one of your 20 traits is significant. It is what you should expect if nothing happens at all. The next experiment shows two ways to correct for this.'
+    },
+    '7.3': {
+      tab: 'Corrections', title: 'Ten thousand genes and one honest list',
+      lead: 'You compare 10 000 genes between control and tumour samples. Only a few of them really change (orange). Every dot is a gene: the further to the side, the larger the change, and the higher, the smaller its p-value.',
+      params: { real: 'Genes that really change', d: 'Size of their change', n: 'Samples per group', how: 'Method' }, opts: { how: { raw: 'p < 0.05', bonf: 'Bonferroni', bh: 'Benjamini–Hochberg' } }, acts: { again: 'Repeat the study' },
+      reads: { found: 'Genes on your list', true: 'Real ones among them', false: 'False alarms among them' },
+      lab: { x: 'Difference (in standard deviations)', y: '−log10 of the p-value', kreal: 'gene that really changes', kfalse: 'false alarm on your list', kcut: 'your threshold', raw: 'p < 0.05', bonf: 'Bonferroni', bh: 'Benjamini–Hochberg', tp: 'Found', fn: 'Missed', fp: 'False alarms', fdr: 'False part of the list', cap: 'The three methods on the same data' },
+      q: 'Without any correction, about how many of the 9 800 genes that do not change will end up on your list?',
+      o: ['About 5', 'About 50', 'About 490'], a: 2,
+      why: 'Five per cent of 9 800 is 490. They will outnumber the real ones, which are 200 at most.',
+      tries: ['Compare the three rows of the table. Which list would you hand to a colleague who has to test every gene in the laboratory?', 'Set the number of real genes to 0. Which methods still give you a list?', 'Take 4 samples per group. Which method suffers most?', 'And with 20 samples per group?'],
+      find: 'Without a correction, most of the list is false. Bonferroni divides the threshold by the number of tests: hardly any false alarm gets through, but many real genes are lost as well. Benjamini–Hochberg makes another promise: on average, at most about 5% of the list is false. It therefore finds far more real genes, in exchange for a few false ones. For a list that you will test further, that is usually the better deal.'
+    },
+    '7.4': {
+      tab: 'Fishing', title: 'Seek, and ye shall find something',
+      lead: 'A treatment does nothing at all. But the first test disappoints you, so you look a little further: another trait, one species, one plot… Each step sounds reasonable.',
+      params: { steps: 'How far you go', n: 'Plants per group' }, acts: { again: 'Grow other plants', many: 'Repeat 500 times' },
+      reads: { tests: 'Tests you have run', low: 'Lowest p so far', sig: 'Results below 0.05', many: 'Studies in which you find something' },
+      lab: {
+        x: 'Test', y: 'p-value', y0: 'height', y1: 'number of leaves', y2: 'seed weight', press: 'press the button',
+        name: { all: 'height, all plants', var: '{a}, all plants', sp: '{b}, species {a} only', plot: '{b}, plot {a} only', mon: '{b}, month {a} only', out: '{a}, without the outliers' },
+        paper: 'Your paper: "The treatment has a significant effect ({t}, {p})." Nobody will know about the other tests, unless you tell them.', nopaper: 'Nothing below 0.05 yet. The best you have is {t}, with {p}. Shall we look a little further?'
+      },
+      q: 'The treatment does nothing. You try three traits, two species, three plots, and three months. How often do you find something with p < 0.05?',
+      o: ['In 5% of the studies', 'In about 20% of the studies', 'In far more than half of the studies'], a: 2,
+      why: 'You ran more than twenty tests. Each has its own chance of a false alarm, and you stop only when one of them rings.',
+      tries: ['Take the steps one by one. At which step do you find your first significant result?', 'Repeat 500 times at step 0, and again at step 5.', 'More plants must help. Or do they? Try 60 per group.'],
+      find: 'The steps are: (1) two more traits, (2) each species, (3) each plot, (4) each month, (5) leaving out the outliers. None of them is fraud, and every number is real. But whoever searches until something turns up will nearly always find it, and more plants do not help. Reporting only the winner is cherry-picking. Pretending that you had predicted it is HARKing: hypothesizing after the results are known. Exploring is fine, as long as you say how many tests you ran, and test the find again on new data.'
+    },
+    '7.5': {
+      tab: 'No effect?', title: 'Absence of evidence',
+      lead: 'A drug lowers blood pressure, and you know by how much, since you set it yourself. A small study with 4 patients per group finds "no significant effect". What may you conclude from that?',
+      params: { d: 'True effect (mm Hg)', n: 'Patients per group', need: 'Smallest effect that matters (mm Hg)' }, acts: { again: 'Take other patients', many: 'How often would this study find it?' },
+      reads: { p: 'p-value', diff: 'Estimated effect, with 95% interval', say: 'What you may say', pw: 'Studies that would reach p < 0.05' },
+      lab: { y: 'Blood pressure (mm Hg)', c: 'control', t: 'treated', x: 'Decrease in blood pressure (mm Hg)', zero: 'no effect', need: 'effects that matter', ki: 'estimate with 95% interval', kt: 'the truth', press: 'press the button', v1: 'an effect that matters', v2: 'an effect, size uncertain', v3: 'an effect, but too small to matter', v4: 'we cannot tell', v5: 'no effect that matters' },
+      q: 'Eight patients, p = 0.30. What do you conclude?',
+      o: ['The drug does not work', 'This study cannot tell whether the drug works', 'The drug works, but only a little'], a: 1,
+      why: 'With so few patients, even a considerable effect usually drowns in the noise. Look at the interval: it contains zero, but it also contains effects that matter.',
+      tries: ['Take other patients a few times. How often do you find the effect?', 'How many patients per group do you need to find it nearly always?', 'Set the true effect to 0. How many patients do you need before you may say that there is no effect that matters?'],
+      find: 'Not significant means that you did not detect a difference. That is a statement about your study, not about the drug. Look at the interval instead. If it is wide and reaches into the effects that matter, the honest conclusion is that you do not know. Only a narrow interval that stays below everything that matters lets you say that there is no relevant effect, and that usually takes a large study.'
+    },
+    '8.1': {
+      tab: 'Seven steps', title: 'From question to sentence in seven steps',
+      lead: 'Thirty real plants: ten controls, ten with treatment 1, and ten with treatment 2. Afterwards they were dried and weighed. You decide at every step. (The data come with R, under the name PlantGrowth.)',
+      params: {}, acts: { restart: 'Start again' }, reads: { step: 'Step', first: 'Right the first time' },
+      lab: {
+        y: 'Dried weight (g)', n: 'Plants per group', pw: 'Chance to find the difference (power)', d5: 'a difference of 0.5 g', d10: 'a difference of 1 g', mean: 'mean', median: 'median', res: 'Residual (g)', q: 'Expected under a normal distribution', dx: 'Difference in dried weight (g), corrected 95% interval', good: 'Good.', bad: 'Think again.', next: 'Next step: {t}',
+        name: { 1: 'Frame', 2: 'Design', 3: 'Explore', 4: 'Check', 5: 'Test', 6: 'Interpret', 7: 'Communicate' },
+        ask: { 1: 'You start with an idea: "the treatments do something". Which version can you test?', 2: 'Ten plants per group, with a standard deviation of about 0.6 g. What can this design show?', 3: 'The data are in. What do you do first, and what do you see?', 4: 'Before you read any p-value: do the residuals allow an ANOVA?', 5: 'Three groups, one measured response, roughly normal residuals. Which test?', 6: 'The ANOVA says p = 0.016. Now you compare the pairs. What did you find?', 7: 'Which sentence goes into your paper?' },
+        say: {
+          1: { 0: 'The treatments are good for the plants', 1: 'The mean dried weight differs between the three groups', 2: 'Treatment 2 will win' }, 2: { 0: 'Large differences only, of about 1 g', 1: 'Any difference that exists', 2: 'Nothing, 30 plants are always too few' },
+          3: { 0: 'Run all tests, then look at the significant ones', 1: 'Remove the plants that look strange', 2: 'Plot them: treatment 2 seems highest, treatment 1 lowest, and the spreads look alike' }, 4: { 0: 'No, the dots are not exactly on the line', 1: 'Yes: no strong differences in spread, and the dots follow the line well enough', 2: 'That does not matter with ten plants per group' },
+          5: { 0: 'ANOVA, followed by Tukey', 1: 'Three t-tests, one per pair', 2: 'A chi-square test' }, 6: { 0: 'All groups differ from each other', 1: 'Both treatments work', 2: 'Treatments 1 and 2 differ, and neither can be told apart from the control' },
+          7: { 0: 'The treatment had a significant effect on plant growth (p < 0.05).', 1: 'Plants under treatment 2 were 0.87 g heavier than under treatment 1 (95% interval 0.17 to 1.56 g). Neither treatment could be distinguished from the control.', 2: 'Treatment 1 has no effect on plant growth (p = 0.39).' }
+        },
+        back: {
+          1: { 0: 'What is "good"? You cannot measure it, so no result could ever prove you wrong.', 1: 'This can be measured and can turn out to be false. The null hypothesis is that the three means are equal.', 2: 'Perhaps, but why? Unless you had a reason before the experiment, this is a guess about the outcome.' },
+          2: { 0: 'With ten plants per group, a difference of 1 g is found in most studies, one of 0.5 g in less than half of them. It is better to know that before you start. And note that every plant is a separate individual here.', 1: 'Look at the orange curve. At ten plants per group, a difference of 0.5 g stays hidden more often than not.', 2: 'It depends on the size of the effect. Look at the blue curve.' },
+          3: { 0: 'That is fishing (experiment 7.4). And you would not notice if the data were unfit for the test.', 1: 'Only if you can show that something went wrong with them. Strange-looking is no reason.', 2: 'Look first, and describe each group: centre, spread, and shape. What you see now is a suspicion, which the test has to confirm.' },
+          4: { 0: 'They never are. The question is whether the departure is serious.', 1: 'Treatment 1 varies a little more than treatment 2, but not dramatically so. If it had looked bad, Kruskal–Wallis would have been waiting.', 2: 'It matters most in small samples, because there the test leans hardest on its assumptions.' },
+          5: { 0: 'ANOVA asks whether there is a difference somewhere: F = 4.85, p = 0.016. Tukey will tell you where, with a correction for making three comparisons.', 1: 'Three tests without correction raise the chance of a false alarm (experiment 7.2).', 2: 'That is a test for counts in categories. Here you weighed plants.' },
+          6: { 0: 'Two of the three intervals contain zero.', 1: 'Look at the two comparisons with the control: both intervals contain zero.', 2: 'Only the interval of treatment 2 minus treatment 1 stays clear of zero. The two comparisons with the control remain undecided, and that is not the same as "no difference".' },
+          7: { 0: 'Which treatment, in which direction, and how much? This sentence hides everything a reader needs.', 1: 'The size of the difference, its unit, its uncertainty, and also what you did not find. Whether 0.87 g matters is up to you as a biologist.', 2: 'You did not show that. The interval runs from −1.06 to +0.32 g, so a considerable effect is still possible (experiment 7.5).' }
+        }
+      },
+      q: 'The ANOVA of these plants gives p = 0.016. Is the work done?',
+      o: ['Yes, the treatments work', 'No, you do not know yet which groups differ, and by how much', 'No, p should be below 0.01'], a: 1,
+      why: 'The p-value of an ANOVA only opens the door. What you want to report is the size of the differences between pairs, with their intervals.',
+      tries: ['Go through the seven steps. Pick a wrong answer on purpose now and then, and read the reply.', 'Which step do you usually skip in your own work?', 'Write your own version of the last sentence, for an experiment that you did yourself.'],
+      find: 'The route is always the same: frame a question that can be answered with no, design a study that is able to answer it, look at the data, check the assumptions, test, interpret the size of the effect with its uncertainty, and report everything honestly. None of these steps is difficult. The mistakes creep in when you skip one.'
+    },
+    '8.2': {
+      tab: 'Relevant?', title: 'Real, but is it worth the money?',
+      lead: 'A new fertilizer raises the yield of wheat, but it costs more. You decided before the trial how much extra yield would pay for it. Now the results are in. What do you advise?',
+      params: { d: 'True extra yield (t/ha)', n: 'Plots per fertilizer', need: 'Extra yield needed to pay for it (t/ha)' }, acts: { again: 'Repeat the trial' },
+      reads: { p: 'p-value', diff: 'Estimated extra yield, with 95% interval', real: 'Is there a difference?', big: 'Is it large enough?' },
+      lab: {
+        x: 'Extra yield (t/ha)', zero: 'no difference', need: 'pays for itself', yes: 'yes', nope: 'no', cannot: 'cannot tell', small: 'Certainly too small', large: 'Possibly large enough', sig: 'Significant', ns: 'Not significant', cap: 'Two questions, five answers',
+        v: { yes: 'Buy it', maybe: 'It works, perhaps well enough', small: 'It works, but do not buy it', no: 'Do not buy it', dark: 'You do not know enough' },
+        w: { yes: 'The whole interval lies above the yield that pays for the fertilizer.', maybe: 'There is a real difference, but the interval contains both worthwhile and disappointing values. A larger trial would settle it.', small: 'The difference is significant, and even the upper end of the interval does not pay for the fertilizer.', no: 'You see no clear difference, and the interval rules out anything that would pay for the fertilizer.', dark: 'The interval contains zero, and also values that would pay. This trial was too small to decide.' }
+      },
+      q: 'The trial gives p < 0.001. Should the farmer buy the fertilizer?',
+      o: ['Yes', 'Only if the extra yield is large enough to pay for it', 'No'], a: 1,
+      why: 'The p-value says that there is a difference. Whether that difference is worth the money is a question about yield and prices, not about statistics.',
+      tries: ['Keep the true extra yield at 0.4 and go from 4 to 2 000 plots. Which advice do you give along the way?', 'Try to obtain each of the five answers.', 'Lower the extra yield that you need to 0.2. Did the biology change? Did the advice?'],
+      find: 'There are two questions: is the difference real, and is it large enough to matter? The p-value answers the first one only. The interval answers both, if you lay it next to a limit that you chose beforehand on biological or economic grounds. That limit does not come out of R. It has to come from you.'
+    },
     '9.1': {
       tab: 'Dose–response', title: 'Fit the curve by hand',
       lead: 'You expose cells to increasing doses of a drug, from 0 to 10 units, and count the survivors. Move the two sliders until the curve runs through the data. Then let the computer try.',

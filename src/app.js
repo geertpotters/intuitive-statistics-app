@@ -26,7 +26,7 @@ function parse(id, q) { /* settings from the address, checked against the allowe
   }
   const s = parseInt(u.get('seed'), 10); return { p, seed: s > 0 && s < 1e6 ? s : 1 };
 }
-const shown = v => String(typeof v === 'number' ? +v.toFixed(3) : v).replace('-', '−');
+const shown = v => String(typeof v === 'number' ? +v.toFixed(3) : v).replace('-', '−').replace(/^\d{4,}$/, d => d.replace(/\B(?=(\d{3})+$)/g, '\u00a0'));
 
 function home() {
   S0 = null; document.title = T('ui.title');

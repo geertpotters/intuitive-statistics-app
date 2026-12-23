@@ -34,7 +34,7 @@ const WORLDS = { xy: [[0, 1]], yx: [[1, 0]], z: [[2, 0], [2, 1]], luck: [] };
 EXP['3.3'] = {
   params: { world: { opts: ['xy', 'yx', 'z', 'luck'], def: 'z' }, how: { opts: ['see', 'hold', 'give'], def: 'see' } }, acts: ['again'],
   run(act, s) {
-    const g = S.rng(s.seed + 320), n = 20, { world, how } = s.p, v = () => many(n, () => g.norm()), a = .85, mix = p => p.map(u => a * u + Math.sqrt(1 - a * a) * g.norm()), z = how === 'hold' ? many(n, () => .4) : v(); let x, y;
+    const g = S.rng(s.seed + 320), n = 20, { world, how } = s.p, v = () => many(n, () => g.norm()), a = .92, mix = p => p.map(u => a * u + Math.sqrt(1 - a * a) * g.norm()), z = how === 'hold' ? many(n, () => .4) : v(); let x, y;
     if (world === 'z') { x = how === 'give' ? v() : mix(z); y = mix(z); } else if (world === 'xy') { x = v(); y = x.map(u => .72 * u + .69 * g.norm()); } else if (world === 'yx') { y = v(); x = how === 'give' ? v() : y.map(u => .72 * u + .69 * g.norm()); }
     else { x = v(); y = v(); if (how === 'see' && act === 'init' && s.seed === 1) for (let i = 0; i < 1200; i++) { const q = v(); if (S.cor(x, q) > S.cor(x, y)) y = q; } }
     s.m = { x, y, z, f: S.lm(y, x), r: S.cor(x, y) };
@@ -50,8 +50,8 @@ EXP['3.3'] = {
   },
   read: s => [['r', n2(s.m.r), 'ink'], ['p', pfmt(s.m.f.p[1])], ['say', labs('3.3')(s.p.how === 'give' ? (s.m.f.p[1] < .05 ? 'yes' : 'no') : 'open')]],
   r(p) {
-    const how = p.how, z = how === 'hold' ? 'rep(0.4, n)   # only regions that are equally rural' : 'rnorm(n)', c = 'sqrt(1 - 0.85^2) * rnorm(n)';
-    const L = { z: [`       storks = ${how === 'give' ? 'rnorm(n),   # we decide' : `0.85 * rurality + ${c},`}`, `       births = 0.85 * rurality + ${c})`], xy: ['       storks = rnorm(n),', '       births = 0.72 * storks + 0.69 * rnorm(n))'], yx: how === 'give' ? ['       births = rnorm(n),', '       storks = rnorm(n))   # we decide'] : ['       births = rnorm(n),', '       storks = 0.72 * births + 0.69 * rnorm(n))'], luck: ['       storks = rnorm(n),', '       births = rnorm(n))'] }[p.world];
+    const how = p.how, z = how === 'hold' ? 'rep(0.4, n)   # only regions that are equally rural' : 'rnorm(n)', c = 'sqrt(1 - 0.92^2) * rnorm(n)';
+    const L = { z: [`       storks = ${how === 'give' ? 'rnorm(n),   # we decide' : `0.92 * rurality + ${c},`}`, `       births = 0.92 * rurality + ${c})`], xy: ['       storks = rnorm(n),', '       births = 0.72 * storks + 0.69 * rnorm(n))'], yx: how === 'give' ? ['       births = rnorm(n),', '       storks = rnorm(n))   # we decide'] : ['       births = rnorm(n),', '       storks = 0.72 * births + 0.69 * rnorm(n))'], luck: ['       storks = rnorm(n),', '       births = rnorm(n))'] }[p.world];
     return HEAD(1) + R('n <- 20   # regions', `regions <- tibble(rurality = ${z}) |>`, '  mutate(' + L[0].trim(), '         ' + L[1].trim(), '', 'cor.test(~ storks + births, data = regions)', '', 'ggplot(regions, aes(storks, births, size = rurality)) +', '  geom_point(colour = "orange")').replace('rarely', '');
   }
 };
