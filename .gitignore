@@ -1,6 +1,7 @@
 # built files
 dist/
 *.apk
+!download/*.apk
 *.idsig
 # never in this repository: the Android signing key and the text of the book
 signing/

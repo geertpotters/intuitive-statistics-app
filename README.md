@@ -4,6 +4,12 @@ Interactive experiments that go with the course *Intuitive Statistics for Biolog
 
 This is a pilot (version 0.2) with modules 1 (Thinking statistically in biology) and 9 (Generalized linear models). All data are simulated. The app asks for no permissions, works offline and records nothing.
 
+## Installing on Android
+
+1. On the phone, download [Statistics-0.2.apk](https://github.com/geertpotters/intuitive-statistics-app/raw/main/download/Statistics-0.2.apk) (Android 8 or later) and open the file.
+2. Android asks whether your browser may install apps. Allow it.
+3. If Play Protect warns that it does not know the developer, choose to install anyway. The app does not come from the Play Store.
+
 ## Building
 
 - **App and website:** `node build.mjs` (no packages needed). This writes `dist/statistics-app.html`, the whole app in one file, and `dist/site/`, the website that also works offline.
