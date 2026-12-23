@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Statistics</string>
+  <color name="deep">#ff0c4a57</color>
+  <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:statusBarColor">@color/deep</item>
+    <item name="android:navigationBarColor">#ff082f3a</item>
+  </style>
+</resources>

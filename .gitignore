@@ -1,0 +1,12 @@
+# built files
+dist/
+*.apk
+*.idsig
+# never in this repository: the Android signing key and the text of the book
+signing/
+*.p12
+*.jks
+*.keystore
+password*.txt
+book/
+*.docx

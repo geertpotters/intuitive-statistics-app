@@ -1,0 +1,32 @@
+# Intuitive Statistics for Biologists: the app
+
+Interactive experiments that go with the course *Intuitive Statistics for Biologists*, for the web and for Android. Change a setting, watch what happens, and find out why. Each experiment also shows the matching R code (tidyverse).
+
+This is a pilot (version 0.2) with modules 1 (Thinking statistically in biology) and 9 (Generalized linear models). All data are simulated. The app asks for no permissions, works offline and records nothing.
+
+## Building
+
+- **App and website:** `node build.mjs` (no packages needed). This writes `dist/statistics-app.html`, the whole app in one file, and `dist/site/`, the website that also works offline.
+- **Android (8 or later):** see the comments at the top of `android/build-apk.sh`. The signing key is not in this repository. Without it you can build and sign your own version, but not an update of an installed one.
+
+## Changing the app
+
+- **Texts:** `src/lang/en.js`. For a translation, copy that file to `uk.js`, `nl.js`, `fr.js` or another language, translate it, and add the code to `LANGS` in `build.mjs`. The app then shows a language menu.
+- **Experiments:** `src/experiments.js`, one entry per experiment. A learner's own data (CSV) can later be fed in at `run()`.
+- **Calculations:** `src/stats.js`. Drawing: `src/plot.js`.
+
+## Checks
+
+| Command | What it checks |
+|---|---|
+| `node test/dump.cjs out && Rscript test/check.R out` | Model fits against `glm()` and `MASS::glm.nb()`, and random settings. It also writes the R code that the app shows, so that you can run it. |
+| `node test/shots.cjs` | Script errors and overflow, on a wide and a narrow screen (needs Playwright). Screenshots go to `/tmp/shots`. |
+| `node test/site.cjs` | The website version: shared settings, back button, offline use (needs Playwright). |
+
+## Where the app departs from the book
+
+- The lake in 1.1 holds 300 perch instead of 20 000, so that you can see each of them.
+- In 1.3, the net prefers heavy fish gradually. In the book, the mesh lets everything under a kilogram through.
+- The app draws other random numbers than R, so the estimates differ from the printed ones while the settings are the same.
+
+Fonts: Literata and Commissioner, both under the SIL Open Font License (see `src/fonts/`).

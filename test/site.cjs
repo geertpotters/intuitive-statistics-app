@@ -1,0 +1,15 @@
+/* The website version: offline after the first visit, shared settings, back button, copying R code. */
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs');
+(async () => {
+  const srv = http.createServer((q, r) => { const f = 'dist/site' + (q.url.split('?')[0] === '/' ? '/index.html' : q.url.split('?')[0]); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.setHeader('content-type', { html: 'text/html', js: 'text/javascript', svg: 'image/svg+xml', png: 'image/png' }[f.split('.').pop()] || 'application/json'); r.end(fs.readFileSync(f)); }).listen(8123);
+  const b = await chromium.launch(), c = await b.newContext({ permissions: ['clipboard-read', 'clipboard-write'] }), p = await c.newPage(), ok = (n, v) => console.log(v ? 'ok  ' : 'FAIL', n), err = []; p.on('pageerror', e => err.push(e));
+  await p.goto('http://localhost:8123/'); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(400);
+  await p.goto('http://localhost:8123/#1-2?sd=60&n=20&shape=two&seed=4'); ok('settings from a link', await p.textContent('#o-n') === '20' && await p.isChecked('input[value=two]'));
+  await p.click('[data-nud=n][data-d="1"]'); ok('slider button', await p.textContent('#o-n') === '30'); ok('address follows', p.url().includes('n=30'));
+  await p.focus('#p-sd'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(60); ok('keyboard on slider', await p.textContent('#o-sd') === "70");
+  await p.click('#link'); const l = await p.evaluate(() => navigator.clipboard.readText()); ok('copied link', l.includes('#1-2?') && l.includes('sd=70'));
+  await p.click('.code summary'); await p.click('#copy'); ok('copied R code', (await p.evaluate(() => navigator.clipboard.readText())).includes('sd = 70') || (await p.evaluate(() => navigator.clipboard.readText())).includes('70 *'));
+  await p.goto('http://localhost:8123/#1-2?n=abc&sd=999&shape=<b>'); ok('nonsense in a link is ignored', await p.textContent('#o-sd') === "120" && await p.textContent('#o-n') === "30");
+  await p.click('.steps .main'); ok('next', p.url().includes('#1-3')); await p.goBack(); ok('back', p.url().includes('#1-2'));
+  await c.setOffline(true); srv.close(); srv.closeAllConnections(); await p.reload(); ok('offline reload', await p.isVisible('#fig svg')); ok('no script errors', !err.length); await b.close();
+})();
