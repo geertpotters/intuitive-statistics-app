@@ -10,7 +10,7 @@ LANG.en = {
     ready: '{n} experiments', soon: 'Not built yet', module: 'Module {n}',
     predict: 'Predict first', tryit: 'Things to try', finding: 'What you should have found', rcode: 'The same in R',
     rnote: 'This code follows your current settings. R draws other random numbers than this app, so expect the same pattern and not the same digits.',
-    copy: 'Copy the code', copied: 'Copied', link: 'Copy a link to these settings', reset: 'Back to the starting values',
+    copy: 'Copy the code', copied: 'Copied', reset: 'Back to the starting values',
     prev: 'Previous', next: 'Next', right: 'Indeed.', wrong: 'Not quite.',
     offline: 'Works without an internet connection. Nothing you do here is recorded or sent anywhere.',
     simulated: 'The data in this app are simulated, except for three classical data sets that come with R (PlantGrowth, iris and anscombe).'

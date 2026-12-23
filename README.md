@@ -24,8 +24,9 @@ The key is stored as two repository secrets, `SIGNING_KEY_BASE64` and `SIGNING_K
 
 ## Changing the app
 
-- **Texts:** `src/lang/en.js`. For a translation, copy that file to `uk.js`, `nl.js`, `fr.js` or another language, translate it, and add the code to `LANGS` in `build.mjs`. The app then shows a language menu.
-- **Experiments:** `src/modules/`, one file per module with one entry per experiment. `src/experiments.js` explains the parts of an entry and holds what the modules share. A learner's own data (CSV) can later be fed in at `run()`.
+- **Texts:** `src/lang/en.js` (the experiments) and `src/lang/en-tools.js` (test guide, own data, exercises, teaching mode). For a translation, copy both to `uk.js` and `uk-tools.js`, `nl.js` and `nl-tools.js`, or another language, translate them, and add the code to `LANGS` in `build.mjs`. The app then shows a language button. Texts that are missing appear in English.
+- **Test guide:** `src/guide.js` holds the questions and methods, with the R code. **Own data:** `src/data.js` reads the CSV file on the device and shows it in views such as "compare" and "repeat". **Exercises:** `src/exercises.js` makes the numbers and knows the usual mistakes. The stories are in the language files. **Teaching mode, links, QR codes:** `src/teach.js` and `src/qr.js`.
+- **Experiments:** `src/modules/`, one file per module with one entry per experiment. `src/experiments.js` explains the parts of an entry and holds what the modules share.
 - **Calculations:** `src/stats.js` and `src/models.js`. Drawing: `src/plot.js`.
 
 ## Checks
@@ -37,14 +38,14 @@ The key is stored as two repository secrets, `SIGNING_KEY_BASE64` and `SIGNING_K
 | `node test/clicks.cjs` | Presses every button of every experiment on a phone screen (needs Playwright). |
 | `node test/shots.cjs` | Script errors and overflow, on a wide and a narrow screen (needs Playwright). Screenshots go to `/tmp/shots`. |
 | `node test/site.cjs` | The website version: shared settings, back button, offline use (needs Playwright). |
+| `node test/tools.cjs en out` | Exercises (every text, right answer and known mistake), test guide, own data, and teaching mode (needs Playwright). It writes the example data and the R code to the folder `out`, so that you can run them. |
 
 ## Where the app departs from the book
 
 - The lake in 1.1 holds 300 perch instead of 20 000, so that you can see each of them.
 - In 1.3, the net prefers heavy fish gradually. In the book, the mesh lets everything under a kilogram through.
 - In 13.3 the nutrient has three levels instead of two, because Tukey has nothing to correct with one comparison per watering.
-- In 14.3 every fish is measured both with and without the drug. A response per fish cannot be estimated if each fish gets only one treatment.
-- 16.3 shows the mean next to the median, because the bootstrap interval for the median of 5 values hardly falls short.
+- 16.3 shows the median next to the mean of the book. The bootstrap interval for the median of 5 values hardly falls short.
 - The app draws other random numbers than R, so the estimates differ from the printed ones while the settings are the same.
 
 ## Licence
