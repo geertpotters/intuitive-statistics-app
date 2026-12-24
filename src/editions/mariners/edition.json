@@ -1,0 +1,9 @@
+{
+  "title": "Intuitive Statistics for Mariners",
+  "short": "Statistics at Sea",
+  "file": "mariners",
+  "langs": ["en"],
+  "cache": "ism",
+  "package": "be.potters.statistics.mariners",
+  "search": "Interactive companion to a statistics course for bridge officers, captains, pilots and marine engineers. Learners move sliders, repeat simulated experiments and see the result in live graphs, with matching R code. Covers sampling, standard error, bias, precision and accuracy, logistic and Poisson regression, exposure and overdispersion."
+}

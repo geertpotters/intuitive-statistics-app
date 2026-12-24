@@ -2,11 +2,13 @@
 
 Interactive experiments that go with the course *Intuitive Statistics for Biologists*, for the web and for Android. The website is at https://geertpotters.github.io/intuitive-statistics-app/. Change a setting, watch what happens, and find out why. Each experiment also shows the matching R code (tidyverse).
 
-There are 89 experiments, spread over the 19 modules of the course, exercises for every module, a guide to the right test, and a power calculator for eleven designs. The data are simulated, except for three classical data sets that come with R (`PlantGrowth`, `iris` and `anscombe`). The app asks for no permissions, works offline and records nothing.
+The edition for mariners, *Intuitive Statistics for Mariners*, tells the same statistics with stories for bridge officers, captains, pilots, and marine engineers: https://geertpotters.github.io/intuitive-statistics-app/mariners/. Modules 1 and 9 are ready, in English; the other modules follow.
+
+The edition for biologists has 89 experiments, spread over the 19 modules of the course, exercises for every module, a guide to the right test, and a power calculator for eleven designs. The data are simulated, except for a few classical data sets that come with R (`PlantGrowth`, `iris`, `anscombe` and, for mariners, `MASS::ships`). The app asks for no permissions, works offline and records nothing.
 
 ## Installing on Android
 
-1. On the phone, go to the [latest release](https://github.com/geertpotters/intuitive-statistics-app/releases/latest), tap the `.apk` file under "Assets" (Android 8 or later) and open it.
+1. On the phone, go to the [latest release](https://github.com/geertpotters/intuitive-statistics-app/releases/latest), tap `Statistics-….apk` (biologists) or `Mariners-….apk` under "Assets" (Android 8 or later) and open it.
 2. Android asks whether your browser may install apps. Allow it.
 3. If Play Protect warns that it does not know the developer, choose to install anyway. The app does not come from the Play Store.
 
@@ -25,11 +27,14 @@ The key is stored as two repository secrets, `SIGNING_KEY_BASE64` and `SIGNING_K
 ## Changing the app
 
 - **Texts:** `src/lang/` holds the texts per language: `en.js` (the experiments) and `en-tools.js` (test guide, own data, power calculator, exercises, teaching mode), and the same two files for Dutch (`nl`), French (`fr`), German (`de`), and Ukrainian (`uk`). Every reader chooses a language with the button at the top. To correct a translation, change the text in these files. For another language, copy both English files, translate them, and add the code to `LANGS` in `build.mjs`. Texts that are missing appear in English. The R code stays in English.
+- **Editions:** `src/story.js` holds the numbers, units, and drawings that belong to a story and not to the statistics. An edition is a folder in `src/editions/` with its name and package (`edition.json`), its own values (`story.js`), its texts (`texts.js`: only what differs), its R code and extra experiments (`experiments.js`), and its icon. So a repair in the calculations reaches every edition. `modules` and `pages` in `story.js` say which modules and pages have their stories ready.
 - **Test guide:** `src/guide.js` holds the questions and methods, with the R code. **Own data:** `src/data.js` reads the CSV file on the device and shows it in views such as "compare" and "repeat". **Exercises:** `src/exercises.js` makes the numbers and knows the usual mistakes. The stories are in the language files. **Power calculator:** `src/plans.js` holds the calculations per design and `src/planner.js` the page. **Clusters:** `src/cluster.js`. **Teaching mode, links, QR codes:** `src/teach.js` and `src/qr.js`.
 - **Experiments:** `src/modules/`, one file per module with one entry per experiment. `src/experiments.js` explains the parts of an entry and holds what the modules share.
 - **Calculations:** `src/stats.js` and `src/models.js`. Drawing: `src/plot.js`.
 
 ## Checks
+
+With `EDITION=mariners` in front, `dump`, `clicks`, `shots`, and `site` check that edition.
 
 | Command | What it checks |
 |---|---|

@@ -70,6 +70,11 @@ jobs:
           node test/dump.cjs /tmp/calc | tee /tmp/dump.txt
           grep -q 'random settings that failed: 0' /tmp/dump.txt
           Rscript test/check.R /tmp/calc
+          for e in $(ls src/editions); do
+            echo "$e"
+            EDITION=$e node test/dump.cjs "/tmp/calc-$e" | tee /tmp/dump.txt
+            grep -q 'random settings that failed: 0' /tmp/dump.txt && ! grep -q 'texts missing' /tmp/dump.txt
+          done
           node test/models.cjs /tmp/models.R
           Rscript /tmp/models.R
 
@@ -84,6 +89,12 @@ jobs:
             node test/tools.cjs $l | tee /tmp/tools.txt; grep -q ' 0 problems .*script errors: 0' /tmp/tools.txt && ! grep -q FAIL /tmp/tools.txt
           done
           node test/site.cjs | tee /tmp/site.txt; grep -q '^ok' /tmp/site.txt && ! grep -q FAIL /tmp/site.txt
+          for e in $(ls src/editions); do
+            echo "$e"; export EDITION=$e
+            node test/shots.cjs | tee /tmp/shots.txt; grep -qx 'no errors' /tmp/shots.txt
+            node test/clicks.cjs | tee /tmp/clicks.txt; grep -qx 'no errors' /tmp/clicks.txt
+            node test/site.cjs | tee /tmp/site.txt; grep -q '^ok' /tmp/site.txt && ! grep -q FAIL /tmp/site.txt
+          done
 
       - name: Build the Android app with a throwaway key
         run: |
@@ -130,13 +141,13 @@ jobs:
 
           **On an Android phone (Android 8 or later)**
 
-          1. Tap \`Statistics-$NAME.apk\` below and open the downloaded file.
+          1. Tap \`Statistics-$NAME.apk\` (for biologists) or \`Mariners-$NAME.apk\` (for mariners) below and open the downloaded file.
           2. Android asks whether your browser may install apps. Allow it.
           3. If Play Protect warns that it does not know the developer, choose to install anyway. The app does not come from the Play Store.
 
           You can install a newer version over the old one.
           EOF
-          gh release create "v$NAME" "dist/Statistics-$NAME.apk" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Version $NAME" --notes-file /tmp/notes.md --latest
+          gh release create "v$NAME" dist/*-"$NAME".apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Version $NAME" --notes-file /tmp/notes.md --latest
 
   website:
     needs: check

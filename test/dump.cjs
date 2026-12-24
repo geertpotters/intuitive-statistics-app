@@ -18,9 +18,10 @@ fs.writeFileSync(out + '/data.csv', rows.join('\n')); fs.writeFileSync(out + '/r
 fs.writeFileSync(out + '/p.csv', 'z,p\n' + [0, .3, 1, 1.96, 2.9, 3.1, 5].map(z => z + ',' + S.p2(z)).join('\n'));
 fs.writeFileSync(out + '/t.csv', 'v,t\n' + [8, 10, 20, 58, 118].map(v => v + ',' + S.t975(v)).join('\n'));
 /* the experiments: the R code behind every setting, and settings at random (nothing may crash or give NaN) */
+const ED = process.env.EDITION ? `editions/${process.env.EDITION}/` : '';
 const vm = require('vm'), path = require('path'), src = path.join(__dirname, '../src'), rd = f => fs.readFileSync(path.join(src, f), 'utf8'); const ctx = { console }; vm.createContext(ctx);
 vm.runInContext('var LANG={};' + rd('lang/en.js') + 'var T=(k,v)=>{const m=/^exp\\.(\\d+\\.\\d+)\\.(.+)$/.exec(k);let t=(m?m[2]:k).split(".").reduce((a,q)=>a==null?a:a[q],m?LANG.en.exp[m[1]]:LANG.en);if(t===undefined){MISS.add(k);return k}return v&&typeof t==="string"?t.replace(/\\{(\\w+)\\}/g,(_,n)=>v[n]):t};var MISS=new Set();'
-  + ['stats.js', 'models.js', 'cluster.js', 'plans.js', 'plot.js', 'experiments.js', ...fs.readdirSync(path.join(src, 'modules')).sort().map(f => 'modules/' + f)].map(rd).join('\n').replace(/^'use strict';$/gm, '') + ';globalThis.EXP=EXP;globalThis.MISS=MISS;globalThis.TX=T', ctx);
+  + (ED ? rd(ED + 'texts.js') : '') + ['stats.js', 'models.js', 'cluster.js', 'plans.js', 'plot.js', 'experiments.js', 'story.js', ...(ED ? [ED + 'story.js'] : []), ...fs.readdirSync(path.join(src, 'modules')).sort().map(f => 'modules/' + f), ...(ED ? [ED + 'experiments.js'] : [])].map(rd).join('\n').replace(/^'use strict';$/gm, '') + ';for(const k in EXP)if(STORY.modules&&!STORY.modules.includes(+k.split(".")[0]))delete EXP[k];globalThis.EXP=EXP;globalThis.MISS=MISS;globalThis.TX=T', ctx);
 const only = process.argv[3] && new RegExp('^(' + process.argv[3] + ')\\.'), IDS = Object.keys(ctx.EXP).filter(id => !only || only.test(id)); let bad = 0; const fail = (id, p, m) => { if (bad++ < 15) console.log(id, JSON.stringify(p), m); }, h = S.rng(9), one = a => a[Math.floor(h.u() * a.length)];
 const look = (E, s) => { const o = [350, 900].map(w => E.draw(s, w)).join('') + JSON.stringify(E.read(s)) + E.r(s.p, s); const m = /.{0,60}(NaN|Infinity|undefined).{0,30}/.exec(o); if (m) throw Error(m[0]); return o; };
 for (const id of IDS) {

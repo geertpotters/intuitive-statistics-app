@@ -1,5 +1,6 @@
 #!/bin/bash
 # Used by .github/workflows/release.yml: builds and signs dist/Statistics-<version>.apk
+# (and dist/<Edition>-<version>.apk for every edition in src/editions/)
 # for the version in version.txt, then checks the result. Needs KEYSTORE and KEYPASS.
 # With CERTIFICATE set, the APK must carry that certificate (SHA-256).
 set -euo pipefail
@@ -11,11 +12,13 @@ if [ -z "${ANDROID_JAR:-}" ]; then
   export ANDROID_JAR="$ANDROID_HOME/platforms/android-34/android.jar" R8_JAR="$ANDROID_HOME/build-tools/35.0.0/lib/d8.jar"
   export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
 fi
-sh build-apk.sh "$NAME" "$CODE"
-APK="../dist/Statistics-$NAME.apk"
+for E in "" $(ls ../src/editions); do
+EDITION="$E" sh build-apk.sh "$NAME" "$CODE"
+N=${E:-statistics}; APK="../dist/${N^}-$NAME.apk"
 SIGNED=$(apksigner verify --print-certs "$APK" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
 if [ -z "$SIGNED" ] || { [ -n "${CERTIFICATE:-}" ] && [ "$SIGNED" != "$CERTIFICATE" ]; }; then
   echo "::error::The APK is not signed with the key of the earlier versions."; exit 1
 fi
-unzip -p "$APK" assets/index.html | cmp - ../dist/statistics-app.html
-echo "Built version $NAME (code $CODE), certificate $SIGNED"
+unzip -p "$APK" assets/index.html | cmp - "../dist/${E:-statistics}-app.html"
+echo "Built $APK, version $NAME (code $CODE), certificate $SIGNED"
+done

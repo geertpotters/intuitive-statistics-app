@@ -1,10 +1,9 @@
 /* Teaching mode (large display) and links with a QR code. */
 'use strict';
-const SITE = 'https://geertpotters.github.io/intuitive-statistics-app/';
 const inApp = /; wv\)/.test(navigator.userAgent); /* the Android app cannot save files */
 const BIG = { on: false, ask: false, qr: false, z: 1 };
 /* the address of the experiment on screen with its settings; the app and the single file point to the website */
-const shareUrl = ({ teach = false, lng = '' } = {}) => { const q = new URLSearchParams(S0.p); q.set('seed', S0.seed); if (lng) q.set('lang', lng); if (teach) q.set('teach', 1); return (web ? location.href.split('#')[0] : SITE) + href(S0.id) + '?' + q; };
+const shareUrl = ({ teach = false, lng = '' } = {}) => { const q = new URLSearchParams(S0.p); q.set('seed', S0.seed); if (lng) q.set('lang', lng); if (teach) q.set('teach', 1); return (web ? location.href.split('#')[0] : STORY.site) + href(S0.id) + '?' + q; };
 function teach(on) { BIG.on = on; BIG.ask = BIG.qr = false; keep(); document.documentElement.classList.toggle('big', on); if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); marks(); scrollTo(0, 0); paint(); const f = $(on ? '#bigx' : '#bigon'); if (f) f.focus({ preventScroll: true }); }
 const bar = (id, prev, next) => `<div class="tbar"><b>${id} ${esc(T(`exp.${id}.title`))}</b><span>
   <button type="button" class="btn" id="bigq" aria-pressed="false">${U('teach.ask')}</button><button type="button" class="btn" id="bigqr" aria-pressed="false">${U('teach.qr')}</button>${document.fullscreenEnabled ? `<button type="button" class="btn" id="bigf">${U('teach.full')}</button>` : ''}
@@ -33,7 +32,7 @@ const picked = () => shareUrl({ teach: $('#sbig').checked, lng: $('#slang') ? $(
 function shareNow() { const u = picked(); $('#qrbox').innerHTML = QR.svg(u, 230); $('#url').textContent = u; }
 const save = (url, name) => { const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); };
 function saveQR(kind) {
-  const svg = QR.svg(picked(), 1200), name = `statistics-${S0.id.replace('.', '-')}.${kind}`, url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); if (kind === 'svg') return save(url, name);
+  const svg = QR.svg(picked(), 1200), name = `${STORY.file}-${S0.id.replace('.', '-')}.${kind}`, url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); if (kind === 'svg') return save(url, name);
   const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 1200; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 1200, 1200); save(c.toDataURL('image/png'), name); }; im.src = url;
 }
 document.addEventListener('change', e => { if (e.target.id === 'sbig' || e.target.id === 'slang') shareNow(); });
