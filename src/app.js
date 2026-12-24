@@ -28,7 +28,7 @@ function parse(id, q) { /* settings from the address, checked against the allowe
   }
   const s = parseInt(u.get('seed'), 10); return { p, seed: s > 0 && s < 1e6 ? s : 1 };
 }
-const shown = v => String(typeof v === 'number' ? +v.toFixed(3) : v).replace('-', '−').replace(/^\d{4,}$/, d => d.replace(/\B(?=(\d{3})+$)/g, '\u00a0'));
+const shown = v => String(typeof v === 'number' ? +v.toFixed(3) : v).replace('-', '−').replace(/^\d{4,}$/, d => d.replace(/\B(?=(\d{3})+$)/g, '\u00a0')).replace(/^(−?\d+)\.(?=\d+$)/, lang === 'en' ? '$1.' : '$1,');
 
 function home() {
   S0 = null; document.title = T('ui.title');
@@ -53,9 +53,9 @@ function control(id, k) {
 function page(id, q) {
   const E = EXP[id], m = id.split('.')[0], X = k => T(`exp.${id}.${k}`), list = all(), at = list.indexOf(id), own = ownFor(id), work = exFor(m);
   S0 = { id, ...parse(id, q), m: {} }; document.title = `${id} ${X('title')}`;
-  const step = (i, k, c) => list[i] ? `<a class="btn ${c}" href="${href(list[i])}">${U(k)}: ${esc(T(`exp.${list[i]}.tab`))}</a>` : '<span></span>';
+  const step = (i, k, c) => list[i] ? `<a class="btn ${c}" href="${href(list[i])}">${U(k)}${CL()} ${esc(T(`exp.${list[i]}.tab`))}</a>` : '<span></span>';
   if (/(^|&)teach=1/.test(q)) BIG.on = true; BIG.ask = false; BIG.key = '';
-  $('main').innerHTML = `<div class="wrap">${bar(id, list[at - 1], list[at + 1])}<p class="crumb">${U('module', { n: m })}: ${esc(T('modules.' + m))}</p>
+  $('main').innerHTML = `<div class="wrap">${bar(id, list[at - 1], list[at + 1])}<p class="crumb">${U('module', { n: m })}${CL()} ${esc(T('modules.' + m))}</p>
     <nav class="tabs" aria-label="${U('module', { n: m })}">${ids(m).map(i => `<a href="${href(i)}"${i === id ? ' aria-current="page"' : ''}>${i} ${esc(T(`exp.${i}.tab`))}</a>`).join('')}</nav>
     <h1>${esc(X('title'))}</h1>${id.endsWith('.1') ? `<p class="lead">${esc(T('intro.' + m))}</p>` : ''}<p class="lead">${esc(X('lead'))}</p>
     <section class="predict"><h2>${U('predict')}</h2><p>${esc(X('q'))}</p><div class="opts">${X('o').map((o, i) => `<button type="button" class="opt" data-o="${i}">${esc(o)}</button>`).join('')}</div><p class="why" role="status"></p></section>
@@ -78,9 +78,13 @@ function paint() {
   $('#reads').innerHTML = E.read(S0).map(([k, v, c]) => `<div><dt>${esc(T(`exp.${S0.id}.reads.${k}`))}</dt><dd class="${c || ''}">${esc(v)}</dd></div>`).join('');
   $('#rcode').textContent = E.r(S0.p, S0); decimals(el); decimals($('#reads')); corner(); fitPanel();
 }
-/* a decimal comma where the language uses one; R code keeps its points. A point that must stay (the number of an experiment) is marked in T() */
+/* a decimal comma and the letters of units where the language uses them; R code keeps its own. A point that must stay (the number of an experiment) is marked in T() */
+const UNITS = { uk: { g: 'г', kg: 'кг', mg: 'мг', mm: 'мм', cm: 'см', m: 'м', um: 'мкм', 'µm': 'мкм', 'mg/ml': 'мг/мл', 'mg/l': 'мг/л' } }, unit = u => (UNITS[lang] || {})[u] || u;
 function decimals(el) {
-  if (lang === 'en' || !el) return; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode; if (/\d\.\d/.test(n.data) && !n.parentNode.closest('pre,code')) n.data = n.data.replace(/(\d)\.(?=\d)/g, '$1,'); }
+  if (lang === 'en' || !el) return; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); while (w.nextNode()) {
+    const n = w.currentNode; if (!/\d/.test(n.data) || n.parentNode.closest('pre,code')) continue; let t = n.data.replace(/(\d)\.(?=\d)/g, '$1,');
+    if (UNITS[lang]) t = t.replace(/(\d[\s\u00a0]?)(mg\/ml|mg\/l|kg|mg|mm|cm|µm|g|m)(?![A-Za-z/])/g, (_, a, u) => a + unit(u)); if (t !== n.data) n.data = t;
+  }
 }
 const addr = () => { const q = new URLSearchParams(S0.p); q.set('seed', S0.seed); if (BIG.on) q.set('teach', 1); return `${href(S0.id)}?${q}`; };
 const keep = () => { if (web && EXP[S0.id] && /^\d/.test(S0.id)) try { history.replaceState(null, '', addr()); } catch (e) { /* not possible in every embedded view */ } };
@@ -134,7 +138,7 @@ const tip = () => $('#tip'), hideTip = () => { tip().hidden = true; };
 document.addEventListener('pointerover', e => { const t = e.target.closest && e.target.closest('[data-tip]'); t ? showTip(t) : hideTip(); });
 document.addEventListener('pointerdown', e => { const t = e.target.closest && e.target.closest('[data-tip]'); t ? showTip(t) : hideTip(); });
 function showTip(t) {
-  const b = tip(), r = t.getBoundingClientRect(); b.textContent = t.dataset.tip; b.hidden = false;
+  const b = tip(), r = t.getBoundingClientRect(); b.textContent = t.dataset.tip; decimals(b); b.hidden = false;
   const w = b.offsetWidth, x = Math.min(innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2)), y = r.top - b.offsetHeight - 8;
   b.style.left = x + 'px'; b.style.top = (y < 4 ? r.bottom + 8 : y) + 'px';
 }

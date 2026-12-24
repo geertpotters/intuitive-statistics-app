@@ -24,7 +24,7 @@ The key is stored as two repository secrets, `SIGNING_KEY_BASE64` and `SIGNING_K
 
 ## Changing the app
 
-- **Texts:** `src/lang/en.js` (the experiments) and `src/lang/en-tools.js` (test guide, own data, exercises, teaching mode). For a translation, copy both to `uk.js` and `uk-tools.js`, `nl.js` and `nl-tools.js`, or another language, translate them, and add the code to `LANGS` in `build.mjs`. The app then shows a language button. Texts that are missing appear in English.
+- **Texts:** `src/lang/` holds the texts per language: `en.js` (the experiments) and `en-tools.js` (test guide, own data, exercises, teaching mode), and the same two files for Dutch (`nl`), French (`fr`), German (`de`), and Ukrainian (`uk`). Every reader chooses a language with the button at the top. To correct a translation, change the text in these files. For another language, copy both English files, translate them, and add the code to `LANGS` in `build.mjs`. Texts that are missing appear in English. The R code stays in English.
 - **Test guide:** `src/guide.js` holds the questions and methods, with the R code. **Own data:** `src/data.js` reads the CSV file on the device and shows it in views such as "compare" and "repeat". **Exercises:** `src/exercises.js` makes the numbers and knows the usual mistakes. The stories are in the language files. **Teaching mode, links, QR codes:** `src/teach.js` and `src/qr.js`.
 - **Experiments:** `src/modules/`, one file per module with one entry per experiment. `src/experiments.js` explains the parts of an entry and holds what the modules share.
 - **Calculations:** `src/stats.js` and `src/models.js`. Drawing: `src/plot.js`.

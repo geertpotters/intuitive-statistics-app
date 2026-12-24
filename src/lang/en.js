@@ -863,7 +863,7 @@ LANG.en = {
       o: ['Yes, that is what it is for', 'No, no model can'], a: 1,
       why: 'The two fish differ anyway, with or without a drug. With one fish per group you cannot separate the fish from the treatment.',
       tries: ['Start with one fish per group, and add one at a time. Which step helps most?', 'Make the fish expensive (20 euros). Where is the best plan now?', 'Set the standard deviation between the fish to 0. When does it make sense to take many readings of a few fish?'],
-      find: 'A mixed model shows honestly how little you know, but it does not create replicates. With one fish per group there are 0 degrees of freedom, and a thousand readings do not change that. The interval becomes much narrower with every fish you add in the beginning, and hardly narrower with extra readings (we allow at most 50 per fish). So spend your budget on fish first, and on readings only as far as the measurement is noisy. Module 10 said the same, and it remains the most expensive mistake in the book.'
+      find: 'A mixed model does not create replicates. With one fish per group there are 0 degrees of freedom, so it cannot even estimate how uncertain it is (R may still print a number, with a warning), and a thousand readings do not change that. The interval becomes much narrower with every fish you add in the beginning, and hardly narrower with extra readings (we allow at most 50 per fish). So spend your budget on fish first, and on readings only as far as the measurement is noisy. Module 10 said the same, and it remains the most expensive mistake in the book.'
     },
     '15.1': {
       tab: 'Censoring', title: 'And the seeds that did nothing?',

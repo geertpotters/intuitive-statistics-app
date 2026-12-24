@@ -26,7 +26,11 @@ class Plot {
       }
     }
     this.b += `<path class="base" d="M${this.x0} ${this.y0}H${this.x1}"/>`;
-    for (const v of xt) this.b += `<text class="tick" x="${this.sx(v).toFixed(1)}" y="${this.y0 + 17}" text-anchor="middle">${esc(fx(v))}</text>`;
+    const room = xt.length > 1 ? Math.abs(this.sx(xt[1]) - this.sx(xt[0])) / 7.4 : 99;
+    for (const v of xt) { /* a long "dry, poor" goes on two lines where there is no room */
+      const t = String(fx(v)), k = t.indexOf(', '), two = !xl && k > 0 && xt.some(q => String(fx(q)).length > room), x = this.sx(v).toFixed(1);
+      (two ? [t.slice(0, k + 1), t.slice(k + 2)] : [t]).forEach((q, i) => { this.b += `<text class="tick" x="${x}" y="${this.y0 + 17 + 15 * i}" text-anchor="middle">${esc(q)}</text>`; });
+    }
     if (xl) this.b += `<text class="axl" x="${(this.x0 + this.x1) / 2}" y="${this.y0 + 36}" text-anchor="middle">${esc(xl)}</text>`;
     if (yl) this.b += `<text class="axl" x="${this.x0 - this.ml + 4}" y="${this.y1 - 16}">${esc(yl)}</text>`;
     return this;

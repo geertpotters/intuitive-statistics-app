@@ -73,7 +73,7 @@ EXP['9.3'] = {
     O.push(p.axes({ xl: L('x'), xt: [0, 1, 2, 3, 4, 5], yt: [-4, -2, 0, 2, 4], fy: v => String(v).replace('-', '−') }).fn(v => b0 + b1 * v, 'line blue').add(`<path class="drop" d="M${p.sx(x)} ${p.y0}V${p.sy(eta)}H${p.x0}"/>`).dot(x, eta, 6.5, 'pt orange').text(2, 16, L('s1'), 'lab strong').svg(L('s1')));
     const yr = fam === 'normal' ? [-5, 5] : fam === 'binomial' ? [0, 1] : [0, Math.max(10, mu * 1.25)];
     p = new Plot({ ...base, x: [-5, 5], y: yr });
-    p.axes({ xl: L('eta'), xt: [-4, -2, 0, 2, 4], fx: v => String(v).replace('-', '−'), fy: v => String(v).replace('-', '−') }).clip(() => p.fn(inv, 'line blue')).add(`<path class="drop" d="M${p.sx(eta)} ${p.y0}V${p.sy(mu)}H${p.x0}"/>`).dot(eta, mu, 6.5, 'pt orange').text(2, 16, `${L('s2')}: ${L(LINKS[fam][0])}`, 'lab strong');
+    p.axes({ xl: L('eta'), xt: [-4, -2, 0, 2, 4], fx: v => String(v).replace('-', '−'), fy: v => String(v).replace('-', '−') }).clip(() => p.fn(inv, 'line blue')).add(`<path class="drop" d="M${p.sx(eta)} ${p.y0}V${p.sy(mu)}H${p.x0}"/>`).dot(eta, mu, 6.5, 'pt orange').text(2, 16, `${L('s2')}${CL()} ${L(LINKS[fam][0])}`, 'lab strong');
     O.push(p.svg(L('s2')));
     if (fam === 'normal') { p = new Plot({ ...base, w: wide ? pw : w, ml: 14, x: [-8, 8], y: [0, .44] }); const a = []; for (let v = -8; v <= 8; v += .1) a.push([v, S.dnorm(v, mu, 1)]); p.path(a, 'area orange').axes({ xl: L('out.normal'), yt: null, fx: v => String(v).replace('-', '−') }); }
     else {

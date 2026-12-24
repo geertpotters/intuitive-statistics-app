@@ -17,6 +17,7 @@ const HEAD = seed => R('library(tidyverse)', `set.seed(${seed})`, '');
 /* ---------- shared by the modules ---------- */
 const neg = v => String(v).replace(/-/g, '−'), n1 = v => neg(f1(v)), n2 = v => neg(f2(v)), n3 = v => neg(v.toFixed(3));
 const iv = (a, b, f = n2) => `${f(a)} – ${f(b)}`;
+const CL = () => typeof lang !== 'undefined' && lang === 'fr' ? '\u00a0:' : ':'; /* French puts a space before a colon */
 const labs = id => (k, v) => T(`exp.${id}.lab.${k}`, v);
 const pct = v => (100 * v).toFixed(0) + '%';
 const psay = p => p < 0.001 ? 'p < 0.001' : 'p = ' + p.toFixed(3);

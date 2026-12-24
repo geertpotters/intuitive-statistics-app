@@ -4,8 +4,8 @@
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const lang = process.argv[2] || 'en', dir = process.argv[3];
 (async () => {
-  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1000, height: 900 } }), err = []; p.on('pageerror', e => err.push(e.stack)); p.on('console', m => m.type() === 'error' && err.push(m.text()));
-  const home = 'file://' + path.resolve(__dirname, '../dist/site/index.html') + '?lang=' + lang; await p.goto(home); await p.waitForTimeout(300);
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1000, height: 900 }, locale: lang }), err = []; p.on('pageerror', e => err.push(e.stack)); p.on('console', m => m.type() === 'error' && err.push(m.text()));
+  const home = 'file://' + path.resolve(__dirname, '../dist/site/index.html'); await p.goto(home); await p.waitForTimeout(300);
   const bad = await p.evaluate(() => {
     const bad = {}, BAD = /undefined|NaN|\{\w+\}|\[object|Infinity|\b(guide|data|work|ex|exp|ui)\.\w+\./, note = (k, x) => { bad[k] = bad[k] || String(x).slice(0, 300); }, chk = (k, s) => { if (!s || BAD.test(s)) note(k, s); };
     /* exercises */
@@ -14,7 +14,7 @@ const lang = process.argv[2] || 'en', dir = process.argv[3];
       for (const k of ['t', 'q', 'hint']) chk(K(k), exSay(id, q, k)); chk(K('ok'), exOK(id, q)); const traps = q.opts ? q.opts.filter(k => k !== q.ans) : Object.keys(q.traps || {}); for (const k of traps) if (!(q.w === 'why')) chk(K('w.' + k), exSay(id, q, 'w.' + k));
       if (q.opts) { if (!q.opts.includes(q.ans)) note(K('answer is no option'), q.ans); q.opts.forEach(k => chk(K('o.' + k), opt(k))); if (new Set(q.opts.map(opt)).size < q.opts.length) note(K('same option twice'), q.opts.map(opt)); } if (i > 9) continue;
       exDraw(id); chk(K('card'), card().innerText); const tol = q.tol !== undefined ? q.tol : Math.max(.005, Math.abs(q.ans) * .0101);
-      for (const k of traps) { if (!q.opts && Math.abs(q.traps[k] - q.ans) <= tol) continue; exReply(id, q.opts ? k : String(+(+q.traps[k]).toPrecision(4))); if (W.now[id].done) note(K('mistake accepted: ' + k), q.traps && q.traps[k]); else if (!q.opts && !Object.keys(q.traps).some(t => card().querySelector('.reply').innerText.replace(/\u2060/g, '').includes(exSay(id, q, 'w.' + t).replace(/(\d)\.\u2060/g, '$1,')))) note(K('mistake not recognised: ' + k), card().querySelector('.reply').innerText); }
+      for (const k of traps) { if (!q.opts && Math.abs(q.traps[k] - q.ans) <= tol) continue; exReply(id, q.opts ? k : String(+(+q.traps[k]).toPrecision(4))); if (W.now[id].done) note(K('mistake accepted: ' + k), q.traps && q.traps[k]); else if (!q.opts && !Object.keys(q.traps).some(t => card().querySelector('.reply').innerText.replace(/\u2060/g, '').replace(/(\d)\.(?=\d)/g, '$1,').includes(exSay(id, q, 'w.' + t).replace(/\u2060/g, '').replace(/(\d)\.(?=\d)/g, '$1,')))) note(K('mistake not recognised: ' + k), card().querySelector('.reply').innerText); }
       exReply(id, q.opts ? q.ans : String(+(+q.ans).toPrecision(5)).replace('.', ',')); if (!W.now[id].done) note(K('right answer refused'), q.ans); chk(K('end'), card().innerText);
     } }
     /* guide: every road to every method */

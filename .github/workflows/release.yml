@@ -77,10 +77,13 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps chromium
-          node test/shots.cjs | tee /tmp/shots.txt; grep -qx 'no errors' /tmp/shots.txt
-          node test/clicks.cjs | tee /tmp/clicks.txt; grep -qx 'no errors' /tmp/clicks.txt
+          for l in en nl fr de uk; do
+            echo "$l"
+            node test/shots.cjs lang=$l | tee /tmp/shots.txt; grep -qx 'no errors' /tmp/shots.txt
+            node test/clicks.cjs $l | tee /tmp/clicks.txt; grep -qx 'no errors' /tmp/clicks.txt
+            node test/tools.cjs $l | tee /tmp/tools.txt; grep -q ' 0 problems .*script errors: 0' /tmp/tools.txt && ! grep -q FAIL /tmp/tools.txt
+          done
           node test/site.cjs | tee /tmp/site.txt; grep -q '^ok' /tmp/site.txt && ! grep -q FAIL /tmp/site.txt
-          node test/tools.cjs | tee /tmp/tools.txt; grep -q ' 0 problems .*script errors: 0' /tmp/tools.txt && ! grep -q FAIL /tmp/tools.txt
 
       - name: Build the Android app with a throwaway key
         run: |
