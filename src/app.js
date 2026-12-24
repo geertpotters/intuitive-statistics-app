@@ -80,11 +80,11 @@ function paint() {
   $('#rcode').textContent = E.r(S0.p, S0); decimals(el); decimals($('#reads')); corner(); fitPanel();
 }
 /* a decimal comma and the letters of units where the language uses them; R code keeps its own. A point that must stay (the number of an experiment) is marked in T() */
-const UNITS = { uk: { g: 'г', kg: 'кг', mg: 'мг', mm: 'мм', cm: 'см', m: 'м', um: 'мкм', 'µm': 'мкм', 'mg/ml': 'мг/мл', 'mg/l': 'мг/л' } }, unit = u => (UNITS[lang] || {})[u] || u;
+const UNITS = { uk: { g: 'г', kg: 'кг', mg: 'мг', mm: 'мм', cm: 'см', m: 'м', um: 'мкм', 'µm': 'мкм', 'mg/ml': 'мг/мл', 'mg/l': 'мг/л', 'mg/kg': 'мг/кг', t: 'т', min: 'хв', h: 'год', kn: 'вуз' } }, unit = u => (UNITS[lang] || {})[u] || u;
 function decimals(el) {
   if (lang === 'en' || !el) return; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); while (w.nextNode()) {
     const n = w.currentNode; if (!/\d/.test(n.data) || n.parentNode.closest('pre,code')) continue; let t = n.data.replace(/(\d)\.(?=\d)/g, '$1,');
-    if (UNITS[lang]) t = t.replace(/(\d[\s\u00a0]?)(mg\/ml|mg\/l|kg|mg|mm|cm|µm|g|m)(?![A-Za-z/])/g, (_, a, u) => a + unit(u)); if (t !== n.data) n.data = t;
+    if (UNITS[lang]) t = t.replace(/(\d[\s\u00a0]?)(mg\/ml|mg\/l|mg\/kg|min|kg|kn|mg|mm|cm|µm|g|m|t|h)(?![A-Za-z/]| ?=)/g, (_, a, u) => a + unit(u)); if (t !== n.data) n.data = t;
   }
 }
 const addr = () => { const q = new URLSearchParams(S0.p); q.set('seed', S0.seed); if (BIG.on) q.set('teach', 1); return `${href(S0.id)}?${q}`; };

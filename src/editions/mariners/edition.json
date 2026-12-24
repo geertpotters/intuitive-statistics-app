@@ -2,7 +2,7 @@
   "title": "Intuitive Statistics for Mariners",
   "short": "Statistics at Sea",
   "file": "mariners",
-  "langs": ["en"],
+  "langs": ["en", "nl", "fr", "de", "uk"],
   "cache": "ism",
   "package": "be.potters.statistics.mariners",
   "search": "Interactive companion to a statistics course for bridge officers, captains, pilots and marine engineers. Learners move sliders, repeat simulated experiments and see the result in live graphs, with matching R code. Covers sampling, confidence intervals, comparing groups, regression, multiple testing, generalised linear models, design, principal components, mixed models, survival analysis, resampling, clustering, power, and Bayesian estimation. With exercises, a test guide, and a sample size calculator."
