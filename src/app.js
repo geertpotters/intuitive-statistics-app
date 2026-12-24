@@ -157,4 +157,6 @@ function route(e) {
   marks(); if (here !== path) scrollTo(0, 0); here = path; document.querySelectorAll('[data-nav]').forEach(a => { const on = a.dataset.nav === (path === 'power' ? 'guide' : PAGES[path] ? path : 'home'); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
 }
 addEventListener('hashchange', route);
-let last = 0; addEventListener('resize', () => { if (innerWidth === last && !BIG.on) return; last = innerWidth; S0 ? paint() : pond(); });
+/* the keyboard of a phone also resizes the page; drawing again would remove the field and close the keyboard */
+const typing = () => document.activeElement.matches('[type=text], textarea');
+let last = 0; addEventListener('resize', () => { if (innerWidth === last && (!BIG.on || typing())) return; last = innerWidth; S0 ? paint() : pond(); });
