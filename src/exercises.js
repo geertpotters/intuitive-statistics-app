@@ -129,8 +129,9 @@ function exCard(id) {
   return `<h3>${id.split('.')[0]}${id.split('.')[1]}. ${esc(exT(id, 't'))}</h3><p>${esc(exSay(id, q, 'q'))}</p><div class="exfig"></div>${body}<div class="reply" role="status" tabindex="-1">${q.reply || ''}</div>
     <p class="tools">${!q.done && q.tries ? `<button type="button" class="plain" data-ex="show">${wE('show')}</button>` : ''}<button type="button" class="plain" data-ex="new">${wE('new')}</button><a class="plain" href="${href(EX[id].see)}">${wE('exp', { n: EX[id].see.replace('.', '.\u2060') })}</a>${s ? `<span class="score">${wE('score', { n: s })}</span>` : ''}</p>`;
 }
+const exFig = (id, c) => { const q = W.now[id], f = $('.exfig', c); if (q.fig) { f.innerHTML = q.fig(Math.max(260, Math.floor(f.clientWidth))); decimals(f); } };
 function exDraw(id, focus) {
-  const c = document.getElementById('ex-' + id); if (!c) return; c.innerHTML = exCard(id); const q = W.now[id], f = $('.exfig', c); if (q.fig) f.innerHTML = q.fig(Math.max(260, Math.floor(f.clientWidth))); decimals(c);
+  const c = document.getElementById('ex-' + id); if (!c) return; c.innerHTML = exCard(id); exFig(id, c); decimals(c);
   if (focus) { const e = $(focus, c); if (e) e.focus({ preventScroll: true }); }
 }
 function exReply(id, answer) {
@@ -160,4 +161,5 @@ document.addEventListener('click', e => {
   if (b.dataset.ex === 'show') { const q = W.now[id]; q.done = true; if (!q.opts) q.typed = String(+(+q.ans).toPrecision(4)); q.reply = `<p>${esc(exOK(id, q))}</p>`; exDraw(id, '[data-ex=new]'); }
 });
 document.addEventListener('change', e => { if (e.target.id === 'exm') location.hash = '#exercises?m=' + e.target.value; });
-addEventListener('resize', () => { if ($('#exs')) exIds(W.m).forEach(id => exDraw(id)); });
+/* only the figures: the keyboard of a phone also resizes the page, and a new answer field would close it again */
+addEventListener('resize', () => { if ($('#exs')) exIds(W.m).forEach(id => exFig(id, document.getElementById('ex-' + id))); });
