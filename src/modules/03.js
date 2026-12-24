@@ -14,18 +14,18 @@ EXP['3.1'] = {
 };
 
 EXP['3.2'] = {
-  params: { lo: { min: 10, max: 80, step: 5, def: 10 }, hi: { min: 20, max: 100, step: 5, def: 70 }, fit: { opts: ['line', 'curve'], def: 'line' } }, acts: ['again'],
+  params: { lo: STORY.hump.lo, hi: STORY.hump.hi, fit: { opts: ['line', 'curve'], def: 'line' } }, acts: ['again'],
   run(act, s) {
-    const g = S.rng(s.seed + 310), all = many(91, i => [10 + i, 100 * Math.exp(-((i - 30) ** 2) / 162) + 3 * g.norm()]), lo = Math.min(s.p.lo, s.p.hi - 10), d = all.filter(v => v[0] >= lo && v[0] <= s.p.hi), x = d.map(v => v[0]), y = d.map(v => v[1]), c = S.mean(x), z = x.map(v => (v - c) / 10);
+    const g = S.rng(s.seed + 310), { x: HX, f: HF, sd: HS } = STORY.hump, all = many(HX[1] - HX[0] + 1, i => [HX[0] + i, HF(HX[0] + i) + HS * g.norm()]), lo = Math.min(s.p.lo, s.p.hi - 10), d = all.filter(v => v[0] >= lo && v[0] <= s.p.hi), x = d.map(v => v[0]), y = d.map(v => v[1]), c = S.mean(x), z = x.map(v => (v - c) / 10);
     s.m = { all, lo, x, y, c, r: S.cor(x, y), rho: S.cor(S.ranks(x), S.ranks(y)), f: s.p.fit === 'line' ? S.lm(y, z) : S.lm(y, z, z.map(v => v * v)) };
   },
   draw(s, w) {
-    const L = labs('3.2'), { all, lo, x, y, c, f } = s.m, p = new Plot({ w, h: Math.max(320, Math.round(w * .5)), x: [8, 102], y: [-15, 115], mt: 34 });
-    p.add(`<rect class="band soft" x="${p.sx(lo).toFixed(1)}" y="${p.y1}" width="${(p.sx(s.p.hi) - p.sx(lo)).toFixed(1)}" height="${p.y0 - p.y1}"/>`).axes({ xl: L('x'), yl: L('y'), yt: [0, 25, 50, 75, 100], xt: [10, 30, 50, 70, 90] });
+    const L = labs('3.2'), { all, lo, x, y, c, f } = s.m, p = new Plot({ w, h: Math.max(320, Math.round(w * .5)), x: STORY.hump.X, y: STORY.hump.Y, mt: 34 });
+    p.add(`<rect class="band soft" x="${p.sx(lo).toFixed(1)}" y="${p.y1}" width="${(p.sx(s.p.hi) - p.sx(lo)).toFixed(1)}" height="${p.y0 - p.y1}"/>`).axes({ xl: L('x'), yl: L('y'), yt: STORY.hump.yt, xt: STORY.hump.xt });
     all.forEach(([a, b]) => { if (a < lo || a > s.p.hi) p.dot(a, b, 3.5, 'pt ghost'); }); x.forEach((v, i) => p.dot(v, y[i], 4.5, 'pt orange', L('pt', { t: v, a: f0(y[i]) })));
     p.clip(() => p.fn(v => { const z = (v - c) / 10; return f.b[0] + f.b[1] * z + (f.b[2] || 0) * z * z; }, 'line blue', lo, s.p.hi)); return p.svg(L('y'));
   },
-  read: s => [['r', n2(s.m.r), 'ink'], ['rho', n2(s.m.rho)], ['r2', f2(s.m.f.r2), 'blue'], ['win', `${s.m.lo} – ${s.p.hi} °C`]],
+  read: s => [['r', n2(s.m.r), 'ink'], ['rho', n2(s.m.rho)], ['r2', f2(s.m.f.r2), 'blue'], ['win', `${s.m.lo} – ${s.p.hi} ${STORY.hump.unit}`]],
   r: p => HEAD(3) + R(`window <- c(${Math.min(p.lo, p.hi - 10)}, ${p.hi})   # degrees C`, 'enzyme <- tibble(temperature = 10:100) |>', '  mutate(activity = 100 * exp(-(temperature - 40)^2 / (2 * 9^2)) + rnorm(n(), sd = 3)) |>', '  filter(between(temperature, window[1], window[2]))', '', 'cor(enzyme$temperature, enzyme$activity)', 'cor(enzyme$temperature, enzyme$activity, method = "spearman")', '',
     `fit <- lm(activity ~ ${p.fit === 'line' ? 'temperature' : 'poly(temperature, 2)'}, data = enzyme)`, 'summary(fit)$r.squared', '', 'ggplot(enzyme, aes(temperature, activity)) +', '  geom_point(colour = "orange") +', '  geom_line(aes(y = fitted(fit)), colour = "blue")')
 };
@@ -58,7 +58,7 @@ EXP['3.3'] = {
 
 EXP['3.4'] = {
   params: { gap: { min: -8, max: 8, step: 0.5, def: 5 }, dose: { min: 0, max: 8, step: 0.5, def: 6 }, slope: { min: -1.5, max: 1.5, step: 0.1, def: 0.9 }, view: { opts: ['pool', 'split'], def: 'pool' } }, acts: ['again'],
-  run(act, s) { const g = S.rng(s.seed + 330), { gap, dose, slope } = s.p, G = (d, r) => many(80, () => { const e = g.norm(); return [d + e, r + slope * e + g.norm()]; }); s.m = { a: G(2, 8), b: G(2 + dose, 8 - gap) }; },
+  run(act, s) { const g = S.rng(s.seed + 330), { gap, dose, slope } = s.p, G = (d, r) => many(80, () => { const e = g.norm(); return [d + e, r + slope * e + g.norm()]; }); s.m = { a: G(2, 8), b: G(2 + dose, 8 - gap) }; for (const k of ['a', 'b']) s.m[k].forEach(v => { v[0] = STORY.simpson.x0 + STORY.simpson.k * v[0]; }); },
   draw(s, w) {
     const L = labs('3.4'), { a, b } = s.m, all = [...a, ...b], p = new Plot({ w, h: Math.max(330, Math.round(w * .56)), x: minmax(all.map(v => v[0])), y: minmax(all.map(v => v[1])), mt: 34 }), split = s.p.view === 'split', ln = (d, c) => { const f = S.ols(d.map(v => v[0]), d.map(v => v[1])), x = d.map(v => v[0]); p.fn(v => f.b0 + f.b1 * v, c, Math.min(...x), Math.max(...x)); };
     p.axes({ xl: L('x'), yl: L('y'), fx: neg, fy: neg }); a.forEach(v => p.dot(...v, 4.5, split ? 'pt blue' : 'pt ghost')); b.forEach(v => p.dot(...v, 4.5, split ? 'pt orange' : 'pt ghost')); if (split) { ln(a, 'line blue'); ln(b, 'line orange'); } else ln(all, 'line ink');

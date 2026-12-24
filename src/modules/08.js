@@ -1,8 +1,8 @@
 'use strict';
 /* ---------- Module 8 ---------- */
 /* PlantGrowth, a data set that comes with R: dried weight (g) of 30 plants */
-const PLANTS = [[4.17, 5.58, 5.18, 6.11, 4.5, 4.61, 5.17, 4.53, 5.33, 5.14], [4.81, 4.17, 4.41, 3.59, 5.87, 3.83, 6.03, 4.89, 4.32, 4.69], [6.31, 5.12, 5.54, 5.5, 5.37, 5.29, 4.92, 6.15, 5.8, 5.26]];
-const PNAMES = ['ctrl', 'trt1', 'trt2'], GOOD8 = [1, 0, 2, 1, 0, 2, 1];
+const PLANTS = STORY.three ? STORY.three.data : [[4.17, 5.58, 5.18, 6.11, 4.5, 4.61, 5.17, 4.53, 5.33, 5.14], [4.81, 4.17, 4.41, 3.59, 5.87, 3.83, 6.03, 4.89, 4.32, 4.69], [6.31, 5.12, 5.54, 5.5, 5.37, 5.29, 4.92, 6.15, 5.8, 5.26]];
+const PNAMES = STORY.three ? STORY.three.names : ['ctrl', 'trt1', 'trt2'], GOOD8 = [1, 0, 2, 1, 0, 2, 1];
 EXP['8.1'] = {
   params: {}, acts: ['restart'],
   run(act, s) { s.m = { step: 0, ans: [], f: S.anova1(PLANTS), t: S.tukey(PLANTS) }; },
@@ -12,7 +12,7 @@ EXP['8.1'] = {
     if (k === 2) return dots(w).svg(L('y')) + table(['', 'n', L('mean'), L('median'), 'SD'], PLANTS.map((g, i) => [PNAMES[i], 10, f2(S.mean(g)), f2(S.median(g)), f2(S.sd(g))]));
     if (k === 3) { const [w1, w2] = halves(w), res = PLANTS.map(g => g.map(v => v - S.mean(g))); return wrap2(strips(w1, 280, res, PNAMES, u, { yl: L('res') }).hl(0, 'line blue').svg(L('res')), qqPlot(w2, 280, res.flat(), L('q'), L('res')).svg(L('q'))); }
     if (k === 4) { const f = s.m.f; return dots(w).svg(L('y')) + table(['', 'Df', 'Sum Sq', 'Mean Sq', 'F', 'Pr(>F)'], [['group', 2, f2(f.ssb), f2(f.ssb / 2), f2(f.F), f.p.toFixed(4)], ['residuals', 27, f2(f.ssw), f2(f.ms), '', '']]); }
-    if (k >= 5) { const p = new Plot({ w, h: 250, ml: 14, x: [-1.3, 1.8], y: [0, 3], mt: 20 }); p.axes({ xl: L('dx'), yt: null, fx: neg }).v(0, 'truth'); s.m.t.forEach((t, i) => { interval(p, 2.3 - i, t.lo, t.hi, t.d, t.p < .05 ? 'orange' : 'ink'); p.text(p.x0, p.sy(2.3 - i) - 16, `${PNAMES[t.j]} − ${PNAMES[t.i]}: ${n2(t.d)} g, ${psay(t.p)}`, 'lab strong bg'); }); return p.svg(L('dx')); }
+    if (k >= 5) { const p = new Plot({ w, h: 250, ml: 14, x: STORY.three ? STORY.three.x : [-1.3, 1.8], y: [0, 3], mt: 20 }); p.axes({ xl: L('dx'), yt: null, fx: neg }).v(0, 'truth'); s.m.t.forEach((t, i) => { interval(p, 2.3 - i, t.lo, t.hi, t.d, t.p < .05 ? 'orange' : 'ink'); p.text(p.x0, p.sy(2.3 - i) - 16, `${PNAMES[t.j]} − ${PNAMES[t.i]}: ${n2(t.d)} ${STORY.three ? STORY.three.unit : 'g'}, ${psay(t.p)}`, 'lab strong bg'); }); return p.svg(L('dx')); }
     return '';
   },
   draw(s, w) {

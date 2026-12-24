@@ -11,10 +11,11 @@ const out = (f, d) => { const p = path.join(root, 'dist', f); fs.mkdirSync(path.
 
 function build({ id = '', title, short, langs: LANGS = ALL, cache, search = '' }) {
 const own = f => id && fs.existsSync(src(`editions/${id}/${f}`)) ? [`editions/${id}/${f}`] : [], site_ = id ? `site/${id}/` : 'site/';
-const needCyr = LANGS.includes('uk');
+const EDT = l => id && fs.existsSync(src(`editions/${id}/text/${l}`)) ? fs.readdirSync(src(`editions/${id}/text/${l}`)).sort().map(f => rd(`editions/${id}/text/${l}/${f}`)) : [],
+  needCyr = LANGS.includes('uk');
 const fonts = [['Literata', 'literata', ['latin', 'cyrillic'], '200 900'], ['Commissioner', 'commissioner', ['latin', 'cyrillic', 'greek'], '100 900']]
   .flatMap(([n, f, subs, w]) => subs.filter(s => s !== 'cyrillic' || needCyr).map(s => `@font-face{font-family:${n};font-weight:${w};font-display:swap;unicode-range:${G[s]};src:url(data:font/woff2;base64,${fs.readFileSync(src(`fonts/${f}-${s}-wght-normal.woff2`)).toString('base64')}) format("woff2")}`)).join('');
-const js = ['const LANG = {};', ...LANGS.flatMap(l => [`lang/${l}.js`, `lang/${l}-tools.js`]).map(rd), ...own('texts.js').map(rd), ...['stats.js', 'models.js', 'cluster.js', 'plans.js', 'qr.js', 'plot.js', 'experiments.js', 'story.js', ...own('story.js')].map(rd), ...fs.readdirSync(src('modules')).sort().map(f => rd('modules/' + f)), ...own('experiments.js').map(rd), ...['app.js', 'teach.js', 'guide.js', 'data.js', 'exercises.js', 'planner.js', 'start.js'].map(rd)].join('\n').replace(/^'use strict';$/gm, '').replace(/<\/script/g, '<\\/script');
+const js = ['const LANG = {};', ...LANGS.flatMap(l => [`lang/${l}.js`, `lang/${l}-tools.js`]).map(rd), ...(id ? [rd('edition.js')] : []), ...own('texts.js').map(rd), ...LANGS.flatMap(EDT), ...['stats.js', 'models.js', 'cluster.js', 'plans.js', 'qr.js', 'plot.js', 'experiments.js', 'story.js', ...own('story.js')].map(rd), ...fs.readdirSync(src('modules')).sort().map(f => rd('modules/' + f)), ...own('experiments.js').map(rd), ...['app.js', 'teach.js', 'guide.js', 'data.js', 'exercises.js', 'planner.js', 'start.js'].map(rd)].join('\n').replace(/^'use strict';$/gm, '').replace(/<\/script/g, '<\\/script');
 const page = (head, flags) => rd('index.template.html').replace(/(name="claude:search" content=")[^"]*/, (m, a) => search ? a + search : m).replace('<!--HEAD-->', () => head).replace('/*CSS*/', () => fonts + rd('style.css')).replace('/*JS*/', () => `'use strict';${flags}\n${js}`);
 out(`${id || 'statistics'}-app.html`, page('', 'window.SINGLE=true;'));
 const site = page('<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">', 'window.SW=true;');

@@ -1,11 +1,9 @@
-/* The mariners edition: the English texts that differ from src/lang/en.js. A text that is not here is taken from there. */
+/* The mariners edition: the English texts that differ from src/lang/en.js. A text that is not here is taken from there. The other modules are in text/<language>/. */
 'use strict';
 {
-  const merge = (a, b) => { for (const k in b) a[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) ? merge(a[k], b[k]) : a[k] = b[k]; return a; };
   merge(LANG.en, {
     ui: {
-      title: 'Intuitive Statistics for Mariners',
-      simulated: 'The data in this app are simulated and the numbers are invented, except for the ship damage data in 9.6, which come with R (MASS::ships). Nothing in this app is an operational limit.'
+      title: 'Intuitive Statistics for Mariners'
     },
     modules: { 1: 'Thinking statistically at sea', 9: 'Generalized linear models' },
     intro: {

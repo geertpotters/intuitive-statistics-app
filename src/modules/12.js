@@ -19,26 +19,26 @@ const sheet = t => {
 };
 EXP['12.2'] = {
   params: { how: { opts: ['general', 'late', 'text'], def: 'general' }, new: { opts: ['old', 'new'], def: 'old' } }, acts: ['clear'],
-  run(act, s) { if (act === 'clear' || !s.m.mine) s.m.mine = []; const N = { SEPT2: 'SEPTIN2', MARCH1: 'MARCHF1', DEC1: 'DELEC1' }; s.m.list = [...['SEPT2', 'MARCH1', 'DEC1'].map(g => s.p.new === 'new' ? N[g] : g), 'OCT4', '2310009E13', '00421', 'TP53', 'BRCA1', ...s.m.mine]; },
+  run(act, s) { if (act === 'clear' || !s.m.mine) s.m.mine = []; s.m.list = [...STORY.names.risky.map(([a, b]) => s.p.new === 'new' ? b : a), ...STORY.names.rest, ...s.m.mine]; },
   out(s, t) { const v = sheet(t); return s.p.how === 'text' ? t : s.p.how === 'late' ? v.raw : v.show; },
-  draw(s) { const L = labs('12.2'), rows = s.m.list.map(t => { const o = EXP['12.2'].out(s, t), k = sheet(t).kind; return [t, { v: o, c: o === t ? '' : 'hit' }, o === t ? L('ok') : L(k)]; }); return table([L('typed'), L('cell'), L('what')], rows, L('cap')) + `<p class="field"><label for="gene">${esc(L('own'))}</label> <input id="gene" data-type type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="SEPT9"></p>`; },
+  draw(s) { const L = labs('12.2'), rows = s.m.list.map(t => { const o = EXP['12.2'].out(s, t), k = sheet(t).kind; return [t, { v: o, c: o === t ? '' : 'hit' }, o === t ? L('ok') : L(k)]; }); return table([L('typed'), L('cell'), L('what')], rows, L('cap')) + `<p class="field"><label for="gene">${esc(L('own'))}</label> <input id="gene" data-type type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${STORY.names.try}"></p>`; },
   pick(s, v) { const t = v.replace(/^type:/, '').trim(); if (t) { s.m.mine = [...s.m.mine, t].slice(-6); EXP['12.2'].run('add', s); } },
   read: s => { const bad = s.m.list.filter(t => EXP['12.2'].out(s, t) !== t).length; return [['bad', `${bad} / ${s.m.list.length}`, bad ? 'red' : 'ink']]; },
   r: () => R('library(tidyverse)', '', '# a file as it comes from the laboratory', 'write_lines(c("gene,count", "SEPT2,31", "MARCH1,7", "2310009E13,12", "00421,5"), "genes.csv")', '', '# read it without passing through a spreadsheet, and say that genes are text', 'genes <- read_csv("genes.csv", col_types = cols(gene = col_character(), count = col_double()))', 'genes', '', '# check for names that have already been turned into dates or numbers', 'genes |> filter(str_detect(gene, "^\\\\d+-[A-Z][a-z]{2}$|^\\\\d\\\\.\\\\d+E\\\\+\\\\d+$"))', 'unlink("genes.csv")')
 };
 
-const FIXES = ['fill', 'miss', 'unit', 'long'], WIDE = [['chalk', 1, 4.1, 6.8, 9.9], ['chalk', 2, 3.8, 6.1, null], ['sand', 3, 2.9, 4.4, 6.0], ['sand', 4, 3.3, 5.2, 7.1]];
+const FIXES = ['fill', 'miss', 'unit', 'long'], MS = STORY.messy, WIDE = [[MS.a, 1, 4.1, 6.8, 9.9], [MS.a, 2, 3.8, 6.1, null], [MS.b, 3, 2.9, 4.4, 6.0], [MS.b, 4, 3.3, 5.2, 7.1]];
 EXP['12.3'] = {
   params: {}, acts: ['reset'],
   run(act, s) { s.m = { on: {} }; },
   table(s) {
     const o = s.m.on, L = labs('12.3'), val = (v, x) => v === null ? (o.miss ? 'NA' : L('dead')) : x || o.unit ? v.toFixed(1) : (v === 6.1 ? '61 mm' : v.toFixed(1) + ' cm'), soil = (r, i) => o.fill || !i || WIDE[i - 1][0] !== r[0] ? r[0] : ''; const days = [7, 14, 21];
-    if (o.long) return [['soil', 'plant', 'day', o.unit ? 'height_cm' : 'height'], WIDE.flatMap((r, i) => days.map((d, j) => [j && !o.fill ? '' : soil(r, i), String(r[1]), String(d), val(r[2 + j])]))];
-    return [['soil', 'plant', ...days.map(d => o.unit ? `day_${d}_cm` : `day ${d}`)], WIDE.map((r, i) => [soil(r, i), String(r[1]), ...days.map((_, j) => val(r[2 + j]))])];
+    if (o.long) return [[MS.group, MS.unit, 'day', o.unit ? MS.value + '_cm' : MS.value], WIDE.flatMap((r, i) => days.map((d, j) => [j && !o.fill ? '' : soil(r, i), String(r[1]), String(d), val(r[2 + j])]))];
+    return [[MS.group, MS.unit, ...days.map(d => o.unit ? `day_${d}_cm` : `day ${d}`)], WIDE.map((r, i) => [soil(r, i), String(r[1]), ...days.map((_, j) => val(r[2 + j]))])];
   },
   draw(s, w) {
     const L = labs('12.3'), [h, rows] = EXP['12.3'].table(s), o = s.m.on, all = FIXES.every(k => o[k]), bad = v => v === '' || /cm|mm/.test(v) || v === L('dead');
-    let fig = ''; if (all) { const p = new Plot({ w, h: 260, x: [5, 23], y: [0, 11], mt: 36 }); p.axes({ xl: L('day'), yl: L('height'), xt: [7, 14, 21] }); WIDE.forEach(r => { const d = [[7, r[2]], [14, r[3]], [21, r[4]]].filter(v => v[1] !== null), c = r[0] === 'sand' ? 'orange' : 'blue'; p.path(d, 'line ' + c); d.forEach(v => p.dot(...v, 5, 'pt ' + c)); }); fig = p.svg(L('height')) + legend(['blue', L('chalk')], ['orange', L('sand')]); }
+    let fig = ''; if (all) { const p = new Plot({ w, h: 260, x: [5, 23], y: [0, 11], mt: 36 }); p.axes({ xl: L('day'), yl: L('height'), xt: [7, 14, 21] }); WIDE.forEach(r => { const d = [[7, r[2]], [14, r[3]], [21, r[4]]].filter(v => v[1] !== null), c = r[0] === MS.b ? 'orange' : 'blue'; p.path(d, 'line ' + c); d.forEach(v => p.dot(...v, 5, 'pt ' + c)); }); fig = p.svg(L('height')) + legend(['blue', L('chalk')], ['orange', L('sand')]); }
     return `<div class="opts col">${FIXES.map(k => pick(k, L('fix.' + k), !!o[k], 'mini')).join('')}</div>` + table(h, rows.map(r => r.map((v, i) => i ? { v, c: bad(v) ? 'miss' : '' } : v || { html: '<span class="blank">?</span>' })), L('cap')) + (all ? fig : `<div class="card"><p>${esc(L('todo', { n: FIXES.filter(k => !o[k]).length }))}</p></div>`);
   },
   pick(s, v) { s.m.on[v] = !s.m.on[v]; },
