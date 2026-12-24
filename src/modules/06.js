@@ -40,20 +40,21 @@ EXP['6.2'] = {
   r: p => HEAD(31) + R(`fish <- tibble(body_length = round(runif(${p.n}, 15, 35), 1),`, `               clutch_size = pmax(0, round(${355 - 27 * p.b1} + ${p.b1} * body_length + rnorm(${p.n}, sd = ${p.sd}))))`, '', 'fit <- lm(clutch_size ~ body_length, data = fish)', 'summary(fit)', 'confint(fit)', '', 'ggplot(fish, aes(body_length, clutch_size)) +', '  geom_point() +', '  geom_smooth(method = "lm", formula = y ~ x)')
 };
 
+const CV = STORY.curve;
 EXP['6.3'] = {
-  params: { c: { min: 0.1, max: 3, step: 0.1, def: 0.7 }, world: { opts: ['line', 'flat'], def: 'flat' }, sd: { min: 0.005, max: 0.06, step: 0.005, def: 0.02 } }, acts: ['again', 'show'],
-  abs: (c, w) => w === 'line' || c <= 1.2 ? .05 + .72 * c : .914 + .72 * .45 * (1 - Math.exp(-(c - 1.2) / .45)),
+  params: { c: CV.c, world: { opts: ['line', 'flat'], def: 'flat' }, sd: CV.sd }, acts: ['again', 'show'],
+  abs: (c, w) => w === 'line' || c <= CV.top ? CV.b0 + CV.b1 * c : CV.b0 + CV.b1 * CV.top + CV.b1 * CV.bend * (1 - Math.exp(-(c - CV.top) / CV.bend)),
   run(act, s) {
-    if (act === 'show') { s.m.show = !s.m.show; return; } const g = S.rng(s.seed + 620), A = EXP['6.3'].abs, x = [0, .2, .4, .6, .8, 1, 1.2].flatMap(v => [v, v]), y = x.map(v => A(v, 'line') + s.p.sd * g.norm()), f = S.lm(y, x), a = A(s.p.c, s.p.world) + s.p.sd * g.norm();
+    if (act === 'show') { s.m.show = !s.m.show; return; } const g = S.rng(s.seed + 620), A = EXP['6.3'].abs, x = CV.x.flatMap(v => [v, v]), y = x.map(v => A(v, 'line') + s.p.sd * g.norm()), f = S.lm(y, x), a = A(s.p.c, s.p.world) + s.p.sd * g.norm();
     Object.assign(s.m, { x, y, f, a, est: (a - f.b[0]) / f.b[1], top: Math.max(...y) }); if (act === 'again') s.m.show = false;
   },
   draw(s, w) {
-    const L = labs('6.3'), { x, y, f, a, est, show } = s.m, X = Math.max(1.5, est * 1.1, show ? s.p.c * 1.08 : 0), p = new Plot({ w, h: Math.max(330, Math.round(w * .55)), x: [-.05, X], y: [0, Math.max(1.15, a * 1.1)], mt: 36 });
-    p.add(`<rect class="band blue" x="${p.sx(0).toFixed(1)}" y="${p.y1}" width="${(p.sx(1.2) - p.sx(0)).toFixed(1)}" height="${p.y0 - p.y1}"/>`).axes({ xl: L('x'), yl: L('y') });
-    p.clip(() => { if (show) p.fn(v => EXP['6.3'].abs(v, s.p.world), 'line ink dash', 0, X); p.fn(v => f.b[0] + f.b[1] * v, 'line blue', 0, 1.2).fn(v => f.b[0] + f.b[1] * v, 'line thin blue', 1.2, X); p.add(`<path class="line thin orange" d="M${p.x0} ${p.sy(a)}H${p.sx(est)}V${p.y0}"/>`); });
-    x.forEach((v, i) => p.dot(v, y[i], 6, 'pt blue', L('std', { c: v, a: y[i].toFixed(3) }))); p.dot(est, a, 7, 'pt orange'); if (show) p.dot(s.p.c, a, 7, 'pt ink'); return p.svg(L('y')) + legend(['blue', L('kstd')], ['orange', L('kest')], ...(show ? [['ink', L('ktrue')], ['dash line', L('kcurve')]] : []));
+    const L = labs('6.3'), { x, y, f, a, est, show } = s.m, X = Math.max(CV.top * 1.25, est * 1.1, show ? s.p.c * 1.08 : 0), p = new Plot({ w, h: Math.max(330, Math.round(w * .55)), x: [-CV.top / 24, X], y: [0, Math.max(CV.y, a * 1.1)], mt: 36 });
+    p.add(`<rect class="band blue" x="${p.sx(0).toFixed(1)}" y="${p.y1}" width="${(p.sx(CV.top) - p.sx(0)).toFixed(1)}" height="${p.y0 - p.y1}"/>`).axes({ xl: L('x'), yl: L('y') });
+    p.clip(() => { if (show) p.fn(v => EXP['6.3'].abs(v, s.p.world), 'line ink dash', 0, X); p.fn(v => f.b[0] + f.b[1] * v, 'line blue', 0, CV.top).fn(v => f.b[0] + f.b[1] * v, 'line thin blue', CV.top, X); p.add(`<path class="line thin orange" d="M${p.x0} ${p.sy(a)}H${p.sx(est)}V${p.y0}"/>`); });
+    x.forEach((v, i) => p.dot(v, y[i], 6, 'pt blue', L('std', { c: v, a: y[i].toFixed(CV.dec) }))); p.dot(est, a, 7, 'pt orange'); if (show) p.dot(s.p.c, a, 7, 'pt ink'); return p.svg(L('y')) + legend(['blue', L('kstd')], ['orange', L('kest')], ...(show ? [['ink', L('ktrue')], ['dash line', L('kcurve')]] : []));
   },
-  read(s) { const L = labs('6.3'), { f, a, est, top, show } = s.m; return [['eq', `A = ${n3(f.b[0])} + ${f.b[1].toFixed(3)} × c`, 'blue'], ['a', a.toFixed(3)], ['est', f2(est) + ' mg/ml', 'orange'], ['true', show ? `${s.p.c.toFixed(1)} mg/ml` : L('hid'), 'ink'], ['in', L(a > top ? 'out' : 'ok')]]; },
+  read(s) { const L = labs('6.3'), { f, a, est, top, show } = s.m; return [['eq', `${CV.sym[0]} = ${neg(f.b[0].toFixed(CV.dec))} + ${f.b[1].toFixed(CV.dec)} × ${CV.sym[1]}`, 'blue'], ['a', a.toFixed(CV.dec)], ['est', f2(est) + ' ' + CV.unit, 'orange'], ['true', show ? `${s.p.c.toFixed(1)} ${CV.unit}` : L('hid'), 'ink'], ['in', L(a > top ? 'out' : 'ok')]]; },
   r: p => HEAD(32) + R('standards <- tibble(protein = rep(seq(0, 1.2, by = 0.2), each = 2),             # mg/ml', `                    absorbance = 0.05 + 0.72 * protein + rnorm(14, sd = ${p.sd}))`, '', 'fit <- lm(absorbance ~ protein, data = standards)', 'summary(fit)          # the intercept is the blank', '', '# from absorbance back to concentration', `unknown <- ${EXP['6.3'].abs(p.c, p.world).toFixed(3)}`, '(unknown - coef(fit)[1]) / coef(fit)[2]', 'unknown > max(standards$absorbance)   # TRUE? Then dilute and measure again', '', 'ggplot(standards, aes(protein, absorbance)) +', '  geom_point(size = 3) +', '  geom_smooth(method = "lm", formula = y ~ x)')
 };
 
@@ -74,13 +75,13 @@ EXP['6.4'] = {
   r: p => HEAD(33) + R(`dat <- tibble(x = runif(${p.n}, 0, 10),`, p.skew ? `              e = as.numeric(scale(rlnorm(${p.n}, 0, ${+(.9 * p.skew).toFixed(2)}))),        # skewed errors` : `              e = rnorm(${p.n}),`, `              y = 5 + 2 * x + ${+(p.curve * .45).toFixed(3)} * ((x - 5)^2 - 8.3) + 2 * (1 - ${p.fan} + ${p.fan} * x / 5) * e)`, 'fit <- lm(y ~ x, data = dat)', '', 'dat <- mutate(dat, fitted = fitted(fit), residual = residuals(fit))', 'ggplot(dat, aes(fitted, residual)) + geom_point() + geom_hline(yintercept = 0)', 'ggplot(dat, aes(sample = residual)) + geom_qq() + geom_qq_line()', '', 'shapiro.test(residuals(fit))               # normal errors?', 'fit2 <- lm(residual^2 ~ x, data = dat)     # Breusch-Pagan: equal spread?', 'pchisq(nrow(dat) * summary(fit2)$r.squared, df = 1, lower.tail = FALSE)', '# or, with the package lmtest: bptest(fit)')
 };
 
-const mass = v => v >= 1e6 ? +(v / 1e6).toFixed(0) + ' t' : v >= 1000 ? +(v / 1000).toFixed(1) + ' kg' : v < 1 ? v + ' g' : +v.toFixed(0) + ' g';
+const SZ = STORY.size, mass = SZ.fmt || (v => v >= 1e6 ? +(v / 1e6).toFixed(0) + ' t' : v >= 1000 ? +(v / 1000).toFixed(1) + ' kg' : v < 1 ? v + ' g' : +v.toFixed(0) + ' g');
 EXP['6.5'] = {
-  params: { scale: { opts: ['raw', 'log'], def: 'raw' }, k: { min: 0.4, max: 1.2, step: 0.05, def: 0.75 }, sd: { min: 0, max: 0.5, step: 0.05, def: 0.15 } }, acts: ['again'],
-  run(act, s) { const g = S.rng(s.seed + 640), x = many(60, () => 10 ** (-1 + 4 * g.u())), y = x.map(v => 4 * v ** s.p.k * Math.exp(s.p.sd * g.norm())), X = x.map(Math.log10), Y = y.map(Math.log10); s.m = { x, y, X, Y, raw: S.lm(y, x), log: S.lm(Y, X) }; },
+  params: { scale: { opts: ['raw', 'log'], def: 'raw' }, k: { min: 0.4, max: 1.2, step: 0.05, def: SZ.k }, sd: { min: 0, max: 0.5, step: 0.05, def: 0.15 } }, acts: ['again'],
+  run(act, s) { const g = S.rng(s.seed + 640), x = many(60, () => 10 ** (SZ.lo + 4 * g.u())), y = x.map(v => 4 * v ** s.p.k * Math.exp(s.p.sd * g.norm())), X = x.map(Math.log10), Y = y.map(Math.log10); s.m = { x, y, X, Y, raw: S.lm(y, x), log: S.lm(Y, X) }; },
   draw(s, w) {
-    const L = labs('6.5'), log = s.p.scale === 'log', { x, y, X, Y } = s.m, f = s.m[s.p.scale], [w1, w2] = halves(w), a = log ? X : x, b = log ? Y : y, tk = [-1, 0, 1, 2, 3], ly = minmax(Y, .08);
-    const p = new Plot({ w: w1, h: 320, ml: 56, x: log ? [-1.15, 3.15] : [-20, 1020], y: log ? ly : [0, Math.max(...y) * 1.08], mt: 36 }), o = log ? { xt: tk, fx: v => String(10 ** v), yt: many(8, i => i - 2).filter(v => v >= ly[0] && v <= ly[1]), fy: v => String(+(10 ** v).toPrecision(1)) } : {}; p.axes({ xl: L(log ? 'xl' : 'x'), yl: L(log ? 'yl' : 'y'), ...o });
+    const L = labs('6.5'), log = s.p.scale === 'log', { x, y, X, Y } = s.m, f = s.m[s.p.scale], [w1, w2] = halves(w), a = log ? X : x, b = log ? Y : y, tk = many(5, i => SZ.lo + i), ly = minmax(Y, .08);
+    const p = new Plot({ w: w1, h: 320, ml: 56, x: log ? [SZ.lo - .15, SZ.lo + 4.15] : [-.02 * 10 ** (SZ.lo + 4), 1.02 * 10 ** (SZ.lo + 4)], y: log ? ly : [0, Math.max(...y) * 1.08], mt: 36 }), o = log ? { xt: tk, fx: v => String(10 ** v), yt: many(8, i => i - 2).filter(v => v >= ly[0] && v <= ly[1]), fy: v => String(+(10 ** v).toPrecision(1)) } : {}; p.axes({ xl: L(log ? 'xl' : 'x'), yl: L(log ? 'yl' : 'y'), ...o });
     p.clip(() => { p.fn(v => f.b[0] + f.b[1] * v, 'line blue'); a.forEach((v, i) => p.dot(v, b[i], 4.5, 'pt orange', L('pt', { m: +x[i].toPrecision(2), r: +y[i].toPrecision(2) }))); });
     const q = new Plot({ w: w2, h: 320, ml: 56, x: p.x, y: minmax(f.res, .1), mt: 36 }); q.axes({ xl: L(log ? 'xl' : 'x'), yl: L('res'), fy: neg, xt: o.xt, fx: o.fx }).hl(0, 'line blue'); a.forEach((v, i) => q.dot(v, f.res[i], 4.5, 'pt orange')); return wrap2(p.svg(L('y')), q.svg(L('res')));
   },
@@ -103,12 +104,12 @@ EXP['6.6'] = {
 };
 
 EXP['6.7'] = {
-  params: { top: { vals: [5, 10, 20, 50, 100], def: 100 }, at: { vals: [50, 100, 1000, 10000, 70000, 500000, 4000000], def: 4000000 }, model: { opts: ['line', 'power'], def: 'line' }, world: { opts: ['holds', 'bends'], def: 'bends' } }, acts: ['again'],
-  truth: (v, w) => 4 * (w === 'bends' && v > 100 ? 100 ** .75 * (v / 100) ** .55 : v ** .75),
-  run(act, s) { const g = S.rng(s.seed + 660), x = many(50, () => 10 ** (Math.log10(s.p.top) * g.u())), y = x.map(v => 4 * v ** .75 * Math.exp(.12 * g.norm())), pw = s.p.model === 'power', f = pw ? S.lm(y.map(Math.log10), x.map(Math.log10)) : S.lm(y, x), at = v => pw ? 10 ** (f.b[0] + f.b[1] * Math.log10(v)) : f.b[0] + f.b[1] * v; s.m = { x, y, f, at, pred: at(s.p.at), true: EXP['6.7'].truth(s.p.at, s.p.world) }; },
+  params: { top: SZ.top, at: SZ.at, model: { opts: ['line', 'power'], def: 'line' }, world: { opts: ['holds', 'bends'], def: 'bends' } }, acts: ['again'],
+  truth: (v, w) => 4 * (w === 'bends' && v > SZ.turn ? SZ.turn ** SZ.pow * (v / SZ.turn) ** SZ.bent : v ** SZ.pow),
+  run(act, s) { const g = S.rng(s.seed + 660), x = many(50, () => 10 ** (SZ.from + (Math.log10(s.p.top) - SZ.from) * g.u())), y = x.map(v => 4 * v ** SZ.pow * Math.exp(.12 * g.norm())), pw = s.p.model === 'power', f = pw ? S.lm(y.map(Math.log10), x.map(Math.log10)) : S.lm(y, x), at = v => pw ? 10 ** (f.b[0] + f.b[1] * Math.log10(v)) : f.b[0] + f.b[1] * v; s.m = { x, y, f, at, pred: at(s.p.at), true: EXP['6.7'].truth(s.p.at, s.p.world) }; },
   draw(s, w) {
-    const L = labs('6.7'), { x, y, at, pred } = s.m, lg = Math.log10, X = [-.1, 6.9], p = new Plot({ w, h: Math.max(340, Math.round(w * .55)), ml: 62, x: X, y: [0, 7.6], mt: 36 }), P = f => many(120, i => { const u = X[0] + (X[1] - X[0]) * i / 119, v = f(10 ** u); return v > 0 ? [u, lg(v)] : null; }).filter(Boolean);
-    p.add(`<rect class="band blue" x="${p.sx(0).toFixed(1)}" y="${p.y1}" width="${(p.sx(lg(s.p.top)) - p.sx(0)).toFixed(1)}" height="${p.y0 - p.y1}"/>`).axes({ xl: L('x'), yl: L('y'), xt: [0, 1, 2, 3, 4, 5, 6], fx: v => mass(10 ** v), yt: [0, 2, 4, 6], fy: v => ['1', '', '100', '', '10⁴', '', '10⁶'][v] });
+    const L = labs('6.7'), { x, y, at, pred } = s.m, lg = Math.log10, X = SZ.X, p = new Plot({ w, h: Math.max(340, Math.round(w * .55)), ml: 62, x: X, y: [0, SZ.Y], mt: 36 }), P = f => many(120, i => { const u = X[0] + (X[1] - X[0]) * i / 119, v = f(10 ** u); return v > 0 ? [u, lg(v)] : null; }).filter(Boolean);
+    p.add(`<rect class="band blue" x="${p.sx(SZ.from).toFixed(1)}" y="${p.y1}" width="${(p.sx(lg(s.p.top)) - p.sx(SZ.from)).toFixed(1)}" height="${p.y0 - p.y1}"/>`).axes({ xl: L('x'), yl: L('y'), xt: many(SZ.xn, i => SZ.from + i), fx: v => mass(10 ** v), yt: [0, 2, 4, 6].filter(v => v <= SZ.Y), fy: v => ['1', '', '100', '', '10⁴', '', '10⁶'][v] });
     p.clip(() => p.path(P(v => EXP['6.7'].truth(v, s.p.world)), 'line ink dash').path(P(at), 'line blue')); x.forEach((v, i) => p.dot(lg(v), Math.max(0, lg(y[i])), 4, 'pt orange')); p.v(lg(s.p.at), 'drop'); if (pred > 0) p.dot(lg(s.p.at), lg(pred), 8, 'pt blue'); p.dot(lg(s.p.at), lg(s.m.true), 8, 'pt ink');
     return p.svg(L('y')) + legend(['orange', L('data')], ['line blue', L('fit')], ['dash line', L('truth')]);
   },
