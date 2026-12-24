@@ -24,4 +24,14 @@ for (let k = 0; k < 6; k++) {
   const z2 = many(40, i => i % 2), tt = z2.map(q => (q ? 8 : 5) * -Math.log(1 - g.u())), e = tt.map(q => +(q <= 9)), t9 = tt.map(q => Math.min(q, 9)), km = S.km(t9, e), cx = S.cox(t9, e, z2); run(`t <- ${v(t9)}; e <- ${v(e)}; h <- ${v(z2)}`); chk('kaplan-meier' + T, 'with(survfit(Surv(t, e) ~ 1), c(surv, lower, upper))', [...km.map(r => r.s), ...km.map(r => r.lo), ...km.map(r => r.hi)], 1e-5); chk('median survival' + T, 'summary(survfit(Surv(t, e) ~ 1))$table["median"]', S.kmMedian(km));
   chk('log-rank' + T, 'pchisq(survdiff(Surv(t, e) ~ h)$chisq, 1, lower.tail = FALSE)', S.logrank(t9, e, z2).p); chk('cox' + T, 'summary(coxph(Surv(t, e) ~ h))$coefficients[c(1, 3)]', [cx.b, cx.se], 1e-5);
 }
+/* clusters, and sample sizes of the power calculator */
+Object.assign(S, require('../src/cluster.js')); const { PLANS, planN } = require('../src/plans.js');
+for (let k = 0; k < 4; k++) {
+  const X = many(24, i => [g.norm() + 3 * (i % 3), g.norm() + 2 * (i % 2), g.norm()]), T = ' ' + k; run(`X <- matrix(${v(X.flat())}, ncol = 3, byrow = TRUE)`);
+  for (const [js, r] of [['ward', 'ward.D2'], ['complete', 'complete'], ['average', 'average'], ['single', 'single']]) chk('tree, ' + r + T, `sort(hclust(dist(X), "${r}")$height)`, S.hclust(X, js).map(m => m.h).sort((a, b) => a - b));
+  chk('k-means' + T, '{ set.seed(1); kmeans(X, 3, nstart = 100)$tot.withinss }', S.kmeans(X, 3, g, 60).w);
+}
+const t = (d, sd, more = '') => `power.t.test(delta = ${d}, sd = ${sd}, power = .9${more})$n`, z = '(qnorm(.975) + qnorm(.9))^2';
+for (const [k, p, r, tol] of [['two', { d: 2, sd: 3 }, t(2, 3)], ['paired', { d: 2, sd: 3, r: .6 }, t(2, '3 * sqrt(.8)', ', type = "paired"')], ['block', { d: 2, sd: 3, sb: 1.5 }, t(2, 'sqrt(2 * (9 - 2.25))', ', type = "paired"')], ['multi', { d: 2, sd: 3, k: 4 }, t(2, 3, ', sig.level = .0125')], ['main', { d: 2, sd: 3 }, t(2, 3) + ' / 2'], ['inter', { d: 2, sd: 3 }, t(2, '3 * sqrt(2)')], ['nested', { d: 2, sp: 1, ss: 3, m: 4 }, t(2, 'sqrt(1 + 9 / 4)')],
+  ['prop', { p1: .3, p2: .5 }, 'power.prop.test(p1 = .3, p2 = .5, power = .9)$n'], ['count', { m1: 10, m2: 7, th: 3 }, `${z} * (1 / 10 + 1 / 7 + 2 / 3) / log(.7)^2`], ['surv', { hr: .6, ev: 50 }, `4 * ${z} / log(.6)^2 / .5`]]) chk('sample size, ' + k, r, planN(k, p, .9), 2e-3);
 run('cat(done, "comparisons, different:", bad, "\\n")', 'quit(status = bad > 0)'); fs.writeFileSync(process.argv[2], out.join('\n') + '\n');

@@ -5,7 +5,7 @@ const GUIDE = {
   start: 'aim',
   /* question: { answer: next question, or a method in capitals } */
   go: {
-    aim: { compare: 'cwhat', relate: 'rwhat', many: 'PCA', plan: 'POWER' },
+    aim: { compare: 'cwhat', relate: 'rwhat', many: 'mwhat', plan: 'POWER', belief: 'BAYES' }, mwhat: { view: 'PCA', groups: 'CLUSTER' },
     cwhat: { number: 'factors', yesno: 'crep', count: 'corep', time: 'SURV' },
     factors: { one: 'nrep', two: 'trep' }, nrep: { once: 'groups', pair: 'pshape', more: 'LMM' }, trep: { once: 'TWOWAY', more: 'LMM' },
     groups: { two: 'shape2', more: 'shape3' }, shape2: { normal: 'T', skew: 'MW', odd: 'PERM' }, shape3: { normal: 'ANOVA', skew: 'KW' }, pshape: { normal: 'PT', skew: 'PW' },
@@ -14,7 +14,7 @@ const GUIDE = {
     rrep: { once: 'npred', more: 'LMM' }, npred: { one: 'curve', more: 'MREG' }, curve: { straight: 'REG', power: 'POWERLAW' }, lrep: { once: 'LOGIT', more: 'GLMM' }
   },
   leaf: { T: ['4.2', '4.1', '4.3'], PT: ['5.1'], PW: ['5.3'], MW: ['5.3'], PERM: ['16.2', '16.1'], ANOVA: ['5.2'], KW: ['5.3'], TWOWAY: ['13.1', '13.2', '13.3', '10.4'], LMM: ['14.2', '14.3', '14.1', '5.5'], CHI: ['5.4'], FISHER: ['5.4'], GLMM: ['14.4'], POIS: ['9.4'], NB: ['9.5', '9.4'], CMM: ['14.2', '9.5'],
-    SURV: ['15.3', '15.1', '15.2'], COX: ['15.3'], PEARSON: ['3.1', '3.2'], SPEARMAN: ['3.2', '3.1'], REG: ['6.2', '6.4', '6.1'], MREG: ['6.6'], POWERLAW: ['6.5'], LOGIT: ['9.1', '9.2'], PCA: ['11.1', '11.2', '11.3'], POWER: ['4.4', '10.2'] },
+    SURV: ['15.3', '15.1', '15.2'], COX: ['15.3'], PEARSON: ['3.1', '3.2'], SPEARMAN: ['3.2', '3.1'], REG: ['6.2', '6.4', '6.1'], MREG: ['6.6'], POWERLAW: ['6.5'], LOGIT: ['9.1', '9.2'], PCA: ['11.1', '11.2', '11.3'], CLUSTER: ['17.2', '17.3', '17.4', '17.1'], POWER: ['18.3', '18.1', '18.4', '4.4', '10.2'], BAYES: ['19.3', '19.2', '19.4'] },
   /* views of the page "Your data" that carry out the method */
   own: { T: 'compare', MW: 'compare', ANOVA: 'compare', KW: 'compare', PERM: 'shuffle', TWOWAY: 'twoway', LMM: 'repeat', PT: 'repeat', CHI: 'counts', FISHER: 'counts', SURV: 'survival', PEARSON: 'relate', SPEARMAN: 'relate', REG: 'relate', POWERLAW: 'relate', LOGIT: 'yesno', PCA: 'many' },
   r: {
@@ -41,6 +41,8 @@ const GUIDE = {
     POWERLAW: ['model <- lm(log10(y) ~ log10(x), data = my_data)', 'summary(model)                                 # the slope is the exponent', 'confint(model)', 'plot(model, which = 1:2)                       # check the residuals'],
     LOGIT: ['model <- glm(outcome ~ x, family = binomial, data = my_data)   # outcome: 0 or 1', 'summary(model)', 'exp(coef(model))                               # odds ratios', '-coef(model)[1] / coef(model)[2]               # x at which half of them respond'],
     PCA: ['pca <- my_data |>', '  select(where(is.numeric)) |>', '  prcomp(scale. = TRUE)', 'summary(pca)                                   # share of the variance', 'biplot(pca)'],
+    CLUSTER: ['measured <- my_data |>', '  select(where(is.numeric)) |>', '  scale()                                       # skip this if all units are the same', '', 'tree <- hclust(dist(measured), method = "ward.D2")', 'plot(tree)', 'groups <- kmeans(measured, centers = 3, nstart = 25)', '', 'gap <- cluster::clusGap(measured, kmeans, K.max = 6, B = 100, nstart = 25)', 'print(gap, method = "firstSEmax")              # could the answer be 1?'],
+    BAYES: ['library(rstanarm)', '', 'fit <- stan_glm(y ~ group, data = my_data,', '                prior = normal(0, 5))           # what you find plausible beforehand', 'posterior_interval(fit, prob = 0.95)            # credible interval', '', 'draws <- as.data.frame(fit)[[2]]                # plausible values of the effect', 'mean(draws > 2)                                 # probability of more than 2'],
     POWER: ['# n per group for a difference of 2, with a standard deviation of 3', 'power.t.test(delta = 2, sd = 3, power = 0.8)', '', '# or: what can you still detect with 15 per group?', 'power.t.test(n = 15, sd = 3, power = 0.8)$delta']
   }
 };
@@ -56,7 +58,7 @@ function guideDraw() {
   if (leaf) {
     const own = GUIDE.own[leaf];
     h += `<section class="card leaf" id="leaf" tabindex="-1"><h2>${gE(`leaf.${leaf}.name`)}</h2><p>${gE(`leaf.${leaf}.what`)}</p><h3>${gE('check')}</h3><p>${gE(`leaf.${leaf}.check`)}</p><h3>${gE('other')}</h3><p>${gE(`leaf.${leaf}.other`)}</p>
-      <h3>${gE('see')}</h3><ul class="see">${GUIDE.leaf[leaf].map(i => `<li><a href="${href(i)}">${i} ${esc(T(`exp.${i}.title`))}</a></li>`).join('')}</ul>${own ? `<p><a class="btn main" href="#data?view=${own}">${gE('own')}</a></p>` : ''}
+      <h3>${gE('see')}</h3><ul class="see">${GUIDE.leaf[leaf].map(i => `<li><a href="${href(i)}">${i} ${esc(T(`exp.${i}.title`))}</a></li>`).join('')}</ul>${own ? `<p><a class="btn main" href="#data?view=${own}">${gE('own')}</a></p>` : ''}${leaf === 'POWER' ? `<p><a class="btn main" href="#power">${gE('calc')}</a></p>` : ''}
       <h3>${gE('code')}</h3><p>${gE('names')}</p><pre id="rcode" tabindex="0">${esc(R('library(tidyverse)', '', 'my_data <- read_csv("my_data.csv")', '', ...GUIDE.r[leaf]).replace('my_data <- read_csv("my_data.csv")\n\n# n per', '# n per'))}</pre><button type="button" class="btn" data-copy="rcode">${U('copy')}</button></section>
       <p class="tools"><button type="button" class="plain" data-guide="clear">${gE('clear')}</button></p>`;
   }

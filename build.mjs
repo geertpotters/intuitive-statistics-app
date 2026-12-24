@@ -3,12 +3,12 @@
    dist/statistics-app.html   the whole app in one file, to open with a double click or to mail */
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
 const root = path.dirname(fileURLToPath(import.meta.url)), src = f => path.join(root, 'src', f), rd = f => fs.readFileSync(src(f), 'utf8');
-const LANGS = ['en']; /* add 'uk', 'nl', 'fr', ... once src/lang/<code>.js exists; 'en' stays first */
+const LANGS = ['en', 'nl', 'fr', 'de', 'uk']; /* 'en' stays first; a language needs src/lang/<code>.js and src/lang/<code>-tools.js */
 const G = { latin: 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215', cyrillic: 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116', greek: 'U+0370-03FF' };
 const needCyr = LANGS.includes('uk');
 const fonts = [['Literata', 'literata', ['latin', 'cyrillic'], '200 900'], ['Commissioner', 'commissioner', ['latin', 'cyrillic', 'greek'], '100 900']]
   .flatMap(([n, f, subs, w]) => subs.filter(s => s !== 'cyrillic' || needCyr).map(s => `@font-face{font-family:${n};font-weight:${w};font-display:swap;unicode-range:${G[s]};src:url(data:font/woff2;base64,${fs.readFileSync(src(`fonts/${f}-${s}-wght-normal.woff2`)).toString('base64')}) format("woff2")}`)).join('');
-const js = ['const LANG = {};', ...LANGS.flatMap(l => [`lang/${l}.js`, `lang/${l}-tools.js`]).map(rd), ...['stats.js', 'models.js', 'qr.js', 'plot.js', 'experiments.js'].map(rd), ...fs.readdirSync(src('modules')).sort().map(f => rd('modules/' + f)), ...['app.js', 'teach.js', 'guide.js', 'data.js', 'exercises.js', 'start.js'].map(rd)].join('\n').replace(/^'use strict';$/gm, '').replace(/<\/script/g, '<\\/script');
+const js = ['const LANG = {};', ...LANGS.flatMap(l => [`lang/${l}.js`, `lang/${l}-tools.js`]).map(rd), ...['stats.js', 'models.js', 'cluster.js', 'plans.js', 'qr.js', 'plot.js', 'experiments.js'].map(rd), ...fs.readdirSync(src('modules')).sort().map(f => rd('modules/' + f)), ...['app.js', 'teach.js', 'guide.js', 'data.js', 'exercises.js', 'planner.js', 'start.js'].map(rd)].join('\n').replace(/^'use strict';$/gm, '').replace(/<\/script/g, '<\\/script');
 const page = (head, flags) => rd('index.template.html').replace('<!--HEAD-->', () => head).replace('/*CSS*/', () => fonts + rd('style.css')).replace('/*JS*/', () => `'use strict';${flags}\n${js}`);
 const out = (f, d) => { const p = path.join(root, 'dist', f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, d); };
 out('statistics-app.html', page('', 'window.SINGLE=true;'));

@@ -49,7 +49,7 @@ EXP['13.3'] = {
   draw(s, w) {
     const L = labs('13.3'), { d, m, c } = s.m, [w1, w2] = halves(w), p = new Plot({ w: w1, h: 320, x: [-.4, 2.4], y: minmax(d.flat(2)), mt: 36 }); p.axes({ xl: L('nx'), yl: L('y'), xt: [0, 1, 2], fx: v => L('n' + v), fy: neg });
     d.forEach((r, a) => { r.forEach((v, b) => v.forEach((y, j) => p.dot(b + (a ? .12 : -.12) + ((j * 5) % 11 / 10 - .5) * .14, y, 3.5, 'pt faint ' + (a ? 'orange' : 'blue')))); p.path(m[a].map((v, b) => [b, v]), 'line ' + (a ? 'orange' : 'blue')); m[a].forEach((v, b) => p.dot(b, v, 7, 'pt ' + (a ? 'orange' : 'blue'))); });
-    const name = l => s.p.within === 'water' ? `${L('w' + l[0])}: ${L('n' + l[1])} − ${L('n' + l[2])}` : `${L('n' + l[0])}: ${L('w1')} − ${L('w0')}`, q = new Plot({ w: w2, h: 70 + 42 * c.length, ml: 14, x: minmax([...c.flatMap(v => [v.lo, v.hi]), 0], .08), y: [.4, c.length + .8], mt: 20 }); q.axes({ xl: L('dx'), yt: null, fx: neg }).v(0, 'truth');
+    const name = l => s.p.within === 'water' ? `${L('w' + l[0])}${CL()} ${L('n' + l[1])} − ${L('n' + l[2])}` : `${L('n' + l[0])}: ${L('w1')} − ${L('w0')}`, q = new Plot({ w: w2, h: 70 + 42 * c.length, ml: 14, x: minmax([...c.flatMap(v => [v.lo, v.hi]), 0], .08), y: [.4, c.length + .8], mt: 20 }); q.axes({ xl: L('dx'), yt: null, fx: neg }).v(0, 'truth');
     c.forEach((v, i) => { const y = c.length - i; interval(q, y, v.lo, v.hi, v.d, v.p < .05 ? 'orange' : 'ink'); q.text(q.x0, q.sy(y) - 13, `${name(v.lab)}, ${psay(v.p)}`, 'lab strong bg'); });
     return wrap2(p.svg(L('y')), q.svg(L('dx'))) + legend(['line blue', L('w0')], ['line orange', L('w1')]);
   },
