@@ -1,15 +1,16 @@
 'use strict';
 /* ---------- Module 2 ---------- */
-const LEAVES = { sym: g => 80 + 12 * g.norm(), tail: g => 60 + 22 * gexp(g) };
-const leafR = k => k === 'sym' ? 'rnorm(n, mean = 80, sd = 12)' : '60 + rexp(n, rate = 1 / 22)';
+const LF = STORY.leaf, round2 = v => Math.round(v / LF.step) * LF.step, LU = ' ' + LF.unit, LU2 = LU + '²', LV = LF.sd ** 2;
+const LEAVES = { sym: g => LF.mu + LF.sd * g.norm(), tail: g => LF.lo + LF.tail * gexp(g) };
+const leafR = k => k === 'sym' ? `rnorm(n, mean = ${LF.mu}, sd = ${LF.sd})` : `${LF.lo} + rexp(n, rate = 1 / ${LF.tail})`;
 EXP['2.1'] = {
   params: { sp: { opts: ['sym', 'tail'], def: 'sym' }, n: { vals: [3, 5, 9, 15, 25, 41], def: 15 } }, acts: ['twig', 'again'],
   run(act, s) {
-    if (act === 'twig') { if (s.m.twig === undefined) { s.m.twig = s.m.d[0]; s.m.d[0] = 500; } else { s.m.d[0] = s.m.twig; s.m.twig = undefined; } return; }
-    const g = S.rng(s.seed + 200); s.m = { d: many(s.p.n, () => hold(LEAVES[s.p.sp](g), 25, 235)), u: many(s.p.n, () => g.u()) };
+    if (act === 'twig') { if (s.m.twig === undefined) { s.m.twig = s.m.d[0]; s.m.d[0] = LF.far; } else { s.m.d[0] = s.m.twig; s.m.twig = undefined; } return; }
+    const g = S.rng(s.seed + 200); s.m = { d: many(s.p.n, () => hold(LEAVES[s.p.sp](g), ...LF.hold)), u: many(s.p.n, () => g.u()) };
   },
   draw(s, w) {
-    const L = labs('2.1'), { d, u, twig } = s.m, far = twig !== undefined, p = s.m.P = new Plot({ w, h: 300, x: far ? [0, 520] : [20, 240], y: [0, 1], ml: 16, mr: 16, mt: 40, mb: 92 }), m = S.mean(d), q = S.median(d);
+    const L = labs('2.1'), { d, u, twig } = s.m, far = twig !== undefined, p = s.m.P = new Plot({ w, h: 300, x: far ? LF.wide : LF.x, y: [0, 1], ml: 16, mr: 16, mt: 40, mb: 92 }), m = S.mean(d), q = S.median(d);
     p.add(`<path class="base thick" d="M${p.x0} ${p.y0}H${p.x1}"/>`);
     for (const v of niceTicks(...p.x, w < 480 ? 5 : 9)) p.text(p.sx(v), p.y0 + 20, String(v), 'tick', 'middle');
     const X = p.sx(m); p.add(`<path class="fulcrum" d="M${X.toFixed(1)} ${p.y0 + 2}l14 26h-28z"/>`).text(hold(X, 50, w - 50), p.y0 + 46, L('mean'), 'lab strong bg', 'middle');
@@ -17,26 +18,26 @@ EXP['2.1'] = {
     d.forEach((v, i) => grab(p, v, .12 + .8 * u[i], i, 'pt orange', L('leaf', { v: f0(v) })));
     return p.text((p.x0 + p.x1) / 2, p.h - 8, L('x'), 'axl', 'middle').svg(L('x'));
   },
-  drag(s, id, x) { s.m.d[+id] = Math.round(hold(back(s.m.P, x, 0)[0], ...s.m.P.x)); },
-  read: s => { const { d } = s.m, m = S.mean(d), q = S.median(d); return [['mean', f1(m) + ' mm', 'ink'], ['median', f1(q) + ' mm', 'blue'], ['gap', (m >= q ? '+' : '−') + f1(Math.abs(m - q)) + ' mm'], ['sd', f1(S.sd(d)) + ' mm'], ['iqr', f1(S.iqr(d)) + ' mm']]; },
-  r: (p, s) => HEAD(1) + R(`n <- ${p.n}`, `leaves <- tibble(length_mm = ${leafR(p.sp)})`, ...(s && s.m.twig !== undefined ? ['leaves$length_mm[1] <- 500   # the mislabelled twig'] : []), '', 'leaves |>', '  summarise(mean = mean(length_mm), median = median(length_mm),', '            sd = sd(length_mm), IQR = IQR(length_mm))', '',
+  drag(s, id, x) { s.m.d[+id] = round2(hold(back(s.m.P, x, 0)[0], ...s.m.P.x)); },
+  read: s => { const { d } = s.m, m = S.mean(d), q = S.median(d); return [['mean', f1(m) + LU, 'ink'], ['median', f1(q) + LU, 'blue'], ['gap', (m >= q ? '+' : '−') + f1(Math.abs(m - q)) + LU], ['sd', f1(S.sd(d)) + LU], ['iqr', f1(S.iqr(d)) + LU]]; },
+  r: (p, s) => HEAD(1) + R(`n <- ${p.n}`, `leaves <- tibble(length_mm = ${leafR(p.sp)})`, ...(s && s.m.twig !== undefined ? [`leaves$length_mm[1] <- ${LF.far}   # the mislabelled twig`] : []), '', 'leaves |>', '  summarise(mean = mean(length_mm), median = median(length_mm),', '            sd = sd(length_mm), IQR = IQR(length_mm))', '',
     'ggplot(leaves, aes(length_mm, 0)) +', '  geom_jitter(width = 0, colour = "orange", size = 3) +', '  geom_vline(aes(xintercept = mean(length_mm))) +', '  geom_vline(aes(xintercept = median(length_mm)), colour = "blue") +', '  labs(x = "Leaf length (mm)", y = NULL)')
 };
 
 EXP['2.2'] = {
   params: { n: { vals: [3, 4, 5, 6, 8], def: 5 } }, acts: ['again'],
-  run(act, s) { const g = S.rng(s.seed + 210); s.m = { d: many(s.p.n, () => Math.round(hold(80 + 12 * g.norm(), 50, 110))) }; },
+  run(act, s) { const g = S.rng(s.seed + 210); s.m = { d: many(s.p.n, () => round2(hold(LF.mu + LF.sd * g.norm(), ...LF.near))) }; },
   draw(s, w) {
-    const L = labs('2.2'), { d } = s.m, m = S.mean(d), sd = S.sd(d), span = 90, k = (w - 32) / span, tall = Math.max(60, ...d.map(v => Math.abs(v - m) * k)), p = s.m.P = new Plot({ w, h: Math.round(tall + 84), x: [35, 125], y: [0, 1], ml: 16, mr: 16, mt: 34, mb: 48 });
+    const L = labs('2.2'), { d } = s.m, m = S.mean(d), sd = S.sd(d), span = LF.x2[1] - LF.x2[0], k = (w - 32) / span, tall = Math.max(60, ...d.map(v => Math.abs(v - m) * k)), p = s.m.P = new Plot({ w, h: Math.round(tall + 84), x: LF.x2, y: [0, 1], ml: 16, mr: 16, mt: 34, mb: 48 });
     [...d].sort((a, b) => Math.abs(b - m) - Math.abs(a - m)).forEach(v => { const z = Math.abs(v - m) * k; p.add(`<rect class="sq" x="${p.sx(Math.min(v, m)).toFixed(1)}" y="${(p.y0 - z).toFixed(1)}" width="${z.toFixed(1)}" height="${z.toFixed(1)}"/>`); });
     const z = sd * k; p.add(`<rect class="sq avgsq" x="${p.sx(m).toFixed(1)}" y="${(p.y0 - z).toFixed(1)}" width="${z.toFixed(1)}" height="${z.toFixed(1)}"/>`);
     p.axes({ xl: L('x'), yt: null }).v(m, 'line ink', p.y1).text(p.sx(m), p.y1 - 10, L('mean', { m: f1(m) }), 'lab strong', 'middle');
     d.forEach((v, i) => grab(p, v, 0, i, 'pt orange', L('leaf', { v })));
     return p.svg(L('x')) + legend(['orange', L('sq')], ['dash', L('avg')]);
   },
-  drag(s, id, x) { s.m.d[+id] = Math.round(hold(back(s.m.P, x, 0)[0], 40, 120)); },
-  read: s => { const { d } = s.m, m = S.mean(d), q = S.sum(d.map(v => (v - m) ** 2)); return [['dev', d.map(v => (v > m ? '+' : '') + n1(v - m)).join('  ')], ['sum', '0'], ['ss', f0(q) + ' mm²', 'orange'], ['var', f1(q / (d.length - 1)) + ' mm²'], ['sd', f1(Math.sqrt(q / (d.length - 1))) + ' mm', 'ink']]; },
-  r: (p, s) => R('library(tidyverse)', '', `leaves <- tibble(length_mm = ${s ? vec(s.m.d, 0) : 'c(70, 80, 90)'}) |>`, '  mutate(deviation = length_mm - mean(length_mm),', '         squared = deviation^2)', 'leaves', '',
+  drag(s, id, x) { s.m.d[+id] = round2(hold(back(s.m.P, x, 0)[0], ...LF.drag)); },
+  read: s => { const { d } = s.m, m = S.mean(d), q = S.sum(d.map(v => (v - m) ** 2)); return [['dev', d.map(v => (v > m ? '+' : '') + n1(v - m)).join('  ')], ['sum', '0'], ['ss', f0(q) + LU2, 'orange'], ['var', f1(q / (d.length - 1)) + LU2], ['sd', f1(Math.sqrt(q / (d.length - 1))) + LU, 'ink']]; },
+  r: (p, s) => R('library(tidyverse)', '', `leaves <- tibble(length_mm = ${s ? vec(s.m.d, LF.step < 1 ? 1 : 0) : LF.three}) |>`, '  mutate(deviation = length_mm - mean(length_mm),', '         squared = deviation^2)', 'leaves', '',
     'leaves |>', '  summarise(sum_of_deviations = sum(deviation),        # always zero', '            variance = sum(squared) / (n() - 1),       # square millimetres', '            sd = sqrt(variance))                       # millimetres again', '', 'var(leaves$length_mm)   # the same, in one step', 'sd(leaves$length_mm)')
 };
 
@@ -45,34 +46,34 @@ EXP['2.3'] = {
   run(act, s) {
     if (act === 'init' || act === 'clear') s.m = { g: S.rng(s.seed + 220), t: 0, a: 0, trail: [] };
     if (act === 'clear') return; const k = { init: 1, one: 1, hundred: 100, thousand: 1000 }[act], n = s.p.n, m = s.m;
-    for (let i = 0; i < k && m.t < 20000; i++) { const v = S.variance(many(n, () => 80 + 12 * m.g.norm())); m.a += v; m.t++; m.last = v; if (m.t < 50 || m.t % Math.ceil(m.t / 60) === 0 || i === k - 1) m.trail.push([m.t, m.a / m.t]); }
+    for (let i = 0; i < k && m.t < 20000; i++) { const v = S.variance(many(n, () => LF.mu + LF.sd * m.g.norm())); m.a += v; m.t++; m.last = v; if (m.t < 50 || m.t % Math.ceil(m.t / 60) === 0 || i === k - 1) m.trail.push([m.t, m.a / m.t]); }
   },
   draw(s, w) {
-    const L = labs('2.3'), { trail } = s.m, k = (s.p.n - 1) / s.p.n, top = Math.min(500, Math.max(240, ...trail.map(v => v[1] * 1.08))), p = new Plot({ w, h: Math.max(310, Math.round(w * .46)), x: [1, Math.max(100, s.m.t)], logx: true, y: [0, top], mt: 34 });
-    p.axes({ xl: L('x'), yl: L('y'), xt: [1, 10, 100, 1000, 10000].filter(v => v <= Math.max(100, s.m.t)) }).hl(144, 'line ink dash');
+    const L = labs('2.3'), { trail } = s.m, k = (s.p.n - 1) / s.p.n, top = Math.min(LV * 500 / 144, Math.max(LV * 240 / 144, ...trail.map(v => v[1] * 1.08))), p = new Plot({ w, h: Math.max(310, Math.round(w * .46)), x: [1, Math.max(100, s.m.t)], logx: true, y: [0, top], mt: 34 });
+    p.axes({ xl: L('x'), yl: L('y'), xt: [1, 10, 100, 1000, 10000].filter(v => v <= Math.max(100, s.m.t)) }).hl(LV, 'line ink dash');
     p.clip(() => p.path(trail.map(([x, y]) => [x, y * k]), 'line orange').path(trail, 'line blue'));
     if (trail.length) { const [x, y] = trail[trail.length - 1]; p.clip(() => p.dot(x, y * k, 6, 'pt orange').dot(x, y, 6, 'pt blue')); }
     return p.svg(L('y')) + legend(['line orange', L('n')], ['line blue', L('n1')], ['dash line', L('truth')]);
   },
-  read: s => { const a = s.m.t ? s.m.a / s.m.t : NaN, k = (s.p.n - 1) / s.p.n, u = v => s.m.t ? f1(v) + ' mm²' : '…'; return [['truth', '144 mm²', 'ink'], ['n', u(a * k), 'orange'], ['n1', u(a), 'blue'], ['short', pct(1 / s.p.n)], ['t', String(s.m.t)]]; },
-  r: p => HEAD(1) + R(`n <- ${p.n}`, '', 'samples <- tibble(sample = 1:5000) |>', '  mutate(leaves = map(sample, \\(i) rnorm(n, mean = 80, sd = 12)),', '         divide_by_n = map_dbl(leaves, \\(x) sum((x - mean(x))^2) / n),', '         divide_by_n_minus_1 = map_dbl(leaves, var))', '',
-    'samples |>', '  summarise(across(starts_with("divide"), mean))   # the true variance is 144')
+  read: s => { const a = s.m.t ? s.m.a / s.m.t : NaN, k = (s.p.n - 1) / s.p.n, u = v => s.m.t ? f1(v) + LU2 : '…'; return [['truth', LV + LU2, 'ink'], ['n', u(a * k), 'orange'], ['n1', u(a), 'blue'], ['short', pct(1 / s.p.n)], ['t', String(s.m.t)]]; },
+  r: p => HEAD(1) + R(`n <- ${p.n}`, '', 'samples <- tibble(sample = 1:5000) |>', `  mutate(leaves = map(sample, \\(i) rnorm(n, mean = ${LF.mu}, sd = ${LF.sd})),`, '         divide_by_n = map_dbl(leaves, \\(x) sum((x - mean(x))^2) / n),', '         divide_by_n_minus_1 = map_dbl(leaves, var))', '',
+    'samples |>', `  summarise(across(starts_with("divide"), mean))   # the true variance is ${LV}`)
 };
 
 EXP['2.4'] = {
   params: { n: { vals: [5, 10, 20, 50, 100, 200, 500, 1000], def: 50 }, out: { min: 0, max: 5, step: 1, def: 0 } }, acts: ['again'],
   run(act, s) {
-    const g = S.rng(s.seed + 230), all = many(1000, () => 80 + 12 * g.norm()); s.m.at = many(34, i => Math.round(5 * 200 ** (i / 33))).filter((v, i, a) => !i || v !== a[i - 1]); if (!s.m.at.includes(s.p.n)) s.m.at.push(s.p.n); s.m.at.sort((a, b) => a - b);
-    s.m.c = s.m.at.map(n => { const d = [...many(Math.min(s.p.out, n), () => 500), ...all.slice(0, Math.max(0, n - s.p.out))]; return [Math.max(...d) - Math.min(...d), S.sd(d), S.iqr(d)]; }); s.m.now = s.m.c[s.m.at.indexOf(s.p.n)];
+    const g = S.rng(s.seed + 230), all = many(1000, () => LF.mu + LF.sd * g.norm()); s.m.at = many(34, i => Math.round(5 * 200 ** (i / 33))).filter((v, i, a) => !i || v !== a[i - 1]); if (!s.m.at.includes(s.p.n)) s.m.at.push(s.p.n); s.m.at.sort((a, b) => a - b);
+    s.m.c = s.m.at.map(n => { const d = [...many(Math.min(s.p.out, n), () => LF.far), ...all.slice(0, Math.max(0, n - s.p.out))]; return [Math.max(...d) - Math.min(...d), S.sd(d), S.iqr(d)]; }); s.m.now = s.m.c[s.m.at.indexOf(s.p.n)];
   },
   draw(s, w) {
-    const L = labs('2.4'), { at, c, now } = s.m, p = new Plot({ w, h: Math.max(320, Math.round(w * .48)), x: [5, 1000], logx: true, y: [0, Math.max(100, ...c.flat()) * 1.05], mt: 34 }), C = ['orange', 'ink', 'blue'];
+    const L = labs('2.4'), { at, c, now } = s.m, p = new Plot({ w, h: Math.max(320, Math.round(w * .48)), x: [5, 1000], logx: true, y: [0, Math.max(LF.mu * 1.25, ...c.flat()) * 1.05], mt: 34 }), C = ['orange', 'ink', 'blue'];
     p.axes({ xl: L('x'), yl: L('y'), xt: [5, 10, 50, 100, 500, 1000] }).v(s.p.n, 'drop'); C.forEach((k, j) => p.path(at.map((n, i) => [n, c[i][j]]), 'line ' + k).dot(s.p.n, now[j], 6, 'pt ' + k));
     return p.svg(L('y')) + legend(['line orange', L('range')], ['line ink', L('sd')], ['line blue', L('iqr')]);
   },
-  read: s => [['range', f0(s.m.now[0]) + ' mm', 'orange'], ['sd', f1(s.m.now[1]) + ' mm', 'ink'], ['iqr', f1(s.m.now[2]) + ' mm', 'blue']],
-  r: p => HEAD(1) + R('n <- c(5, 10, 20, 50, 100, 200, 500, 1000)', `outliers <- ${p.out}   # mislabelled twigs of 500 mm`, 'leaves <- rnorm(1000, mean = 80, sd = 12)', '',
-    'spread <- tibble(n) |>', '  mutate(x = map(n, \\(k) c(rep(500, outliers), leaves[seq_len(max(0, k - outliers))])),', '         range = map_dbl(x, \\(v) diff(range(v))),', '         sd = map_dbl(x, sd),', '         IQR = map_dbl(x, IQR))', '',
+  read: s => [['range', f0(s.m.now[0]) + LU, 'orange'], ['sd', f1(s.m.now[1]) + LU, 'ink'], ['iqr', f1(s.m.now[2]) + LU, 'blue']],
+  r: p => HEAD(1) + R('n <- c(5, 10, 20, 50, 100, 200, 500, 1000)', `outliers <- ${p.out}   # mislabelled twigs of ${LF.far} mm`, `leaves <- rnorm(1000, mean = ${LF.mu}, sd = ${LF.sd})`, '',
+    'spread <- tibble(n) |>', `  mutate(x = map(n, \\(k) c(rep(${LF.far}, outliers), leaves[seq_len(max(0, k - outliers))])),`, '         range = map_dbl(x, \\(v) diff(range(v))),', '         sd = map_dbl(x, sd),', '         IQR = map_dbl(x, IQR))', '',
     'spread |>', '  pivot_longer(range:IQR, names_to = "measure", values_to = "mm") |>', '  ggplot(aes(n, mm, colour = measure)) +', '  geom_line() +', '  scale_x_log10() +', '  labs(x = "Number of leaves", y = "Spread (mm)")')
 };
 

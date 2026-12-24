@@ -39,15 +39,16 @@ const strips = (w, h, gs, names, u, { yl, y, mid = S.mean, tag, mt = 36, r = 4.5
   const p = new Plot({ w, h, x: [.4, gs.length + .6], y: y || minmax(gs.flat()), mt }); p.axes({ xl: '', yl, xt: gs.map((_, i) => i + 1), fx: v => names[v - 1], fy: neg });
   gs.forEach((g, i) => { g.forEach((v, j) => p.dot(i + 1 + (u[i][j] - .5) * .42, v, r, 'pt ' + cls[i % cls.length], tag && tag(i, j))); if (g.length) p.path([[i + .68, mid(g)], [i + 1.32, mid(g)]], 'line ink'); }); return p;
 };
+const TK = STORY.trio.k, KM = d => ({ min: 4 * TK, max: 16 * TK, step: TK / 2, def: d * TK });
 EXP['5.2'] = {
-  params: { a: { min: 4, max: 16, step: 0.5, def: 8 }, b: { min: 4, max: 16, step: 0.5, def: 11 }, c: { min: 4, max: 16, step: 0.5, def: 12 }, sd: { min: 0.5, max: 6, step: 0.5, def: 2 }, n: { vals: [3, 5, 10, 20, 40, 80], def: 20 } }, acts: ['again'],
+  params: { a: KM(8), b: KM(11), c: KM(12), sd: { min: TK / 2, max: 6 * TK, step: TK / 2, def: 2 * TK }, n: { vals: [3, 5, 10, 20, 40, 80], def: 20 } }, acts: ['again'],
   run(act, s) { const g = S.rng(s.seed + 510), { a, b, c, sd, n } = s.p; s.m.d = [a, b, c].map(m => many(n, () => m + sd * g.norm())); s.m.u = s.m.d.map(d => d.map(() => g.u())); s.m.f = S.anova1(s.m.d); s.m.t = S.tukey(s.m.d); },
   draw(s, w) {
     const L = labs('5.2'), nm = LIGHT3.map(k => L(k)), [w1, w2] = halves(w), a = strips(w1, 320, s.m.d, nm, s.m.u, { yl: L('y') }), all = s.m.t.flatMap(t => [t.lo, t.hi, 0]), p = new Plot({ w: w2, h: 320, x: minmax(all, .08), y: [0, 3], ml: 14, mt: 36 });
     p.axes({ xl: L('dx'), yt: null, fx: neg }).v(0, 'truth'); s.m.t.forEach((t, i) => { const y = 2.35 - i; interval(p, y, t.lo, t.hi, t.d, t.p < .05 ? 'orange' : 'ink'); p.text(p.x0 + 2, p.sy(y) - 16, `${nm[t.j]} − ${nm[t.i]}: ${psay(t.p)}`, 'lab strong bg'); });
     return wrap2(a.svg(L('y')), p.svg(L('dx'))) + legend(['line orange', L('sig')], ['line ink', L('ns')]);
   },
-  read: s => [['f', f2(s.m.f.F), 'ink'], ['p', pfmt(s.m.f.p)], ...s.m.t.map((t, i) => [['ba', 'ca', 'cb'][i], `${n1(t.d)} cm (${iv(t.lo, t.hi, n1)})`])],
+  read: s => [['f', f2(s.m.f.F), 'ink'], ['p', pfmt(s.m.f.p)], ...s.m.t.map((t, i) => [['ba', 'ca', 'cb'][i], `${n1(t.d)} ${STORY.trio.unit} (${iv(t.lo, t.hi, n1)})`])],
   r: p => HEAD(12) + R(`plants <- tibble(light = rep(c("low", "medium", "high"), each = ${p.n}),`, `                 growth = c(rnorm(${p.n}, ${p.a}, ${p.sd}), rnorm(${p.n}, ${p.b}, ${p.sd}), rnorm(${p.n}, ${p.c}, ${p.sd}))) |>`, '  mutate(light = fct_inorder(light))', '', 'model <- aov(growth ~ light, data = plants)', 'summary(model)      # is there a difference somewhere?', 'TukeyHSD(model)     # where is it?', '', 'ggplot(plants, aes(light, growth)) +', '  geom_jitter(width = 0.15) +', '  labs(x = "Light", y = "Growth (cm)")')
 };
 

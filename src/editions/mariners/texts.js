@@ -1,7 +1,6 @@
-/* The mariners edition: the English texts that differ from src/lang/en.js. A text that is not here is taken from there. */
+/* The mariners edition: the English texts that differ from src/lang/en.js. A text that is not here is taken from there. The other modules are in text/<language>/. */
 'use strict';
 {
-  const merge = (a, b) => { for (const k in b) a[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) ? merge(a[k], b[k]) : a[k] = b[k]; return a; };
   merge(LANG.en, {
     ui: {
       title: 'Intuitive Statistics for Mariners',

@@ -51,3 +51,32 @@
       'ggplot(per_type, aes(type, rate)) +', '  geom_col(fill = "steelblue") +', '  labs(x = "Type of ship", y = "Damage incidents per 1000 months of service")')
   };
 }
+
+/* modules 2 to 5: the code of the biology edition in other words (see reword() in src/edition.js) */
+{
+  const FUEL = [['leaves |>', 'noon |>'], ['leaves', 'noon'], ['length_mm', 'fuel_t'], ['mislabelled twigs of 320 mm', 'typing errors: 320 instead of 32'], ['the mislabelled twig', 'a typing error'], ['Leaf length (mm)', 'Fuel consumption (t per day)'], ['square millimetres', 'square tonnes'], ['millimetres again', 'tonnes again'], ['Number of noon', 'x'], ['Number of leaves', 'Number of noon reports'], ['"mm"', '"tonnes"'], ['aes(n, mm,', 'aes(n, tonnes,'], ['Spread (mm)', 'Spread (t)']];
+  reword('2.1 2.2 2.3 2.4', FUEL);
+  reword('2.7', [['genes', 'spills'], ['gene = 1:500', 'spill = 1:500'], ['-gene', '-spill'], ['log_expression', 'log_litres'], ['expression', 'litres'], ['Number of genes', 'Number of spills']]);
+  reword('3.2', [['degrees C', '% load'], ['temperature = 10:100', 'load = 50:100'], ['activity = 100 * exp(-(temperature - 40)^2 / (2 * 9^2)) + rnorm(n(), sd = 3)', 'sfoc = 175 + 0.02 * (load - 75)^2 + rnorm(n(), sd = 0.8)'], ['temperature', 'load'], ['activity', 'sfoc'], ['enzyme', 'engine']]);
+  EXP['3.4'].r = p => { const k = +(p.slope / 10).toFixed(3); return HEAD(7) + R('make_group <- function(weather, pull_centre, margin_centre) {', '  tibble(weather, pull = rnorm(80, pull_centre, 10)) |>', `    mutate(margin = margin_centre + ${k} * (pull - pull_centre) + rnorm(80))`, '}', 'manoeuvres <- bind_rows(make_group("Calm", 40, 8),', `                        make_group("Strong wind", ${40 + 10 * p.dose}, ${8 - p.gap}))`, '',
+    'cor(manoeuvres$pull, manoeuvres$margin)                            # pooled', 'manoeuvres |> summarise(r = cor(pull, margin), .by = weather)      # split', '', 'ggplot(manoeuvres, aes(pull, margin)) +', '  geom_point(aes(colour = weather)) +', '  geom_smooth(aes(colour = weather), method = "lm", formula = y ~ x, se = FALSE) +', '  geom_smooth(method = "lm", formula = y ~ x, se = FALSE, colour = "black", linetype = "dashed")'); };
+  reword('4.1', [['fish', 'passages']]);
+  reword('4.2 4.3 4.4 4.5', [['# cm', '# t per day'], ['plants per group', 'noon reports per coating'], ['plants', 'noon'], ['group = rep(c("a", "b")', 'coating = rep(c("a", "b")'], ['group', 'coating'], ['height', 'fuel'], ['Difference in height (cm), if nothing is going on', 'Difference in consumption (t per day), if nothing is going on'], ['study', 'trial'], ['studies', 'trials']]);
+  Object.assign(TESTR, {
+    T: ['engines <- tibble(oil = rep(c("old", "new"), each = 15),', '                  wear = c(rnorm(15, 60, 10), rnorm(15, 50, 10)))', 't.test(wear ~ oil, data = engines)'],
+    PT: ['ships <- tibble(before = rnorm(15, 30, 3), after = before - rnorm(15, 1, 1))', 't.test(ships$after, ships$before, paired = TRUE)'],
+    PW: ['ships <- tibble(before = rexp(15, 1 / 5), after = before + rexp(15, 1 / 2))', 'wilcox.test(ships$after, ships$before, paired = TRUE)'],
+    MW: ['watches <- tibble(system = rep(c("a", "b"), each = 15),', '                  alarms = c(rexp(15, 1 / 5), rexp(15, 1 / 9)))', 'wilcox.test(alarms ~ system, data = watches)'],
+    ANOVA: ['engines <- tibble(oil = rep(c("A", "B", "C"), each = 20),', '                  wear = c(rnorm(20, 40, 10), rnorm(20, 55, 10), rnorm(20, 60, 10)))', 'model <- aov(wear ~ oil, data = engines)', 'summary(model)', 'TukeyHSD(model)'],
+    KW: ['calls <- tibble(port = rep(c("a", "b", "c"), each = 12),', '                hours = c(rexp(12, 1 / 4), rexp(12, 1 / 9), rexp(12, 1 / 6)))', 'kruskal.test(hours ~ port, data = calls)', 'pairwise.wilcox.test(calls$hours, calls$port, p.adjust.method = "BH")'],
+    PEARSON: ['days <- tibble(fuel = rnorm(30, 30, 4), distance = 160 + 5.5 * fuel + rnorm(30, sd = 18))', 'cor.test(~ fuel + distance, data = days)'],
+    SPEARMAN: ['sea <- tibble(depth = runif(30, 1, 40), light = exp(-depth / 8 + rnorm(30, sd = 0.3)))', 'cor.test(~ depth + light, data = sea, method = "spearman")'],
+    REG: ['ships <- tibble(speed = runif(40, 13, 15), fuel = -40 + 5 * speed + rnorm(40, sd = 2))', 'summary(lm(fuel ~ speed, data = ships))'],
+    CHI: ['inspected <- matrix(c(30, 10, 15, 25), nrow = 2, byrow = TRUE,', '                    dimnames = list(age = c("older", "newer"), found = c("deficiency", "none")))', 'chisq.test(inspected)'],
+    FISHER: ['drills <- matrix(c(7, 1, 2, 6), nrow = 2, byrow = TRUE)', 'chisq.test(drills)$expected   # below 5, so', 'fisher.test(drills)']
+  });
+  reword('5.2', [['plants', 'engines'], ['light = fct_inorder(light)', 'oil = fct_inorder(oil)'], ['light', 'oil'], ['"low", "medium", "high"', '"oil A", "oil B", "oil C"'], ['growth', 'wear'], ['"Light"', '"Cylinder oil"'], ['Growth (cm)', 'Liner wear (µm per 1000 h)']]);
+  reword('5.3', [['traps', 'calls'], ['site', 'port'], ['count', 'hours']]);
+  reword('5.4', [['flowers', 'inspected'], ['habitat = c("sunny", "shady")', 'age = c("older", "newer")'], ['colour = c("purple", "white")', 'found = c("deficiency", "none")'], ['habitat', 'age'], ['fill = colour', 'fill = found'], ['Share of the plants', 'Share of the ships']]);
+  reword('5.5', [['fish_per_group', 'ships_per_group'], ['zebrafish', 'noon'], ['readings', 'reports'], ['"control", "drug"', '"none", "additive"'], ['heart_rate', 'fuel_per_nm'], ['own_rate', 'own_level'], ['the drug does', 'the additive does'], ['every reading counts as a fish', 'every noon report counts as a ship'], ['one reading per group', 'one noon report per group'], ['one value per fish', 'one value per ship'], ['one fish per group', 'one ship per group'], ['per_fish', 'per_ship'], ['fish', 'ship']]);
+}
