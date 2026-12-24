@@ -6,6 +6,7 @@ LANG.de = {
     home: 'Alle Module',
     intro: 'Ändere eine Einstellung, beobachte, was passiert, und finde heraus, warum. Jedes Experiment gehört zu einem Modul des Kurses.',
     start: 'Mit Modul 1 beginnen',
+    plan: 'Teststärke-Rechner',
     part1: 'Teil I: der Kern',
     part2: 'Teil II: Erweiterungen',
     ready: '{n} Experimente',
@@ -42,7 +43,10 @@ LANG.de = {
     13: 'Zweifaktorielle ANOVA und mehrfaktorielle Versuche',
     14: 'Messwiederholungen und gemischte Modelle',
     15: 'Überlebenszeitanalyse',
-    16: 'Resampling: Bootstrap und Permutationstests'
+    16: 'Resampling: Bootstrap und Permutationstests',
+    17: 'Clusteranalyse',
+    18: 'Teststärke und Stichprobengröße',
+    19: 'Bayessche Statistik'
   },
   intro: {
     1: 'Du siehst nie die ganze Population, nur eine Stichprobe daraus. Was sagt dir diese Stichprobe, und wie weit kann sie danebenliegen?',
@@ -60,7 +64,10 @@ LANG.de = {
     13: 'Zwei Faktoren auf einmal: Genotyp und Wirkstoff, Licht und Dünger. Hängt die Wirkung des ersten vom zweiten ab?',
     14: 'Zehn Messungen an einem Fisch sind nicht zehn Fische. Wie nutzt du sie alle, ohne dir etwas vorzumachen?',
     15: 'Wie lange dauert es, bis etwas passiert? Und was machst du mit den Individuen, bei denen es noch nicht passiert ist?',
-    16: 'Was, wenn es keine Formel gibt oder du ihren Annahmen nicht traust? Dann lass den Computer das Experiment wiederholen, mit den Daten, die du hast.'
+    16: 'Was, wenn es keine Formel gibt oder du ihren Annahmen nicht traust? Dann lass den Computer das Experiment wiederholen, mit den Daten, die du hast.',
+    17: 'Ein Computer findet Gruppen in allen Daten, auch wenn es keine gibt. Wie wählst du, was „ähnlich“ heißt, und wann darfst du den Gruppen glauben?',
+    18: 'Wie viele brauchst du? Für zwei Gruppen kennst du die Antwort aus Modul 4. Hier folgt sie für die Versuchspläne, die du wirklich verwendest.',
+    19: 'Wie wahrscheinlich ist es, dass etwas stimmt, angesichts dessen, was du gesehen hast? Dafür musst du zuerst sagen, was du vorher für plausibel hieltest.'
   },
   exp: {
     '1.1': {
@@ -2308,6 +2315,480 @@ LANG.de = {
         'Sieh dir nur das Intervall an, so wie es andere lesen werden. Kannst du sehen, dass etwas nicht stimmt?'
       ],
       find: 'Das Neuziehen wiederholt, was in der Stichprobe steckt, samt der Verzerrung. Das Intervall sagt dir nur, wie sehr dein Ergebnis schwanken würde, wenn du dieselbe Studie mit demselben Netz wiederholtest. Es sagt nichts darüber, wer nie gefangen wurde. Das war die Botschaft des allerersten Moduls, und sie ist ein guter Schluss: Keine noch so kluge Methode ersetzt eine gute Stichprobe. Denk also zuerst über das Netz nach.'
+    },
+    '17.1': {
+      tab: 'Niveau oder Form',
+      title: 'Welche zwei gehören zusammen?',
+      lead: 'Drei Gene, verfolgt über sechs Zeitpunkte nach einem Hitzeschock. Bevor ein Computer Ähnliches gruppieren kann, muss jemand sagen, was „ähnlich“ heißt. Dieser Jemand bist du.',
+      params: { kind: 'Was vergleichst du?', up: 'Niveau von B über A', c: 'Reaktion von C, verglichen mit A' },
+      opts: { kind: { level: 'Das Niveau (euklidisch)', shape: 'Die Form (Korrelation)' } },
+      reads: { near: 'Am nächsten beieinander', ab: 'Abstand von A zu B', ac: 'Abstand von A zu C', bc: 'Abstand von B zu C' },
+      lab: { x: 'Zeitpunkt', y: 'Expression', cap: { level: 'Geradliniger Abstand', shape: 'Korrelationsabstand: 1 − r' } },
+      q: 'B reagiert genau wie A, aber auf viel höherem Niveau. C hat etwa das gleiche Niveau wie A und reagiert umgekehrt. Welches Gen ist A am ähnlichsten?',
+      o: ['B', 'C', 'Das hängt von deiner Frage ab'],
+      a: 2,
+      why: 'Fragst du, welche Gene in denselben Proben häufig sind, zählt das Niveau. Fragst du, welche Gene gemeinsam reagieren, zählt die Form.',
+      tries: [
+        'Wechsle zwischen Niveau und Form. Welches Paar liegt jeweils am nächsten beieinander?',
+        'Bleib beim Niveau und senke B Schritt für Schritt. Ab wann zieht A das Gen B dem Gen C vor?',
+        'Vergleiche die Form und stelle die Reaktion von C auf 0,25: fast flach, aber im Gleichtakt mit A. Wie weit liegen sie jetzt auseinander?',
+        'Würdest du für Patienten mit ähnlichen Blutwerten das Niveau oder die Form nehmen? Und für Gene, die gemeinsam angehen?'
+      ],
+      find: 'Der geradlinige Abstand vergleicht Niveaus und stellt deshalb A zu C. Der Korrelationsabstand sieht nur das Auf und Ab: Er setzt A und B auf Abstand 0 und C ganz ans andere Ende, auf 2. Keiner von beiden ist richtig oder falsch. Der Fehler ist, die Software wählen zu lassen, denn sie nimmt immer die gerade Linie und sagt es nie dazu. Beachte, dass die Korrelation auch die Größe der Reaktion übergeht: Ein Gen, das sich kaum bewegt, kann Abstand 0 zu einem Gen haben, das sich stark bewegt.'
+    },
+    '17.2': {
+      tab: 'k-means',
+      title: 'Verschiebe die Zentren, bis niemand mehr die Seite wechselt',
+      lead: 'k-means ist ein einfaches Spiel. Wirf ein paar Zentren hinein, lass jeden Punkt zum nächsten gehen, verschiebe jedes Zentrum in die Mitte seiner Punkte, und wiederhole das. Du kannst es Schritt für Schritt spielen.',
+      params: { data: 'Daten', k: 'Anzahl der Gruppen, die du verlangst, k' },
+      opts: { data: { round: 'Drei runde Gruppen', iris: 'Schwertlilien', sizes: 'Eine große, zwei kleine', long: 'Drei lange Bänder' } },
+      acts: { step: 'Ein Schritt', run: 'Bis zum Ende spielen', start: 'Neue Zentren' },
+      reads: { n: 'Runden', size: 'Gruppengrößen', w: 'Quadratsumme innerhalb der Gruppen', log: 'Bestes Ergebnis bisher (Spiele)' },
+      lab: {
+        pic: 'Punkte und Zentren der Gruppen',
+        begin: 'Die Zentren sind auf zufällig gewählten Punkten gelandet. Mach einen Schritt.',
+        assign: 'Die Zentren haben sich verschoben. Als Nächstes wählt jeder Punkt wieder sein nächstes Zentrum.',
+        move: 'Jeder Punkt ist bei seinem nächsten Zentrum. Als Nächstes gehen die Zentren in die Mitte ihrer Punkte.',
+        done: 'Niemand wechselt mehr die Seite. Das Spiel ist aus.'
+      },
+      q: 'Die Schwertlilien gehören zu drei Arten. Du verlangst von k-means drei Gruppen, ohne die Namen zu zeigen. Sind die Gruppen die Arten?',
+      o: ['Ja, genau', 'Eine Art perfekt, die anderen beiden vermischt', 'Überhaupt nicht'],
+      a: 1,
+      why: 'Setosa liegt abseits. Zwischen den anderen beiden Arten ist keine Lücke, also schneidet k-means die Wolke in zwei kompakte Hälften.',
+      tries: [
+        'Spiele die Schwertlilien Schritt für Schritt. Wann bewegen sich die Zentren nicht mehr?',
+        'Nimm die große Gruppe mit zwei kleinen und spiele zehnmal mit neuen Zentren. Landest du immer am selben Ort?',
+        'Sieh dir die drei langen Bänder an. Was macht k-means daraus, und warum?',
+        'Verlange fünf Gruppen, wo es drei gibt. Protestiert k-means?'
+      ],
+      find: 'Bei jedem Schritt schrumpft die Quadratsumme innerhalb der Gruppen, bis sich nichts mehr ändert. Aber das Spiel kann in einer mittelmäßigen Lösung stecken bleiben, wenn die Zentren ungünstig landen. Spiele es also immer viele Male und behalte das beste Ergebnis (nstart in R). Und k-means denkt in Zentren und Abständen, also mag es runde Gruppen ähnlicher Größe. Lange Bänder werden zerschnitten, eine große Gruppe wird geteilt, und verlangst du fünf Gruppen, bekommst du fünf. Es sagt nie, dass es nichts zu finden gibt.'
+    },
+    '17.3': {
+      tab: 'Dendrogramm',
+      title: 'Lies die Höhen, nicht die Nachbarn',
+      lead: 'Fünfzehn bakterielle Isolate aus einem Krankenhaus, jedes gegen sechs Antibiotika getestet. Breitet sich ein Stamm aus, oder sind es mehrere? Baue einen Baum: Verbinde die beiden nächsten, dann die nächsten beiden, bis alles zusammenhängt.',
+      params: { k: 'Anzahl der Gruppen beim Schneiden', sd: 'Rauschen innerhalb eines Stamms (mm)', link: 'Abstand zwischen zwei Gruppen' },
+      opts: { link: { ward: 'Ward', complete: 'Fernste Mitglieder', average: 'Mittelwert', single: 'Nächste Mitglieder' } },
+      acts: { flip: 'Äste umdrehen', again: 'Andere Isolate nehmen' },
+      reads: { size: 'Gruppengrößen', jump: 'Die längsten Äste sprechen für', ok: 'Übereinstimmung mit den wahren Stämmen (1 = perfekt)' },
+      lab: { y: 'Unähnlichkeit', cut: 'wo du schneidest', low: 'Nummer des Isolats und sein wahrer Stamm' },
+      q: 'Zwei Isolate stehen unten am Baum nebeneinander. Sind sie sich ähnlich?',
+      o: ['Ja, darum sind sie Nachbarn', 'Nur wenn sich ihre Äste weit unten im Baum treffen', 'Nur wenn sie dieselbe Farbe haben'],
+      a: 1,
+      why: 'Jede Gabel lässt sich drehen wie ein Mobile über einer Wiege. Die Höhe, in der sich zwei Äste treffen, sagt dir, wie verschieden sie sind.',
+      tries: [
+        'Dreh die Äste ein paarmal um. Was ändert sich, und was bleibt gleich?',
+        'Schneide den Baum in 2, 3 und 5 Gruppen. Welchen Schnitt würdest du vor dem Hygieneteam verteidigen?',
+        'Erhöhe das Rauschen auf 6 oder mehr. Bekommst du noch einen ordentlichen Baum? Zeigt er noch die Stämme?',
+        'Behalte dieses Rauschen und wähle die nächsten Mitglieder. Was passiert mit den Gruppengrößen?'
+      ],
+      find: 'Bei wenig Rauschen trennen lange Äste drei Gruppen, und jede Methode findet die drei Stämme. Nach diesen langen senkrechten Strecken solltest du suchen. Erhöhst du das Rauschen, bekommst du immer noch einen Baum mit Ästen und Gruppen, aber sie folgen nicht mehr den Stämmen: Ein Baum sieht immer überzeugend aus. Die nächsten Mitglieder ergeben dann eine große Gruppe und ein paar Nachzügler, denn eine einzige Brücke aus Punkten genügt, um zwei Gruppen zu verbinden. Hängt dein Schluss von der Methode ab, dann sag das, und trau ihm nicht zu sehr.'
+    },
+    '17.4': {
+      tab: 'Wie viele?',
+      title: 'Eine Methode, die „eins“ sagen kann',
+      lead: 'Wie viele Gruppen gibt es? Hier weißt du es, denn du machst sie selbst. Die Silhouette fragt, wie gut jeder Punkt in seiner Gruppe sitzt. Die Gap-Statistik vergleicht deine Daten mit einer Wolke, in der es nichts zu finden gibt.',
+      params: { t: 'Wahre Anzahl der Gruppen', sep: 'Abstand zwischen den Gruppen (in SD)', k: 'Anzahl der Gruppen, die du verlangst, k' },
+      acts: { again: 'Andere Daten nehmen' },
+      reads: { true: 'Wahre Anzahl', sil: 'Die Silhouette sagt', gap: 'Die Gap-Statistik sagt', own: 'Silhouette für dein k' },
+      lab: { pic: 'Die Daten, in deinen k Gruppen', sil: 'Mittlere Silhouette', gap: 'Gap', k: 'Anzahl der Gruppen, k', best: 'die Anzahl, die diese Methode vorzieht' },
+      q: 'Du gibst beiden Methoden eine einzige Wolke ohne Gruppen. Was sagt die Silhouette?',
+      o: ['Eine Gruppe', 'Zwei Gruppen oder mehr', 'Sie gibt eine Fehlermeldung'],
+      a: 1,
+      why: 'Die Silhouette vergleicht zwei Gruppen mit drei und drei mit vier. Für eine Gruppe ist sie nicht definiert, also kann sie dir nie sagen, dass es nichts zu finden gibt.',
+      tries: [
+        'Stelle die wahre Anzahl auf 1 und nimm ein paarmal andere Daten. Was sagen die beiden Methoden?',
+        'Nimm drei Gruppen und rücke sie näher zusammen. Welche Methode verliert sie zuerst?',
+        'Verlange mehr Gruppen, als es gibt, und sieh dir das Bild an. Hättest du sie geglaubt?',
+        'Findest du eine Einstellung, bei der sich die beiden Methoden widersprechen? Was würdest du in deinen Bericht schreiben?'
+      ],
+      find: 'Liegen die Gruppen weit auseinander, finden beide Methoden die richtige Anzahl. In einer Wolke ohne Struktur wählt die Silhouette trotzdem irgendeine Anzahl, und nur die Gap-Statistik sagt eins. Deshalb solltest du diese Frage zuerst stellen. Rückst du die Gruppen näher zusammen, wird die Gap-Statistik vorsichtig: Sie sagt früher eins als du. Keine von beiden kennt die Biologie. Bei den Schwertlilien sagen beide zwei, während die Botaniker drei Arten zählen, aus Gründen, die diese vier Messungen nicht zeigen.'
+    },
+    '17.5': {
+      tab: 'Wieder?',
+      title: 'Würdest du sie wiederfinden?',
+      lead: 'Deine Gruppen stammen aus einer Stichprobe, also hätte eine andere Stichprobe etwas andere ergeben. Nimm zweimal 80% der Daten, gruppiere jeden Teil für sich, und sieh nach, ob die gemeinsamen Punkte beide Male zusammen landen.',
+      params: { data: 'Daten', k: 'Anzahl der Gruppen, k' },
+      opts: { data: { iris: 'Schwertlilien', cloud: 'Eine Wolke, keine Gruppen' } },
+      acts: { one: 'Noch einmal', many: '50-mal', again: 'Neu beginnen' },
+      reads: { last: 'Übereinstimmung, dieses Mal', mean: 'Mittlere Übereinstimmung', n: 'Vergleiche', real: 'Echte Gruppen' },
+      lab: {
+        a: 'Erste 80%',
+        b: 'Zweite 80%',
+        x: 'Übereinstimmung (1 = gleiche Gruppen, 0 = Zufall)',
+        n: 'Vergleiche',
+        out: 'dieses Mal ausgelassen',
+        mean: 'Mittelwert',
+        real: { iris: '3 Arten', cloud: 'keiner' }
+      },
+      q: 'Gruppen, die du immer wieder findest: Sind sie echt?',
+      o: ['Ja, das beweist es', 'Nicht unbedingt'],
+      a: 1,
+      why: 'Zufallsgruppen kommen selten wieder, also ist Stabilität ein gutes Zeichen. Aber auch ein Batch-Effekt kommt jedes Mal wieder.',
+      tries: [
+        'Mach es 50-mal für die Schwertlilien mit 2 Gruppen, und dann mit 3.',
+        'Verlange 5 Gruppen von Schwertlilien. Welcher Teil des Bildes ändert sich von Mal zu Mal?',
+        'Nimm jetzt die Wolke ohne Gruppen. Wie stabil sind Gruppen, die es nicht gibt?',
+        'Nimm ein paarmal eine andere Wolke, mit 2 bis 6 Gruppen. Was ist die beste Übereinstimmung, die du aus nichts herausholen kannst?'
+      ],
+      find: 'Zwei Gruppen von Schwertlilien kommen jedes Mal identisch wieder, drei beinahe (etwa 0,9). Mit mehr Gruppen sinkt die Übereinstimmung, weil die Schnitte mitten durch eine Wolke laufen. In einer Wolke ohne Gruppen ist die Übereinstimmung meist viel geringer, aber nicht null, und ab und zu ist sie ziemlich hoch. Stabilität ist also notwendig, aber nicht hinreichend. Sie sagt dir, dass du in Daten, die auf dieselbe Weise gesammelt wurden, dieselben Gruppen finden würdest. Ob sie etwas bedeuten, ist eine Frage für neue Daten.'
+    },
+    '17.6': {
+      tab: 'Doppelt verwendet',
+      title: 'Der Zelltyp, den es nicht gab',
+      lead: 'Zweihundert Zellen, fünfzig Gene, und nichts als Rauschen. Du teilst die Zellen in zwei Cluster und testest dann jedes Gen auf einen Unterschied zwischen den Gruppen, mit ordentlicher Korrektur für multiples Testen. Wie viele Markergene findest du?',
+      params: { test: 'Welche Gene testest du?', d: 'Wahrer Unterschied zwischen zwei Zelltypen, bei 10 der Gene (SD)' },
+      opts: { test: { same: 'Die Gene, die die Gruppen bildeten', other: 'Andere Gene' } },
+      acts: { again: 'Andere Zellen nehmen' },
+      reads: { hit: 'Gefundene Markergene', min: 'Kleinstes p', true: 'Echte Markergene darunter', n: 'Getestete Gene' },
+      lab: {
+        gene: 'Gen',
+        p: '−log10(p)',
+        best: 'Expression von Gen {j}',
+        g: 'Gruppe {k}',
+        made: 'für die Gruppen verwendet',
+        hit: 'signifikant nach Korrektur',
+        not: 'nicht signifikant'
+      },
+      q: 'In diesen Daten steckt keinerlei Struktur. Wie viele der 50 Gene unterscheiden sich nach der Korrektur signifikant zwischen den beiden Gruppen?',
+      o: ['Keine, oder fast keine', 'Etwa 2 oder 3', 'Mehr als 10'],
+      a: 2,
+      why: 'Die Gruppen wurden so gebildet, dass sie sich in genau diesen Genen möglichst stark unterscheiden. Also unterscheiden sie sich natürlich.',
+      tries: [
+        'Nimm ein paarmal andere Zellen. Wie viele Marker findest du jeweils, und wie klein ist das kleinste p?',
+        'Teste jetzt die Gene, die beim Bilden der Gruppen keine Rolle spielten. Was bleibt übrig?',
+        'Mach zwei echte Zelltypen, mit einem wahren Unterschied von 1 SD. Überleben sie den ehrlichen Test?',
+        'Und ein wahrer Unterschied von 0,5 SD? Was sagen dir beide Vorgehensweisen?'
+      ],
+      find: 'Aus reinem Rauschen gewinnst du etwa fünfzehn bis zwanzig „Markergene“, mit sehr kleinen p-Werten. Der t-Test fragt, wie überraschend der Unterschied wäre, wenn die Gruppen ohne Blick auf die Daten gebildet worden wären, aber sie wurden mit Blick darauf gebildet. Keine Korrektur für multiples Testen behebt das. Teste an Genen, die die Gruppen nicht gebildet haben, und der Zelltyp verschwindet, wie es sein soll. Ein echter Unterschied überlebt diesen Test, wenn er groß genug ist. Noch besser ist ein Beleg anderer Art: eine Färbung, eine Funktion oder ein neues Experiment.'
+    },
+    '18.1': {
+      tab: 'Rauschen im Quadrat',
+      title: 'Halber Effekt, viermal so viele Pflanzen',
+      lead: 'Jede Berechnung der Teststärke verbindet vier Dinge: den Effekt, das Rauschen, die Stichprobengröße und die Fehler, die du in Kauf nimmst. Lege drei davon fest, und das vierte folgt.',
+      params: { d: 'Unterschied, den du nachweisen willst (cm)', sd: 'Standardabweichung (cm)', n: 'Pflanzen pro Gruppe, die du dir leisten kannst' },
+      reads: {
+        pw: 'Teststärke mit deiner Anzahl Pflanzen',
+        need: 'Pflanzen pro Gruppe für 80%',
+        half: 'Dasselbe, für den halben Unterschied',
+        dbl: 'Dasselbe, für den doppelten Unterschied',
+        env: 'Auf einem Briefumschlag: 16 × SD² / Unterschied²',
+        eff: 'Kleinster Unterschied, den deine Anzahl nachweisen kann'
+      },
+      lab: { x: 'Pflanzen pro Gruppe', y: 'Teststärke', d: 'Unterschied von {d} cm' },
+      q: 'Du brauchst 37 Pflanzen pro Gruppe, um 2 cm nachzuweisen. Wie viele brauchst du für 1 cm?',
+      o: ['Etwa 74', 'Etwa 145', 'Etwa 20'],
+      a: 1,
+      why: 'Das Verhältnis von Rauschen zu Effekt wird quadriert. Der halbe Effekt braucht viermal so viele Pflanzen.',
+      tries: [
+        'Halbiere den Unterschied und vergleiche die Anzahl der Pflanzen. Halbiere dann stattdessen die Standardabweichung.',
+        'Wie gut ist die Rechnung auf dem Briefumschlag? Wann versagt sie?',
+        'Du kannst dir 10 Pflanzen pro Gruppe leisten. Welchen Unterschied kannst du nachweisen? Wäre er wissenswert?',
+        'Folge einer Kurve. Wie viele Pflanzen kostet der Weg von 50% auf 80%, und von 80% auf 95%?'
+      ],
+      find: 'Bei einem Unterschied von 2 cm und einer Standardabweichung von 3 cm brauchst du 37 Pflanzen pro Gruppe, für 1 cm 143, und für 4 cm nur 10. Halbierst du das Rauschen, reicht ein Viertel der Pflanzen. Oft weißt du besser, wie viele Pflanzen du dir leisten kannst, als wie groß der Effekt ist. Dreh die Frage dann um: Zehn Pflanzen pro Gruppe werden wahrscheinlich alles verfehlen, was kleiner ist als 4 cm. Kommt es dir auf 2 cm an, ist das nicht das richtige Experiment, und jetzt weißt du es, bevor du säst.'
+    },
+    '18.2': {
+      tab: 'Der Vorversuch',
+      title: 'Ein kleiner Vorversuch rät ins Blaue',
+      lead: 'Du kennst die Standardabweichung nicht, also machst du einen Vorversuch mit ein paar Pflanzen und planst dein Experiment mit dem Ergebnis. Der wahre Wert ist 3 cm, aber die Labore in diesem Experiment wissen das nicht.',
+      params: { n0: 'Pflanzen im Vorversuch', d: 'Unterschied, den du nachweisen willst (cm)' },
+      acts: { one: 'Ein Vorversuch', many: '500 Vorversuche', again: 'Neu beginnen' },
+      reads: {
+        sd: 'Standardabweichung im letzten Vorversuch',
+        range: 'Wahre Werte, die dazu passen (95%)',
+        nr: 'Pflanzen pro Gruppe, die dann nötig wären',
+        need: 'Wirklich nötig',
+        few: 'Zu kleine Pläne',
+        k: 'Vorversuche'
+      },
+      lab: { x: 'Geplante Anzahl Pflanzen pro Gruppe', y: 'Labore', need: 'wirklich nötig', few: 'zu klein', ok: 'groß genug' },
+      q: 'Ein Vorversuch mit 5 Pflanzen ergibt eine Standardabweichung von 3 cm. Wie viele Pflanzen pro Gruppe könntest du brauchen, wenn du die Unsicherheit dieser 3 berücksichtigst?',
+      o: ['Zwischen 30 und 45', 'Zwischen 14 und 293', 'Genau 37'],
+      a: 1,
+      why: 'Eine Standardabweichung aus fünf Pflanzen ist selbst eine grobe Schätzung: Alles von 1,8 bis 8,6 cm passt dazu.',
+      tries: [
+        'Mach ein paar Vorversuche nacheinander und sieh zu, wie der Plan auf und ab springt.',
+        'Mach 500 Vorversuche mit 5 Pflanzen. Wie viele Labore planen ein zu kleines Experiment?',
+        'Wie groß muss der Vorversuch sein, bis die Pläne in die Nähe der Wahrheit kommen?',
+        'Was würdest du statt eines größeren Vorversuchs tun?'
+      ],
+      find: 'Nach einem Vorversuch mit fünf Pflanzen reichen die geplanten Größen von einer Handvoll bis zu mehr als hundert Pflanzen, und mehr als die Hälfte der Labore plant zu wenige. Erst ein Vorversuch von etwa der Größe des echten Experiments liefert eine Standardabweichung, der du trauen kannst. Nutze einen Vorversuch also, um zu sehen, ob dein Protokoll funktioniert. Kombiniere für die Standardabweichung frühere Experimente und die Literatur, und zeige immer, was mit der Stichprobengröße passiert, wenn du um ein Viertel danebenliegst.'
+    },
+    '18.3': {
+      tab: 'Versuchspläne',
+      title: 'Das einzige Gratisessen in diesem Kurs',
+      lead: 'Eine Frage, ein Unterschied, ein Rauschniveau und sieben Versuchspläne. Wie viele Pflanzen kostet jeder davon für eine Teststärke von 80%?',
+      params: {
+        d: 'Nachzuweisender Unterschied (cm)',
+        sd: 'Standardabweichung zwischen Pflanzen (cm)',
+        r: 'Korrelation innerhalb eines Paares',
+        sh: 'Anteil der Varianz zwischen Regalböden (%)',
+        icc: 'Anteil der Varianz zwischen Töpfen (%)',
+        m: 'Keimlinge pro Topf'
+      },
+      reads: {
+        two: 'Zwei Gruppen: Pflanzen pro Gruppe',
+        paired: 'Paare',
+        block: 'Regalböden, mit je zwei Pflanzen',
+        nested: 'Töpfe pro Gruppe',
+        worth: 'Was die Keimlinge eines Topfes zusammen wert sind'
+      },
+      lab: {
+        x: 'Pflanzen im ganzen Experiment',
+        two: 'Zwei unabhängige Gruppen',
+        paired: 'Paare: zwei Stecklinge einer Mutterpflanze',
+        block: 'Blöcke: beide Behandlungen auf jedem Boden',
+        main: '2 × 2-faktoriell, Haupteffekte',
+        multi: 'Zwei Behandlungen gegen eine Kontrolle',
+        nested: 'Mehrere Keimlinge in einem Topf',
+        inter: '2 × 2-faktoriell, Interaktion',
+        ref: 'die Referenz',
+        own: 'eine andere Frage: Hängt ein Effekt vom anderen ab?'
+      },
+      q: 'Zwei unabhängige Gruppen brauchen 74 Pflanzen. Du verwendest Paare von Stecklingen, die einander ähneln (Korrelation 0,7). Wie viele Pflanzen brauchst du jetzt?',
+      o: ['Etwa 26', 'Etwa 52', 'Immer noch 74'],
+      a: 0,
+      why: 'Was die beiden Stecklinge gemeinsam haben, fällt aus dem Vergleich heraus. Nur die Variation innerhalb eines Paares bleibt übrig.',
+      tries: [
+        'Senke die Korrelation innerhalb der Paare. Ab welchem Wert sparen Paare nichts mehr?',
+        'Erhöhe die Anzahl der Keimlinge pro Topf von 5 auf 100. Wie viele Töpfe spart das?',
+        'Stelle den Anteil der Varianz zwischen den Töpfen auf 0 und dann auf 100%. Wann ist ein Keimling so viel wert wie ein Topf?',
+        'Vergleiche die Haupteffekte mit der Interaktion. Wievielmal so viele Pflanzen braucht die Interaktion?'
+      ],
+      find: 'Dieselbe Frage kostet 74 Pflanzen in zwei Gruppen, 44 in Blöcken und 26 in Paaren, weil Paare und Blöcke Variation entfernen, die du im Voraus erkennen kannst. Ein faktorieller Versuchsplan beantwortet zwei Fragen zum Preis von einer, aber eine gleich große Interaktion braucht etwa viermal so viele Pflanzen. Mehr Keimlinge im selben Topf helfen anfangs ein wenig und bald kaum noch: Hundert davon sind weniger wert als vier unabhängige Pflanzen, wenn ein Viertel der Varianz zwischen den Töpfen liegt. Suche also nach einem besseren Versuchsplan, bevor du mehr Pflanzen kaufst.'
+    },
+    '18.4': {
+      tab: 'Fische oder Messungen',
+      title: 'Mehr Messungen machen nicht mehr Fische',
+      lead: 'Ein Wirkstoff senkt die Herzfrequenz von Zebrafischen. Fische sind teuer und Messungen billig. Warum also nicht ein paar Fische sehr oft messen?',
+      params: {
+        f: 'Fische pro Gruppe',
+        k: 'Messungen pro Fisch',
+        d: 'Effekt des Wirkstoffs (Schläge pro Minute)',
+        sf: 'SD zwischen Fischen',
+        sr: 'SD zwischen Messungen eines Fisches'
+      },
+      acts: { sim: '200 Experimente durchführen' },
+      reads: {
+        pw: 'Teststärke',
+        sim: 'Signifikant in der Simulation',
+        tot: 'Messungen insgesamt',
+        top: 'Teststärke mit endlos vielen Messungen pro Fisch',
+        more: 'Teststärke mit einem Fisch mehr pro Gruppe'
+      },
+      lab: { x: 'Messungen pro Fisch', y: 'Teststärke', you: '{f} Fische pro Gruppe (deine)', others: 'andere Anzahlen von Fischen', sim: 'simulierte Experimente' },
+      q: 'Drei Fische pro Gruppe, je zehn Messungen. Du gehst auf vierzig Messungen pro Fisch. Was passiert mit der Teststärke?',
+      o: ['Sie wird etwa viermal so groß', 'Es verdoppelt sich', 'Er ändert sich kaum'],
+      a: 2,
+      why: 'Mehr Messungen sagen dir mehr über diese sechs Fische. Sie sagen dir nichts darüber, wie sehr sich Fische unterscheiden.',
+      tries: [
+        'Erhöhe die Anzahl der Messungen bei drei Fischen. Wo hört die Kurve auf?',
+        'Nimm jetzt stattdessen mehr Fische. Wie viele brauchst du für 80%?',
+        'Führe 200 Experimente durch und vergleiche das Ergebnis mit der Kurve. Mach es dann noch einmal. Wie stark schwankt es?',
+        'Stelle die SD zwischen Fischen auf 0. Helfen die Messungen jetzt? Wann wäre das realistisch?'
+      ],
+      find: 'Drei Fische pro Gruppe haben eine Teststärke von etwa 24%, ob du nun zehn oder vierzig Messungen nimmst. Jede Linie wird bald flach, und nur mehr Fische heben dich auf die nächste Linie: Zehn pro Gruppe bringen dich auf etwa 80%. Dieselbe Zahl findest du durch Simulation: Lass den Computer das Experiment ein paar Hundert Mal machen und zähle, wie oft er den Effekt findet. Das geht bei jedem Versuchsplan, auch wenn es keine Formel gibt. Und wenn du nicht aufschreiben kannst, wie man dein Experiment simuliert, bist du noch nicht so weit, es zu machen.'
+    },
+    '18.5': {
+      tab: 'Fluch des Siegers',
+      title: 'Signifikant, und viel zu groß',
+      lead: 'Fünftausend Labore untersuchen denselben Dünger. Der wahre Effekt ist für alle gleich, aber die Experimente sind klein. Wie eine Zeitschrift, die positive Ergebnisse bevorzugt, betrachten wir die signifikanten.',
+      params: { n: 'Pflanzen pro Gruppe', d: 'Wahrer Unterschied (cm)' },
+      acts: { again: '5 000 andere Labore ranlassen' },
+      reads: {
+        pw: 'Signifikante Studien',
+        all: 'Mittlere Schätzung, alle Studien',
+        sig: 'Mittlere Schätzung, signifikante Studien',
+        ex: 'Signifikante Schätzung gegenüber der Wahrheit',
+        plan: 'Pflanzen pro Gruppe in einer darauf geplanten Folgestudie',
+        pw2: 'Echte Teststärke dieser Folgestudie'
+      },
+      lab: { x: 'Geschätzter Unterschied (cm)', y: 'Studien', true: 'die Wahrheit', yes: 'signifikant', no: 'nicht signifikant', mean: 'Mittelwert der signifikanten' },
+      q: 'Der wahre Unterschied ist 2 cm, und jedes Labor verwendet 10 Pflanzen pro Gruppe. Was finden die signifikanten Studien im Mittel?',
+      o: ['Etwa 2 cm', 'Weniger als 2 cm', 'Etwa 3,5 cm'],
+      a: 2,
+      why: 'Bei so wenigen Pflanzen reicht ein Unterschied von 2 cm nicht aus, um signifikant zu werden. Nur Labore mit Glück kommen durch den Filter.',
+      tries: [
+        'Vergleiche den Mittelwert aller Studien mit dem der signifikanten.',
+        'Erhöhe die Anzahl der Pflanzen auf 37 und dann auf 100. Was passiert mit der Übertreibung?',
+        'Mit 4 Pflanzen pro Gruppe: Finden manche Labore einen signifikanten Effekt in der falschen Richtung?',
+        'Du planst eine Folgestudie nach einer signifikanten Schätzung aus einer kleinen Studie. Wie groß ist deine echte Erfolgschance?'
+      ],
+      find: 'Alle Studien zusammen haben im Mittel recht. Aber mit 10 Pflanzen pro Gruppe melden die signifikanten etwa 3,5 cm, wo die Wahrheit 2 cm ist, und kaum eine trifft die Größe. Das ist der Fluch des Siegers: Bei geringer Teststärke gehen signifikant sein und richtig sein kaum zusammen. Planst du eine neue Studie nach einer solchen Schätzung, nimmst du 13 Pflanzen pro Gruppe und hast eine echte Teststärke von etwa 37%. Dann „lässt sich der Effekt nicht replizieren“, obwohl niemand betrogen hat. Mit genügend Teststärke verschwindet der Fluch.'
+    },
+    '18.6': {
+      tab: 'Hinterher',
+      title: 'Der p-Wert in einem anderen Kostüm',
+      lead: 'Dein Ergebnis ist nicht signifikant, und ein Gutachter fragt nach der „beobachteten Teststärke“: der Teststärke, berechnet aus dem Unterschied und der Standardabweichung, die du gefunden hast. Was fügt diese Zahl hinzu?',
+      params: { d: 'Wahrer Unterschied (cm)', n: 'Pflanzen pro Gruppe' },
+      acts: { one: 'Eine Studie', many: '50 Studien', again: 'Neu beginnen' },
+      reads: { p: 'p-Wert der letzten Studie', o: 'Ihre beobachtete Teststärke', real: 'Wahre Teststärke', ci: '95%-Intervall des Unterschieds', n: 'Studien' },
+      lab: { x: 'p-Wert', y: 'Beobachtete Teststärke', real: 'wahre Teststärke', last: 'die letzte Studie' },
+      q: 'Eine Studie ergibt genau p = 0,05. Wie groß ist ihre beobachtete Teststärke?',
+      o: ['Etwa 5%', 'Etwa 50%', 'Etwa 80%', 'Unmöglich zu sagen'],
+      a: 1,
+      why: 'Die beobachtete Teststärke wird aus denselben Zahlen berechnet wie der p-Wert. Jedes p hat seine eigene beobachtete Teststärke, und für p = 0,05 beträgt sie etwa 50%.',
+      tries: [
+        'Mach 50 Studien. Verlässt eine davon die Kurve?',
+        'Sieh dir die Studien mit p über 0,05 an. Wie hoch kommt ihre beobachtete Teststärke?',
+        'Vergleiche die beobachtete mit der wahren Teststärke. Sagt dir die eine etwas über die andere?',
+        'Sieh dir das Intervall einer Studie an, die nicht signifikant ist. Was kann es ausschließen?'
+      ],
+      find: 'Alle Studien liegen auf einer Kurve. Kennst du p, kennst du die beobachtete Teststärke, also fügt sie nichts hinzu. Ein nicht signifikantes Ergebnis hat immer eine beobachtete Teststärke unter etwa 50%, egal wie groß die wahre ist, und die Rechnung wird deshalb jedes negative Ergebnis mit einem Mangel an Teststärke „erklären“. Willst du wissen, was eine abgeschlossene Studie ausschließen konnte, dann sieh dir das Intervall an. Reicht es von −0,3 bis 0,4 cm, gibt es keinen wichtigen Effekt. Reicht es von −3 bis 4 cm, hast du sehr wenig gelernt.'
+    },
+    '19.1': {
+      tab: 'Der Ententest',
+      title: 'Ein guter Test, eine positive Ente, und wahrscheinlich gesund',
+      lead: 'Du untersuchst Wildenten auf Vogelgrippe. Der Test findet 90% der infizierten Vögel und ist bei 95% der gesunden zu Recht negativ. Du fängst eine Ente, und sie testet positiv. Wie sicher bist du, dass sie infiziert ist? Rechne nicht, sondern zähle.',
+      params: { prev: 'Infizierte Enten in der Region (%)', sens: 'Infizierte Enten mit positivem Test (%)', spec: 'Gesunde Enten mit negativem Test (%)' },
+      acts: { next: 'Die positiven noch einmal testen', first: 'Zurück zum ersten Test' },
+      reads: {
+        prior: 'Infiziert, vor diesem Test',
+        pos: 'Positive Tests bei 1 000 Enten',
+        post: 'Infiziert, wenn der Test positiv ist',
+        npv: 'Gesund, wenn der Test negativ ist',
+        fa: 'Fehlalarme unter den positiven Tests'
+      },
+      lab: {
+        pic: '1 000 Enten',
+        flock: '1 000 Enten, von denen {q} infiziert sind.',
+        again: 'Test {t}: 1 000 Enten, die bisher jedes Mal positiv waren. Davon sind {q} infiziert.',
+        tp: 'infiziert, positiv: {n}',
+        fn: 'infiziert, aber übersehen: {n}',
+        fp: 'gesund, aber positiv: {n}',
+        tn: 'gesund, negativ: {n}'
+      },
+      q: 'Von allen Enten sind 2% infiziert. Deine testet positiv. Wie wahrscheinlich ist es, dass sie infiziert ist?',
+      o: ['Etwa 90%', 'Etwa 95%', 'Etwa 27%'],
+      a: 2,
+      why: 'Von 1 000 Enten sind 18 infiziert und positiv, und 49 gesund und positiv. Also 18 von 67.',
+      tries: [
+        'Zähle die farbigen Enten: Wie viele sind orange, und wie viele blau?',
+        'Teste die positiven noch einmal. Wie sicher bist du nach dem zweiten Test?',
+        'Was, wenn 20% der Enten infiziert sind, wie bei einem Ausbruch? Und 0,1%?',
+        'Du darfst eines verbessern: mehr infizierte Enten finden oder weniger Fehlalarme geben. Was hilft am meisten, wenn die Infektion selten ist?'
+      ],
+      find: 'Der Test ist gut, aber die Infektion ist selten. Es gibt also viel mehr gesunde Enten, die einen Fehlalarm geben können, als infizierte, die einen echten geben können. „Wie wahrscheinlich ist ein positiver Test, wenn die Ente infiziert ist?“ (90%) und „Wie wahrscheinlich ist eine Infektion, wenn der Test positiv ist?“ (27%) sind verschiedene Fragen. Um von der einen zur anderen zu kommen, brauchst du den Prior: was du vor dem Test wusstest. Nach einem zweiten positiven Test ergeben sich 87%, vorausgesetzt, die beiden Tests machen ihre Fehler unabhängig voneinander: Der Posterior von heute ist der Prior von morgen.'
+    },
+    '19.2': {
+      tab: 'Prior und Daten',
+      title: 'Zwei Leute, dieselben Samen',
+      lead: 'Eine neue Saatgutpartie: Du säst zehn Samen, und sechs keimen. Der Lieferant sagt, dass es meistens etwa 80% sind. Ein Skeptiker glaubt vorher gar nichts. Was sollte jeder von beiden jetzt denken?',
+      params: { c: 'Keimung, die du vorher erwartest', w: 'Wie sicher bist du? So viele frühere Samen wert', th: 'Grenze: Die Rate soll liegen über' },
+      acts: { ten: '10 weitere säen', hundred: '100 weitere säen', again: 'Andere Saatgutpartie nehmen' },
+      reads: {
+        data: 'Bisher gekeimt',
+        ea: 'Beste Schätzung des Skeptikers',
+        eb: 'Deine beste Schätzung',
+        ci: 'Dein 95%-Glaubwürdigkeitsintervall',
+        pa: 'Über der Grenze, sagt der Skeptiker',
+        pb: 'Über der Grenze, sagst du'
+      },
+      lab: { x: 'Keimrate', y: 'Plausibilität', flat: 'der Skeptiker', own: 'du', prior: 'gestrichelt: vor den Daten', data: 'nur die Daten' },
+      q: 'Nach 10 Samen sind sich die beiden uneinig. Was passiert nach ein paar Hundert?',
+      o: ['Sie sind sich weiter uneinig, weil ihre Priors verschieden sind', 'Sie landen nahe beieinander', 'Der Skeptiker gewinnt immer'],
+      a: 1,
+      why: 'Der Posterior ist ein Kompromiss zwischen dem Prior und den Daten. Bei vielen Daten zählt der Prior kaum noch.',
+      tries: [
+        'Säe ein paarmal 10 weitere und dann 100. Wann treffen sich die beiden Kurven?',
+        'Mach den Prior 200 Samen wert. Wie viele Daten braucht es jetzt, um dich umzustimmen?',
+        'Sei dir einer falschen Sache sehr sicher: Erwarte 0,1. Was sagt deine Kurve nach 10 Samen, und nach 300?',
+        'Verschiebe die Grenze. „Die Wahrscheinlichkeit, dass die Rate über 50% liegt“: Durfte eine frühere Methode das sagen?'
+      ],
+      find: 'Der Prior und die Daten zählen jeweils nach der Information, die sie tragen. Nach zehn Samen führt noch der Prior, der zwanzig Samen wert ist. Nach hundert haben die Daten die Oberhand, und die beiden Kurven fallen fast zusammen. Das Ergebnis ist nicht eine Zahl, sondern eine ganze Verteilung, und du kannst sie fragen, was du willst: Der Skeptiker gibt eine Wahrscheinlichkeit von etwa 73% an, dass mehr als die Hälfte der Samen keimen wird. Nur wer sich vorher völlig sicher ist, lässt sich von keinen Daten erreichen.'
+    },
+    '19.3': {
+      tab: 'Mehr als 2 cm?',
+      title: 'Die Frage eines Gärtners',
+      lead: 'Noch einmal der Dünger aus Modul 4, an denselben Pflanzen. Der Gärtner fragt nicht nach einem p-Wert, sondern nach der Wahrscheinlichkeit, dass der Gewinn mehr als 2 cm beträgt, denn so viel braucht es, um die Kosten zu decken.',
+      params: { s0: 'Breite des Priors (SD, cm)', m0: 'Mitte des Priors (cm)', n: 'Pflanzen pro Gruppe', th: 'Gewinn, den du brauchst (cm)' },
+      acts: { again: 'Experiment wiederholen' },
+      reads: {
+        est: 'Schätzung aus den Daten allein',
+        ci: '95%-Konfidenzintervall',
+        med: 'Bayessche Schätzung',
+        cr: '95%-Glaubwürdigkeitsintervall',
+        any: 'Wahrscheinlichkeit irgendeines Gewinns',
+        th: 'Wahrscheinlichkeit des nötigen Gewinns'
+      },
+      lab: { x: 'Effekt des Düngers (cm)', y: 'Plausibilität', prior: 'Prior: vor den Daten', data: 'die Daten', post: 'Posterior: nach den Daten' },
+      q: 'Wie verhält sich bei einem milden Prior das bayessche Intervall zum Konfidenzintervall?',
+      o: ['Es ist viel schmaler', 'Es ist fast gleich', 'Es ist viel breiter'],
+      a: 1,
+      why: 'Bei vernünftigen Daten und einem milden Prior unterscheiden sich die Zahlen kaum. Was sich unterscheidet, ist, was du über sie sagen darfst.',
+      tries: [
+        'Stelle die Breite des Priors auf 1 cm: ein Skeptiker, der nicht an große Effekte glaubt. Was passiert mit der Schätzung?',
+        'Stelle sie auf 50 cm. Ändert sich etwas im Vergleich zu 5 cm?',
+        'Verschiebe den nötigen Gewinn von 0 auf 4 cm und verfolge die Wahrscheinlichkeit.',
+        'Nimm 4 Pflanzen pro Gruppe und dann 100. Wann kommt es auf den Prior an?'
+      ],
+      find: 'Der milde und der sehr breite Prior geben fast dieselbe Antwort wie Modul 4: etwa 1,1 bis 4,3 cm. Aber jetzt darfst du sagen, dass der wahre Effekt mit einer Wahrscheinlichkeit von 95% darin liegt, gegeben dieses Modell und diesen Prior, und dass ein Gewinn von mehr als 2 cm eine Wahrscheinlichkeit von etwa 81% hat. Der Skeptiker mit einem Prior von 1 cm landet bei 1,6 cm. „Es wirkt“ ist also ein robuster Schluss, und „es bringt mehr als 2 cm“ nicht. Wiederhole die Analyse immer mit einem anderen vernünftigen Prior. Ändert sich der Schluss, sind die Daten nicht stark genug, um die Sache zu klären.'
+    },
+    '19.4': {
+      tab: 'Ein sturer Prior',
+      title: 'Der Prior, der das Experiment machte',
+      lead: 'Eine Gruppe glaubt fest an ihren Wachstumsförderer und startet deshalb mit einem schmalen Prior um 3 cm. Das Geld ist knapp: vier Pflanzen pro Gruppe. In Wirklichkeit tut das Produkt nichts. Lass tausend solche Gruppen das Experiment machen.',
+      params: { m0: 'Was sie vorher glauben (cm)', s0: 'Wie fest: Breite des Priors (SD, cm)', n: 'Pflanzen pro Gruppe', d: 'Wahrer Effekt (cm)' },
+      acts: { again: 'Weitere 1 000 Gruppen' },
+      reads: {
+        w: 'Anteil der Daten an der Antwort',
+        pw: 'Anteil des Priors an der Antwort',
+        yes: 'Gruppen, die zu mindestens 95% sicher sind, dass es wirkt',
+        weak: 'Dasselbe, mit einem milden Prior',
+        d: 'Wahrer Effekt'
+      },
+      lab: {
+        x: 'Effekt (cm)',
+        x2: 'Schätzung (cm)',
+        one: 'Die erste Gruppe',
+        all: 'Alle 1 000 Gruppen',
+        prior: 'Prior',
+        data: 'Daten',
+        post: 'Posterior',
+        true: 'die Wahrheit'
+      },
+      q: 'Das Produkt tut nichts. Wie viele der tausend begeisterten Gruppen sind am Ende zu mindestens 95% sicher, dass es wirkt?',
+      o: ['Etwa 5%', 'Ungefähr die Hälfte', 'Alle'],
+      a: 2,
+      why: 'Mit vier Pflanzen pro Gruppe tragen die Daten nur 10% zur Antwort bei. Der Rest ist der Prior im Selbstgespräch.',
+      tries: [
+        'Vergleiche den Prior mit dem Posterior der ersten Gruppe. Was haben sie aus dem Experiment gelernt?',
+        'Gib ihnen mehr Pflanzen. Wie viele braucht es, bis die Wahrheit eine Chance bekommt?',
+        'Verbreitere den Prior auf 2 oder 3 cm, mit vier Pflanzen. Wie viele Gruppen lassen sich jetzt täuschen?',
+        'Dreh es um: ein wahrer Effekt von 3 cm und eine Gruppe, die fest an 0 glaubt. Was schließt sie?'
+      ],
+      find: 'Jede der begeisterten Gruppen ist sich eines Produkts sicher, das nichts tut, und kein Ergebnis hätte sie umstimmen können. Das ist kein Experiment, sondern ein Glaube mit Verzierung. Mit einem milden Prior lassen sich nur ein paar Prozent täuschen. Selbst mit 128 Pflanzen pro Gruppe richtet der schmale Prior noch Schaden an. Die Abwehr besteht nicht darin, Priors zu vermeiden, sondern sie zu zeigen: Zeichne Prior und Posterior in eine Abbildung. Sehen sie gleich aus, hast du aus den Daten nichts gelernt.'
+    },
+    '19.5': {
+      tab: 'Zufallsweg',
+      title: 'Wie man zum Posterior spaziert',
+      lead: 'Für die meisten Modelle kann niemand den Posterior aufschreiben. Ein Computer findet ihn durch Gehen. Er schlägt einen zufälligen Schritt vor. Ist der neue Ort plausibler? Dann geht er hin. Weniger plausibel? Dann geht er manchmal hin. Hier sucht der Weg die Keimrate, nach 6 von 10 Samen.',
+      params: { st: 'Größe der Schritte (SD)' },
+      acts: { one: 'Ein Schritt', some: '100 Schritte', many: '5 000 Schritte', again: 'Neu beginnen' },
+      reads: { n: 'Schritte', acc: 'Angenommene Vorschläge', walk: 'Rate über 50%, laut Zufallsweg', exact: 'Rate über 50%, exakt' },
+      lab: {
+        step: 'Schritt (die letzten 300)',
+        x: 'Keimrate',
+        hist: 'Wo der Weg überall war',
+        walk: 'der Zufallsweg',
+        exact: 'der exakte Posterior',
+        start: 'Der Weg beginnt an einem unsinnigen Ort: 5%. Mach einen Schritt.',
+        up: 'Der neue Ort ist plausibler, also geht der Weg dorthin.',
+        lucky: 'Der neue Ort ist weniger plausibel (Verhältnis {r}), aber der Weg geht trotzdem dorthin.',
+        stay: 'Der neue Ort ist weniger plausibel (Verhältnis {r}), und dieses Mal bleibt der Weg, wo er ist.'
+      },
+      q: 'Warum nimmt der Weg manchmal einen Ort an, der weniger plausibel ist?',
+      o: ['Sonst würde er zum Gipfel steigen und dort bleiben', 'Um Zeit zu sparen', 'Aus Versehen'],
+      a: 0,
+      why: 'Wir wollen nicht nur den plausibelsten Wert. Wir wollen alle plausiblen Werte, jeden so oft, wie er es verdient.',
+      tries: [
+        'Mach vom Start an einzelne Schritte. Wie schnell verlässt der Weg den unsinnigen Ort?',
+        'Mach 5 000 Schritte und vergleiche die Balken mit der Kurve.',
+        'Wähle winzige Schritte von 0,01 und beginne neu mit 100 Schritten. Was geht schief?',
+        'Wähle riesige Schritte von 2. Wie viele Vorschläge werden angenommen, und wie sieht der Weg aus?'
+      ],
+      find: 'Nach genügend Schritten war der Weg überall im richtigen Verhältnis, und du brauchst nur noch zu zählen: Der Anteil der Schritte über 50% ist die gesuchte Wahrscheinlichkeit. Mit winzigen Schritten wird fast alles angenommen, aber der Weg kriecht, und es dauert sehr lange, bis er die ganze Landschaft gesehen hat. Mit riesigen Schritten bleibt er meistens, wo er ist. Deshalb prüfst du, ob der Computer mit seiner Arbeit fertig ist: Mehrere unabhängige Wege sollten dieselbe Geschichte erzählen (Rhat nahe 1), und es sollte genügend wirksame Schritte geben (n_eff).'
     },
     own: {
       describe: {

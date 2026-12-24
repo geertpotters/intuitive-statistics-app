@@ -9,7 +9,7 @@ const lang = process.argv[2] || 'en', dir = process.argv[3];
   const bad = await p.evaluate(() => {
     const bad = {}, BAD = /undefined|NaN|\{\w+\}|\[object|Infinity|\b(guide|data|work|ex|exp|ui)\.\w+\./, note = (k, x) => { bad[k] = bad[k] || String(x).slice(0, 300); }, chk = (k, s) => { if (!s || BAD.test(s)) note(k, s); };
     /* exercises */
-    for (let m = 1; m <= 16; m++) { PAGES.exercises('m=' + m); for (const id of exIds(m)) for (let i = 0; i < 80; i++) {
+    for (let m = 1; m <= 19; m++) { PAGES.exercises('m=' + m); for (const id of exIds(m)) for (let i = 0; i < 80; i++) {
       const card = () => document.getElementById('ex-' + id), K = k => `${id} ${k}`; exNew(id); const q = W.now[id], opt = k => (q.lit && q.lit[k]) || exSay(id, q, 'o.' + k);
       for (const k of ['t', 'q', 'hint']) chk(K(k), exSay(id, q, k)); chk(K('ok'), exOK(id, q)); const traps = q.opts ? q.opts.filter(k => k !== q.ans) : Object.keys(q.traps || {}); for (const k of traps) if (!(q.w === 'why')) chk(K('w.' + k), exSay(id, q, 'w.' + k));
       if (q.opts) { if (!q.opts.includes(q.ans)) note(K('answer is no option'), q.ans); q.opts.forEach(k => chk(K('o.' + k), opt(k))); if (new Set(q.opts.map(opt)).size < q.opts.length) note(K('same option twice'), q.opts.map(opt)); } if (i > 9) continue;
@@ -22,6 +22,9 @@ const lang = process.argv[2] || 'en', dir = process.argv[3];
     for (const k in GUIDE.leaf) if (!seen.has(k)) note('guide ' + k, 'cannot be reached'); return bad;
   });
   for (const k in bad) console.log('FAIL', k, '|', bad[k]);
+  /* power calculator: every design, with a loss, an own number, and other settings */
+  const plan = await p.evaluate(() => { const o = []; let n = 0; for (const k in PLANS) for (const x of ['', '&loss=20&own=12', '&power=95&alpha=0.001&own=500']) { PL.loss = 0; PL.own = ''; PAGES.power('design=' + k + x); const t = $('main').innerText + $('#plan').innerHTML + $('#rcode').textContent, m = /.{0,50}(undefined|NaN|\{\w+\}|Infinity|\bplan\.\w+).{0,30}/.exec(t); n++; if (m || !$('.verdict')) o.push(k + x + ' ' + (m ? m[0] : 'no answer')); } PL.k = 'two'; PL.pw = 80; PL.a = .05; PL.loss = 0; PL.own = ''; planPage(); if (!/37/.test($('.verdict').innerText)) o.push('two groups should be 37'); return [n, o]; });
+  plan[1].forEach(x => console.log('FAIL power', x)); if (plan[1].length) bad.power = 1; console.log(`${plan[0]} settings of the power calculator`);
   /* own data: every view of every example, with every setting */
   let n = 0; for (const ex of ['perch', 'heart', 'seeds']) {
     await p.evaluate(e => { DATA.d = null; location.hash = '#data'; dataPage(); }, ex); await p.waitForTimeout(50); await p.click(`[data-example="${ex}"]`); if (dir) fs.writeFileSync(path.join(dir, ex + '.csv'), await p.evaluate(e => EXAMPLES[e](), ex));

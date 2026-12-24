@@ -6,6 +6,7 @@ LANG.nl = {
     home: 'Alle modules',
     intro: 'Verander een instelling, kijk wat er gebeurt en zoek uit waarom. Elk experiment hoort bij een module van de cursus.',
     start: 'Begin met module 1',
+    plan: 'Powercalculator',
     part1: 'Deel I: de kern',
     part2: 'Deel II: uitbreidingen',
     ready: '{n} experimenten',
@@ -42,7 +43,10 @@ LANG.nl = {
     13: 'Tweewegs-ANOVA en proeven met meer factoren',
     14: 'Herhaalde metingen en gemengde modellen',
     15: 'Overlevingsanalyse',
-    16: 'Resampling: bootstrap en permutatietests'
+    16: 'Resampling: bootstrap en permutatietests',
+    17: 'Clusteranalyse',
+    18: 'Power en steekproefgrootte',
+    19: 'Bayesiaanse statistiek'
   },
   intro: {
     1: 'Je ziet nooit de hele populatie, alleen een steekproef eruit. Wat vertelt die steekproef je, en hoe ver kan ze ernaast zitten?',
@@ -60,7 +64,10 @@ LANG.nl = {
     13: 'Twee factoren tegelijk: genotype en geneesmiddel, licht en mest. Hangt het effect van de eerste af van de tweede?',
     14: 'Tien metingen aan één vis zijn geen tien vissen. Hoe gebruik je ze allemaal, zonder jezelf voor de gek te houden?',
     15: 'Hoe lang duurt het tot er iets gebeurt? En wat doe je met de individuen bij wie het nog niet gebeurd is?',
-    16: 'Wat als er geen formule bestaat, of als je de aannames ervan niet vertrouwt? Laat de computer het experiment dan herhalen, met de gegevens die je hebt.'
+    16: 'Wat als er geen formule bestaat, of als je de aannames ervan niet vertrouwt? Laat de computer het experiment dan herhalen, met de gegevens die je hebt.',
+    17: 'Een computer vindt groepen in alle gegevens, ook als er geen zijn. Hoe kies je wat “gelijkend” betekent, en wanneer mag je de groepen geloven?',
+    18: 'Hoeveel heb je er nodig? Voor twee groepen ken je het antwoord uit module 4. Hier volgt het voor de proefopzetten die je echt gebruikt.',
+    19: 'Hoe waarschijnlijk is het dat iets waar is, gegeven wat je hebt gezien? Voor dat antwoord moet je eerst zeggen wat je vooraf aannemelijk vond.'
   },
   exp: {
     '1.1': {
@@ -2270,6 +2277,480 @@ LANG.nl = {
         'Kijk alleen naar het interval, zoals je lezer zal doen. Kun je zien dat er iets mis is?'
       ],
       find: 'Hertrekken herhaalt wat er in de steekproef zit, de vertekening inbegrepen. Het interval zegt alleen hoeveel je resultaat zou schommelen als je dezelfde studie met hetzelfde net herhaalde. Het zegt niets over wie nooit gevangen is. Dat was de boodschap van de allereerste module, en het is een goede om mee te eindigen: geen enkele methode, hoe slim ook, vervangt een goede steekproef. Denk dus eerst na over het net.'
+    },
+    '17.1': {
+      tab: 'Niveau of vorm',
+      title: 'Welke twee horen samen?',
+      lead: 'Drie genen, gevolgd op zes tijdstippen na een hitteschok. Voor een computer kan groeperen wat op elkaar lijkt, moet iemand zeggen wat “lijken op” betekent. Die iemand ben jij.',
+      params: { kind: 'Wat vergelijk je?', up: 'Niveau van B boven A', c: 'Respons van C, vergeleken met A' },
+      opts: { kind: { level: 'Het niveau (euclidisch)', shape: 'De vorm (correlatie)' } },
+      reads: { near: 'Dichtst bij elkaar', ab: 'Afstand van A tot B', ac: 'Afstand van A tot C', bc: 'Afstand van B tot C' },
+      lab: { x: 'Tijdstip', y: 'Expressie', cap: { level: 'Rechtlijnige afstand', shape: 'Correlatieafstand: 1 − r' } },
+      q: 'B reageert net als A, maar op een veel hoger niveau. C heeft ongeveer hetzelfde niveau als A, en reageert net omgekeerd. Welk gen lijkt het meest op A?',
+      o: ['B', 'C', 'Dat hangt af van je vraag'],
+      a: 2,
+      why: 'Vraag je welke genen talrijk zijn in dezelfde stalen, dan telt het niveau. Vraag je welke genen samen reageren, dan telt de vorm.',
+      tries: [
+        'Wissel tussen niveau en vorm. Welk paar ligt telkens het dichtst bij elkaar?',
+        'Blijf bij het niveau, en verlaag B stap voor stap. Vanaf waar verkiest A gen B boven gen C?',
+        'Vergelijk de vorm, en zet de respons van C op 0,25: bijna vlak, maar in de maat met A. Hoe ver liggen ze nu uit elkaar?',
+        'Zou je het niveau of de vorm gebruiken voor patiënten met gelijkende bloedwaarden? En voor genen die samen aangaan?'
+      ],
+      find: 'De rechtlijnige afstand vergelijkt niveaus, en zet dus A bij C. De correlatieafstand kijkt alleen naar het stijgen en dalen: ze zet A en B op afstand 0, en C helemaal aan de andere kant, op 2. Geen van beide is goed of fout. De fout is de software te laten kiezen, want die neemt altijd de rechte lijn en zegt dat er nooit bij. Merk op dat de correlatie ook de grootte van de respons negeert: een gen dat nauwelijks beweegt, kan op afstand 0 liggen van een gen dat sterk beweegt.'
+    },
+    '17.2': {
+      tab: 'k-means',
+      title: 'Verplaats de centra tot niemand nog van kamp wisselt',
+      lead: 'k-means is een eenvoudig spel. Laat een paar centra vallen, laat elk punt zich bij het dichtste aansluiten, verplaats elk centrum naar het midden van zijn punten, en herhaal. Je kunt het stap voor stap spelen.',
+      params: { data: 'Gegevens', k: 'Aantal groepen dat je vraagt, k' },
+      opts: { data: { round: 'Drie ronde groepen', iris: 'Irissen', sizes: 'Een grote, twee kleine', long: 'Drie lange banden' } },
+      acts: { step: 'Eén stap', run: 'Speel tot het einde', start: 'Nieuwe centra' },
+      reads: { n: 'Rondes', size: 'Groepsgroottes', w: 'Kwadratensom binnen de groepen', log: 'Beste resultaat tot nu toe (spelletjes)' },
+      lab: {
+        pic: 'Punten en centra van de groepen',
+        begin: 'De centra zijn op willekeurig gekozen punten geland. Zet een stap.',
+        assign: 'De centra zijn verplaatst. Nu kiest elk punt opnieuw zijn dichtste centrum.',
+        move: 'Elk punt heeft zich bij zijn dichtste centrum aangesloten. Nu gaan de centra naar het midden van hun punten.',
+        done: 'Niemand wisselt nog van kamp. Het spel is afgelopen.'
+      },
+      q: 'De irissen horen bij drie soorten. Je vraagt k-means om drie groepen, zonder de namen te tonen. Zijn de groepen de soorten?',
+      o: ['Ja, precies', 'Eén soort perfect, de andere twee door elkaar', 'Helemaal niet'],
+      a: 1,
+      why: 'Setosa ligt apart. Tussen de andere twee soorten zit geen kloof, dus snijdt k-means de wolk in twee compacte helften.',
+      tries: [
+        'Speel de irissen stap voor stap. Wanneer houden de centra op met bewegen?',
+        'Neem de grote groep met twee kleine, en speel tien keer vanaf nieuwe centra. Kom je altijd op dezelfde plaats uit?',
+        'Kijk naar de drie lange banden. Wat maakt k-means ervan, en waarom?',
+        'Vraag vijf groepen waar er drie zijn. Protesteert k-means?'
+      ],
+      find: 'Bij elke stap krimpt de kwadratensom binnen de groepen, tot er niets meer verandert. Maar het spel kan vastlopen in een middelmatige oplossing als de centra ongelukkig landen. Speel het dus altijd vele keren en houd het beste resultaat (nstart in R). En k-means denkt in centra en afstanden, dus houdt het van ronde groepen van ongeveer gelijke grootte. Lange banden worden in stukken gesneden, een grote groep wordt gesplitst, en vraag je vijf groepen, dan krijg je er vijf. Het zegt nooit dat er niets te vinden is.'
+    },
+    '17.3': {
+      tab: 'Dendrogram',
+      title: 'Lees de hoogtes, niet de buren',
+      lead: 'Vijftien bacteriële isolaten uit een ziekenhuis, elk getest tegen zes antibiotica. Verspreidt zich één stam, of zijn er verschillende? Bouw een boom: verbind de twee die het dichtst bij elkaar liggen, dan de volgende twee, tot alles samenhangt.',
+      params: { k: 'Aantal groepen waarin je de boom knipt', sd: 'Ruis binnen een stam (mm)', link: 'Afstand tussen twee groepen' },
+      opts: { link: { ward: 'Ward', complete: 'Verste leden', average: 'Gemiddelde', single: 'Dichtste leden' } },
+      acts: { flip: 'Draai de takken om', again: 'Neem andere isolaten' },
+      reads: { size: 'Groepsgroottes', jump: 'De langste takken suggereren', ok: 'Overeenkomst met de echte stammen (1 = perfect)' },
+      lab: { y: 'Ongelijkheid', cut: 'waar je knipt', low: 'Nummer van het isolaat, en zijn echte stam' },
+      q: 'Twee isolaten staan naast elkaar onderaan de boom. Lijken ze op elkaar?',
+      o: ['Ja, daarom zijn ze buren', 'Alleen als hun takken laag in de boom samenkomen', 'Alleen als ze dezelfde kleur hebben'],
+      a: 1,
+      why: 'Elke vork kan worden omgedraaid, zoals een mobile boven een wieg. De hoogte waarop twee takken samenkomen, zegt hoe verschillend ze zijn.',
+      tries: [
+        'Draai de takken een paar keer om. Wat verandert er, en wat blijft hetzelfde?',
+        'Knip de boom in 2, 3 en 5 groepen. Welke knip zou je verdedigen voor het team infectiepreventie?',
+        'Verhoog de ruis tot 6 of meer. Krijg je nog een nette boom? Toont hij nog de stammen?',
+        'Behoud die ruis, en kies de dichtste leden. Wat gebeurt er met de groepsgroottes?'
+      ],
+      find: 'Met weinig ruis scheiden lange takken drie groepen, en vindt elke methode de drie stammen. Naar die lange verticale stukken moet je kijken. Verhoog je de ruis, dan krijg je nog altijd een boom met takken en groepen, maar die volgen de stammen niet meer: een boom ziet er altijd overtuigend uit. De dichtste leden geven dan één grote groep en een paar achterblijvers, want één brug van punten volstaat om twee groepen te verbinden. Hangt je conclusie af van de methode, zeg dat dan, en vertrouw ze niet te veel.'
+    },
+    '17.4': {
+      tab: 'Hoeveel?',
+      title: 'Een methode die “één” kan zeggen',
+      lead: 'Hoeveel groepen zijn er? Hier weet je het, want je maakt ze zelf. Het silhouet vraagt hoe goed elk punt in zijn groep zit. De gap-statistiek vergelijkt je gegevens met een wolk waarin niets te vinden is.',
+      params: { t: 'Echt aantal groepen', sep: 'Afstand tussen de groepen (in SD)', k: 'Aantal groepen dat je vraagt, k' },
+      acts: { again: 'Neem andere gegevens' },
+      reads: { true: 'Echt aantal', sil: 'Het silhouet zegt', gap: 'De gap-statistiek zegt', own: 'Silhouet voor jouw k' },
+      lab: { pic: 'De gegevens, in jouw k groepen', sil: 'Gemiddeld silhouet', gap: 'Gap', k: 'Aantal groepen, k', best: 'het aantal dat deze methode verkiest' },
+      q: 'Je geeft beide methodes één enkele wolk zonder groepen. Wat zegt het silhouet?',
+      o: ['Eén groep', 'Twee groepen of meer', 'Het geeft een foutmelding'],
+      a: 1,
+      why: 'Het silhouet vergelijkt twee groepen met drie, en drie met vier. Voor één groep bestaat het niet, dus kan het je nooit vertellen dat er niets te vinden is.',
+      tries: [
+        'Zet het echte aantal op 1 en neem een paar keer andere gegevens. Wat zeggen de twee methodes?',
+        'Neem drie groepen, en schuif ze dichter bij elkaar. Welke methode raakt ze eerst kwijt?',
+        'Vraag meer groepen dan er zijn, en kijk naar het beeld. Zou je ze geloofd hebben?',
+        'Vind je een instelling waarbij de twee methodes het oneens zijn? Wat zou je in je verslag schrijven?'
+      ],
+      find: 'Liggen de groepen ver uit elkaar, dan vinden beide methodes het juiste aantal. In één wolk zonder structuur kiest het silhouet toch een aantal groepen, en zegt alleen de gap-statistiek één. Daarom moet je die vraag eerst stellen. Schuif je de groepen dichter bij elkaar, dan wordt de gap-statistiek voorzichtig: ze zegt sneller één dan jij zou doen. Geen van beide kent de biologie. Voor de irissen zeggen ze allebei twee, terwijl de botanici drie soorten tellen, om redenen die deze vier metingen niet tonen.'
+    },
+    '17.5': {
+      tab: 'Opnieuw?',
+      title: 'Zou je ze terugvinden?',
+      lead: 'Je groepen komen uit een steekproef, dus een andere steekproef had wat andere groepen gegeven. Neem twee keer 80% van de gegevens, groepeer elk deel apart, en kijk of de gemeenschappelijke punten beide keren samen terechtkomen.',
+      params: { data: 'Gegevens', k: 'Aantal groepen, k' },
+      opts: { data: { iris: 'Irissen', cloud: 'Eén wolk, geen groepen' } },
+      acts: { one: 'Nog een keer', many: '50 keer', again: 'Begin opnieuw' },
+      reads: { last: 'Overeenkomst, deze keer', mean: 'Gemiddelde overeenkomst', n: 'Vergelijkingen', real: 'Echte groepen' },
+      lab: {
+        a: 'Eerste 80%',
+        b: 'Tweede 80%',
+        x: 'Overeenkomst (1 = dezelfde groepen, 0 = toeval)',
+        n: 'Vergelijkingen',
+        out: 'deze keer weggelaten',
+        mean: 'gemiddelde',
+        real: { iris: '3 soorten', cloud: 'geen' }
+      },
+      q: 'Groepen die je telkens weer vindt: zijn die echt?',
+      o: ['Ja, dat bewijst het', 'Niet noodzakelijk'],
+      a: 1,
+      why: 'Toevallige groepen komen zelden terug, dus is stabiliteit een goed teken. Maar ook een batcheffect komt elke keer terug.',
+      tries: [
+        'Doe het 50 keer voor de irissen met 2 groepen, en dan met 3.',
+        'Vraag 5 groepen irissen. Welk deel van het beeld verandert van de ene keer tot de andere?',
+        'Neem nu de wolk zonder groepen. Hoe stabiel zijn groepen die niet bestaan?',
+        'Neem een paar keer een andere wolk, met 2 tot 6 groepen. Wat is de beste overeenkomst die je uit niets kunt halen?'
+      ],
+      find: 'Twee groepen irissen komen elke keer identiek terug, en drie bijna (ongeveer 0,9). Met meer groepen daalt de overeenkomst, omdat de sneden midden door een wolk lopen. In een wolk zonder groepen is de overeenkomst meestal veel lager, maar niet nul, en nu en dan is ze vrij hoog. Stabiliteit is dus nodig, maar niet voldoende. Ze zegt dat je dezelfde groepen zou vinden in gegevens die op dezelfde manier zijn verzameld. Of ze iets betekenen, is een vraag voor nieuwe gegevens.'
+    },
+    '17.6': {
+      tab: 'Dubbel gebruik',
+      title: 'Het celtype dat er niet was',
+      lead: 'Tweehonderd cellen, vijftig genen, en niets dan ruis. Je clustert de cellen in twee groepen, en test dan voor elk gen of de groepen verschillen, met een degelijke correctie voor meervoudig testen. Hoeveel markergenen vind je?',
+      params: { test: 'Welke genen test je?', d: 'Echt verschil tussen twee celtypes, in 10 van de genen (SD)' },
+      opts: { test: { same: 'De genen die de groepen maakten', other: 'Andere genen' } },
+      acts: { again: 'Neem andere cellen' },
+      reads: { hit: 'Gevonden markergenen', min: 'Kleinste p', true: 'Echte markergenen daarbij', n: 'Geteste genen' },
+      lab: {
+        gene: 'Gen',
+        p: '−log10(p)',
+        best: 'Expressie van gen {j}',
+        g: 'groep {k}',
+        made: 'gebruikt voor de groepen',
+        hit: 'significant na correctie',
+        not: 'niet significant'
+      },
+      q: 'In deze gegevens zit helemaal geen structuur. Hoeveel van de 50 genen verschillen significant tussen de twee groepen, na de correctie?',
+      o: ['Geen, of bijna geen', 'Ongeveer 2 of 3', 'Meer dan 10'],
+      a: 2,
+      why: 'De groepen zijn gemaakt om juist in deze genen zo veel mogelijk te verschillen. Natuurlijk verschillen ze dan.',
+      tries: [
+        'Neem een paar keer andere cellen. Hoeveel markers vind je telkens, en hoe klein is de kleinste p?',
+        'Test nu de genen die geen rol speelden bij het maken van de groepen. Wat blijft er over?',
+        'Maak twee echte celtypes, met een echt verschil van 1 SD. Overleven ze de eerlijke test?',
+        'En een echt verschil van 0,5 SD? Wat vertellen beide aanpakken je?'
+      ],
+      find: 'Uit zuivere ruis haal je zo’n vijftien tot twintig “markergenen”, met heel kleine p-waarden. De t-toets vraagt hoe verrassend het verschil zou zijn als de groepen gevormd waren zonder naar de gegevens te kijken, maar ze zijn gevormd door te kijken. Geen correctie voor meervoudig testen herstelt dat. Test op genen die de groepen niet maakten, en het celtype verdwijnt, zoals het hoort. Een echt verschil overleeft die test, als het groot genoeg is. Nog beter is een ander soort bewijs: een kleuring, een functie of een nieuw experiment.'
+    },
+    '18.1': {
+      tab: 'Ruis in het kwadraat',
+      title: 'Half het effect, vier keer de planten',
+      lead: 'Elke powerberekening verbindt vier dingen: het effect, de ruis, de steekproefgrootte en de fouten die je aanvaardt. Leg er drie vast, en het vierde volgt.',
+      params: { d: 'Verschil dat je wilt aantonen (cm)', sd: 'Standaardafwijking (cm)', n: 'Planten per groep die je je kunt veroorloven' },
+      reads: {
+        pw: 'Power met jouw aantal planten',
+        need: 'Planten per groep voor 80%',
+        half: 'Hetzelfde, voor het halve verschil',
+        dbl: 'Hetzelfde, voor het dubbele verschil',
+        env: 'Op een envelop: 16 × SD² / verschil²',
+        eff: 'Kleinste verschil dat je met jouw aantal kunt aantonen'
+      },
+      lab: { x: 'Planten per groep', y: 'Power', d: 'verschil van {d} cm' },
+      q: 'Je hebt 37 planten per groep nodig om 2 cm aan te tonen. Hoeveel heb je er nodig om 1 cm aan te tonen?',
+      o: ['Ongeveer 74', 'Ongeveer 145', 'Ongeveer 20'],
+      a: 1,
+      why: 'De verhouding van ruis tot effect wordt gekwadrateerd. Half het effect vraagt vier keer zo veel planten.',
+      tries: [
+        'Halveer het verschil, en vergelijk het aantal planten. Halveer dan in de plaats daarvan de standaardafwijking.',
+        'Hoe goed is de berekening op de envelop? Wanneer schiet ze tekort?',
+        'Je kunt je 10 planten per groep veroorloven. Welk verschil kun je aantonen? Zou dat de moeite waard zijn om te weten?',
+        'Volg één curve. Hoeveel planten kost het om van 50% naar 80% te gaan, en van 80% naar 95%?'
+      ],
+      find: 'Met een verschil van 2 cm en een standaardafwijking van 3 cm heb je 37 planten per groep nodig, voor 1 cm 143, en voor 4 cm maar 10. Halveer je de ruis, dan heb je een kwart van de planten nodig. Vaak weet je beter hoeveel planten je je kunt veroorloven dan hoe groot het effect is. Draai de vraag dan om: tien planten per groep zullen waarschijnlijk alles missen wat kleiner is dan 4 cm. Gaat het je om 2 cm, dan is dat niet het experiment dat je moet doen, en nu weet je dat voor je zaait.'
+    },
+    '18.2': {
+      tab: 'De pilot',
+      title: 'Een kleine pilot is een wilde gok',
+      lead: 'Je kent de standaardafwijking niet, dus doe je een pilot met een paar planten en plan je je experiment met de uitkomst. De echte waarde is 3 cm, maar de labs in dit experiment weten dat niet.',
+      params: { n0: 'Planten in de pilot', d: 'Verschil dat je wilt aantonen (cm)' },
+      acts: { one: 'Eén pilot', many: '500 pilots', again: 'Begin opnieuw' },
+      reads: {
+        sd: 'Standaardafwijking in de laatste pilot',
+        range: 'Echte waarden die daarbij passen (95%)',
+        nr: 'Planten per groep die dan nodig zouden zijn',
+        need: 'Echt nodig',
+        few: 'Plannen die te klein zijn',
+        k: 'Pilots'
+      },
+      lab: { x: 'Gepland aantal planten per groep', y: 'Labs', need: 'echt nodig', few: 'te klein', ok: 'groot genoeg' },
+      q: 'Een pilot met 5 planten geeft een standaardafwijking van 3 cm. Hoeveel planten per groep kun je nodig hebben, als je rekening houdt met de onzekerheid van die 3?',
+      o: ['Tussen 30 en 45', 'Tussen 14 en 293', 'Precies 37'],
+      a: 1,
+      why: 'Een standaardafwijking uit vijf planten is zelf een wilde schatting: alles van 1,8 tot 8,6 cm past erbij.',
+      tries: [
+        'Doe een paar pilots, een voor een, en kijk hoe het plan op en neer springt.',
+        'Doe 500 pilots met 5 planten. Hoeveel labs plannen een experiment dat te klein is?',
+        'Hoe groot moet de pilot zijn voor de plannen in de buurt van de waarheid komen?',
+        'Wat zou je doen in plaats van een grotere pilot?'
+      ],
+      find: 'Na een pilot van vijf planten lopen de geplande aantallen van een handvol tot meer dan honderd planten, en plant meer dan de helft van de labs te weinig. Pas als een pilot ongeveer zo groot is als het echte experiment, kun je zijn standaardafwijking vertrouwen. Gebruik een pilot dus om te zien of je protocol werkt. Combineer voor de standaardafwijking eerdere experimenten en de literatuur, en toon altijd wat er met de steekproefgrootte gebeurt als je er een kwart naast zit.'
+    },
+    '18.3': {
+      tab: 'Proefopzetten',
+      title: 'De enige gratis lunch in deze cursus',
+      lead: 'Eén vraag, één verschil, één ruisniveau en zeven proefopzetten. Hoeveel planten kost elk ervan voor een power van 80%?',
+      params: {
+        d: 'Aan te tonen verschil (cm)',
+        sd: 'Standaardafwijking tussen planten (cm)',
+        r: 'Correlatie binnen een paar',
+        sh: 'Aandeel van de variantie tussen de schappen (%)',
+        icc: 'Aandeel van de variantie tussen de potten (%)',
+        m: 'Zaailingen per pot'
+      },
+      reads: {
+        two: 'Twee groepen: planten per groep',
+        paired: 'Paren',
+        block: 'Schappen, met elk twee planten',
+        nested: 'Potten per groep',
+        worth: 'Wat de zaailingen van één pot samen waard zijn'
+      },
+      lab: {
+        x: 'Planten in het hele experiment',
+        two: 'Twee onafhankelijke groepen',
+        paired: 'Paren: twee stekken van één moederplant',
+        block: 'Blokken: beide behandelingen op elk schap',
+        main: '2 × 2-factorieel, hoofdeffecten',
+        multi: 'Twee behandelingen tegen één controle',
+        nested: 'Meerdere zaailingen in één pot',
+        inter: '2 × 2-factorieel, interactie',
+        ref: 'de referentie',
+        own: 'een andere vraag: hangt het ene effect af van het andere?'
+      },
+      q: 'Twee onafhankelijke groepen vragen 74 planten. Je gebruikt paren van stekken die op elkaar lijken (correlatie 0,7). Hoeveel planten heb je nu nodig?',
+      o: ['Ongeveer 26', 'Ongeveer 52', 'Nog altijd 74'],
+      a: 0,
+      why: 'Wat de twee stekken gemeen hebben, valt weg uit de vergelijking. Alleen de variatie binnen een paar blijft over.',
+      tries: [
+        'Verlaag de correlatie binnen de paren. Vanaf welke waarde besparen paren niets meer?',
+        'Verhoog het aantal zaailingen per pot van 5 naar 100. Hoeveel potten bespaart dat?',
+        'Zet het aandeel van de variantie tussen de potten op 0, en dan op 100%. Wanneer is een zaailing evenveel waard als een pot?',
+        'Vergelijk de hoofdeffecten met de interactie. Hoeveel keer zo veel planten vraagt de interactie?'
+      ],
+      find: 'Dezelfde vraag kost 74 planten in twee groepen, 44 in blokken en 26 in paren, omdat paren en blokken variatie wegnemen die je vooraf kunt herkennen. Een factoriële proefopzet beantwoordt twee vragen voor de prijs van één, maar een interactie van dezelfde grootte vraagt ongeveer vier keer zo veel planten. Meer zaailingen in dezelfde pot helpen eerst een beetje, en al snel nauwelijks nog: honderd ervan zijn minder waard dan vier onafhankelijke planten, als een kwart van de variantie tussen de potten zit. Zoek dus een betere proefopzet voor je meer planten koopt.'
+    },
+    '18.4': {
+      tab: 'Vissen of metingen',
+      title: 'Meer aflezingen maken niet meer vissen',
+      lead: 'Een geneesmiddel verlaagt de hartslag van zebravissen. Vissen zijn duur en aflezingen goedkoop, dus waarom meet je niet een paar vissen heel vaak?',
+      params: {
+        f: 'Vissen per groep',
+        k: 'Metingen per vis',
+        d: 'Effect van het geneesmiddel (slagen per minuut)',
+        sf: 'SD tussen vissen',
+        sr: 'SD tussen aflezingen van één vis'
+      },
+      acts: { sim: 'Voer 200 experimenten uit' },
+      reads: {
+        pw: 'Power',
+        sim: 'Significant in de simulatie',
+        tot: 'Aflezingen in totaal',
+        top: 'Power met eindeloos veel aflezingen per vis',
+        more: 'Power met één vis meer per groep'
+      },
+      lab: { x: 'Metingen per vis', y: 'Power', you: '{f} vissen per groep (de jouwe)', others: 'andere aantallen vissen', sim: 'gesimuleerde experimenten' },
+      q: 'Drie vissen per groep, elk tien aflezingen. Je gaat naar veertig aflezingen per vis. Wat gebeurt er met de power?',
+      o: ['Die wordt ongeveer vier keer zo groot', 'Die verdubbelt', 'Hij verandert nauwelijks'],
+      a: 2,
+      why: 'Meer aflezingen vertellen je meer over deze zes vissen. Ze vertellen je niets over hoe sterk vissen verschillen.',
+      tries: [
+        'Verhoog het aantal aflezingen voor drie vissen. Waar stopt de curve?',
+        'Voeg nu in de plaats daarvan vissen toe. Hoeveel heb je er nodig voor 80%?',
+        'Voer 200 experimenten uit, en vergelijk de uitkomst met de curve. Doe het dan opnieuw. Hoe sterk schommelt het?',
+        'Zet de SD tussen vissen op 0. Helpen de aflezingen nu? Wanneer zou dat realistisch zijn?'
+      ],
+      find: 'Drie vissen per groep hebben een power van ongeveer 24%, of je nu tien of veertig aflezingen neemt. Elke lijn wordt al snel vlak, en alleen meer vissen tillen je naar de volgende lijn: tien per groep brengen je op ongeveer 80%. Je vindt hetzelfde getal met een simulatie: laat de computer het experiment een paar honderd keer doen, en tel hoe vaak hij het effect vindt. Dat werkt voor elke proefopzet, ook als er geen formule is. En als je niet kunt opschrijven hoe je je experiment moet simuleren, ben je nog niet klaar om het te doen.'
+    },
+    '18.5': {
+      tab: 'Winnaarsvloek',
+      title: 'Significant, en veel te groot',
+      lead: 'Vijfduizend labs bestuderen dezelfde meststof. Het echte effect is voor allemaal hetzelfde, maar de experimenten zijn klein. Zoals een tijdschrift dat positieve resultaten verkiest, kijken we naar de significante.',
+      params: { n: 'Planten per groep', d: 'Echt verschil (cm)' },
+      acts: { again: 'Laat 5 000 andere labs het doen' },
+      reads: {
+        pw: 'Significante studies',
+        all: 'Gemiddelde schatting, alle studies',
+        sig: 'Gemiddelde schatting, significante studies',
+        ex: 'Significante schatting tegenover de waarheid',
+        plan: 'Planten per groep in een vervolgstudie die daarop steunt',
+        pw2: 'Echte power van die vervolgstudie'
+      },
+      lab: { x: 'Geschat verschil (cm)', y: 'Studies', true: 'de waarheid', yes: 'significant', no: 'niet significant', mean: 'gemiddelde van de significante' },
+      q: 'Het echte verschil is 2 cm, en elk lab gebruikt 10 planten per groep. Wat vinden de significante studies gemiddeld?',
+      o: ['Ongeveer 2 cm', 'Minder dan 2 cm', 'Ongeveer 3,5 cm'],
+      a: 2,
+      why: 'Met zo weinig planten volstaat een verschil van 2 cm niet om significant te worden. Alleen labs met geluk aan hun kant geraken door de filter.',
+      tries: [
+        'Vergelijk het gemiddelde van alle studies met dat van de significante.',
+        'Verhoog het aantal planten tot 37, en dan tot 100. Wat gebeurt er met de overdrijving?',
+        'Met 4 planten per groep: vinden sommige labs een significant effect in de verkeerde richting?',
+        'Je plant een vervolgstudie op een significante schatting uit een kleine studie. Hoe groot is je echte kans op succes?'
+      ],
+      find: 'Alle studies samen hebben gemiddeld gelijk. Maar met 10 planten per groep melden de significante ongeveer 3,5 cm waar de waarheid 2 cm is, en bijna geen enkele heeft de grootte juist. Dit is de vloek van de winnaar: met een lage power gaan significant zijn en juist zijn nauwelijks samen. Plan je een nieuwe studie op zo’n schatting, dan neem je 13 planten per groep en heb je een echte power van ongeveer 37%. Dan “repliceert het effect niet”, hoewel niemand heeft valsgespeeld. Met genoeg power verdwijnt de vloek.'
+    },
+    '18.6': {
+      tab: 'Achteraf',
+      title: 'De p-waarde in een ander kostuum',
+      lead: 'Je resultaat is niet significant, en een reviewer vraagt de “waargenomen power”: de power, berekend uit het verschil en de standaardafwijking die je vond. Wat voegt dat getal toe?',
+      params: { d: 'Echt verschil (cm)', n: 'Planten per groep' },
+      acts: { one: 'Eén studie', many: '50 studies', again: 'Begin opnieuw' },
+      reads: { p: 'p-waarde van de laatste studie', o: 'Haar waargenomen power', real: 'Echte power', ci: '95%-interval van het verschil', n: 'Studies' },
+      lab: { x: 'p-waarde', y: 'Waargenomen power', real: 'echte power', last: 'de laatste studie' },
+      q: 'Een studie geeft precies p = 0,05. Wat is haar waargenomen power?',
+      o: ['Ongeveer 5%', 'Ongeveer 50%', 'Ongeveer 80%', 'Onmogelijk te zeggen'],
+      a: 1,
+      why: 'De waargenomen power wordt berekend uit dezelfde getallen als de p-waarde. Elke p heeft zijn eigen waargenomen power, en voor p = 0,05 is die ongeveer 50%.',
+      tries: [
+        'Doe 50 studies. Verlaat er één de curve?',
+        'Kijk naar de studies met p boven 0,05. Hoe hoog komt hun waargenomen power?',
+        'Vergelijk de waargenomen power met de echte. Vertelt de ene je iets over de andere?',
+        'Kijk naar het interval van een studie die niet significant is. Wat kan het uitsluiten?'
+      ],
+      find: 'Alle studies liggen op één curve. Ken je p, dan ken je de waargenomen power, dus die voegt niets toe. Een resultaat dat niet significant is, heeft altijd een waargenomen power onder ongeveer 50%, wat de echte power ook is, en de berekening zal dus elk negatief resultaat “verklaren” als een gebrek aan power. Wil je weten wat een afgeronde studie kon uitsluiten, kijk dan naar het interval. Loopt het van −0,3 tot 0,4 cm, dan is er geen belangrijk effect. Loopt het van −3 tot 4 cm, dan heb je heel weinig geleerd.'
+    },
+    '19.1': {
+      tab: 'De eendentest',
+      title: 'Een goede test, een positieve eend, en waarschijnlijk gezond',
+      lead: 'Je screent wilde eenden op vogelgriep. De test vindt 90% van de besmette vogels, en is terecht negatief bij 95% van de gezonde. Je vangt een eend, en ze test positief. Hoe zeker ben je dat ze besmet is? Reken niet, maar tel.',
+      params: { prev: 'Besmette eenden in de streek (%)', sens: 'Besmette eenden die positief testen (%)', spec: 'Gezonde eenden die negatief testen (%)' },
+      acts: { next: 'Test de positieve opnieuw', first: 'Terug naar de eerste test' },
+      reads: {
+        prior: 'Besmet, voor deze test',
+        pos: 'Positieve tests bij 1 000 eenden',
+        post: 'Besmet, als de test positief is',
+        npv: 'Gezond, als de test negatief is',
+        fa: 'Vals alarm bij de positieve tests'
+      },
+      lab: {
+        pic: '1 000 eenden',
+        flock: '1 000 eenden, waarvan {q} besmet zijn.',
+        again: 'Test {t}: 1 000 eenden die tot nu toe elke keer positief waren. Daarvan zijn er {q} besmet.',
+        tp: 'besmet, positief: {n}',
+        fn: 'besmet, maar gemist: {n}',
+        fp: 'gezond, maar positief: {n}',
+        tn: 'gezond, negatief: {n}'
+      },
+      q: 'Van alle eenden is 2% besmet. De jouwe test positief. Hoe waarschijnlijk is het dat ze besmet is?',
+      o: ['Ongeveer 90%', 'Ongeveer 95%', 'Ongeveer 27%'],
+      a: 2,
+      why: 'Van 1 000 eenden zijn er 18 besmet en positief, en 49 gezond en positief. Dus 18 op 67.',
+      tries: [
+        'Tel de gekleurde eenden: hoeveel zijn er oranje, en hoeveel blauw?',
+        'Test de positieve opnieuw. Hoe zeker ben je na de tweede test?',
+        'Wat als 20% van de eenden besmet is, zoals bij een uitbraak? En 0,1%?',
+        'Je mag één ding verbeteren: meer besmette eenden vinden, of minder vals alarm geven. Wat helpt het meest als de besmetting zeldzaam is?'
+      ],
+      find: 'De test is goed, maar de besmetting is zeldzaam. Er zijn dus veel meer gezonde eenden die vals alarm kunnen geven dan besmette die een echt alarm kunnen geven. “Hoe waarschijnlijk is een positieve test, als de eend besmet is?” (90%) en “Hoe waarschijnlijk is een besmetting, als de test positief is?” (27%) zijn verschillende vragen. Om van de ene naar de andere te gaan heb je de prior nodig: wat je voor de test wist. Na een tweede positieve test is de uitkomst 87%, op voorwaarde dat de twee tests hun fouten onafhankelijk van elkaar maken: de posterior van vandaag is de prior van morgen.'
+    },
+    '19.2': {
+      tab: 'Prior en gegevens',
+      title: 'Twee mensen, dezelfde zaden',
+      lead: 'Een nieuwe partij zaad: je zaait tien zaden, en zes ontkiemen. De leverancier zegt dat het meestal ongeveer 80% is. Een scepticus gelooft vooraf niets. Wat moeten ze nu elk denken?',
+      params: { c: 'Kieming die je vooraf verwacht', w: 'Hoe zeker ben je? Zo veel eerdere zaden waard', th: 'Grens: de kiemkracht moet hoger zijn dan' },
+      acts: { ten: 'Zaai er 10 bij', hundred: 'Zaai er 100 bij', again: 'Neem een andere partij zaad' },
+      reads: {
+        data: 'Ontkiemd tot nu toe',
+        ea: 'Beste schatting van de scepticus',
+        eb: 'Jouw beste schatting',
+        ci: 'Jouw 95%-geloofwaardigheidsinterval',
+        pa: 'Boven de grens, zegt de scepticus',
+        pb: 'Boven de grens, zeg jij'
+      },
+      lab: { x: 'Kiemkracht', y: 'Aannemelijkheid', flat: 'de scepticus', own: 'jij', prior: 'streepjes: voor de gegevens', data: 'alleen de gegevens' },
+      q: 'De twee zijn het oneens na 10 zaden. Wat gebeurt er na een paar honderd?',
+      o: ['Ze zijn het nog altijd oneens, want hun priors verschillen', 'Ze komen dicht bij elkaar uit', 'De scepticus wint altijd'],
+      a: 1,
+      why: 'De posterior is een compromis tussen de prior en de gegevens. Met veel gegevens telt de prior nauwelijks nog mee.',
+      tries: [
+        'Zaai er een paar keer 10 bij, en dan 100. Wanneer ontmoeten de twee curves elkaar?',
+        'Maak de prior 200 zaden waard. Hoeveel gegevens kost het nu om je van mening te doen veranderen?',
+        'Wees heel zeker van iets verkeerds: verwacht 0,1. Wat zegt je curve na 10 zaden, en na 300?',
+        'Verplaats de grens. “De kans dat de kiemkracht boven 50% ligt”: mocht een eerdere methode dat zeggen?'
+      ],
+      find: 'De prior en de gegevens tellen elk mee volgens de informatie die ze dragen. Na tien zaden heeft de prior die twintig zaden waard is, nog de leiding. Na honderd hebben de gegevens de bovenhand, en vallen de twee curves bijna samen. De uitkomst is niet één getal maar een hele verdeling, en je mag haar vragen wat je wilt: de scepticus geeft een kans van ongeveer 73% dat meer dan de helft van de zaden zal ontkiemen. Alleen wie vooraf volkomen zeker is, kan door geen enkel gegeven worden bereikt.'
+    },
+    '19.3': {
+      tab: 'Meer dan 2 cm?',
+      title: 'De vraag die een teler stelt',
+      lead: 'Nog eens de meststof van module 4, op dezelfde planten. De teler vraagt geen p-waarde, maar de kans dat de winst meer dan 2 cm is, want zoveel is er nodig om de kosten terug te verdienen.',
+      params: { s0: 'Breedte van de prior (SD, cm)', m0: 'Midden van de prior (cm)', n: 'Planten per groep', th: 'Winst die je nodig hebt (cm)' },
+      acts: { again: 'Herhaal het experiment' },
+      reads: {
+        est: 'Schatting uit de gegevens alleen',
+        ci: '95%-betrouwbaarheidsinterval',
+        med: 'Bayesiaanse schatting',
+        cr: '95%-geloofwaardigheidsinterval',
+        any: 'Kans op enige winst',
+        th: 'Kans op de winst die je nodig hebt'
+      },
+      lab: { x: 'Effect van de meststof (cm)', y: 'Aannemelijkheid', prior: 'prior: voor de gegevens', data: 'de gegevens', post: 'posterior: na de gegevens' },
+      q: 'Hoe verhoudt het bayesiaanse interval zich met een milde prior tot het betrouwbaarheidsinterval?',
+      o: ['Het is veel smaller', 'Het is bijna hetzelfde', 'Het is veel breder'],
+      a: 1,
+      why: 'Met redelijke gegevens en een milde prior verschillen de getallen nauwelijks. Wat verschilt, is wat je erover mag zeggen.',
+      tries: [
+        'Zet de breedte van de prior op 1 cm: een scepticus die niet in grote effecten gelooft. Wat gebeurt er met de schatting?',
+        'Zet ze op 50 cm. Verandert er iets vergeleken met 5 cm?',
+        'Verplaats de winst die je nodig hebt van 0 naar 4 cm, en volg de kans.',
+        'Neem 4 planten per groep, en dan 100. Wanneer doet de prior ertoe?'
+      ],
+      find: 'De milde prior en de heel brede geven bijna hetzelfde antwoord als module 4: ongeveer 1,1 tot 4,3 cm. Maar nu mag je zeggen dat het echte effect daarin ligt met een kans van 95%, gegeven dit model en deze prior, en dat een winst van meer dan 2 cm een kans van ongeveer 81% heeft. De scepticus met een prior van 1 cm eindigt op 1,6 cm. “Het werkt” is dus een robuuste conclusie, en “het geeft meer dan 2 cm” niet. Herhaal de analyse altijd met een andere redelijke prior. Verandert de conclusie, dan zijn de gegevens niet sterk genoeg om de zaak te beslechten.'
+    },
+    '19.4': {
+      tab: 'Een koppige prior',
+      title: 'De prior die het experiment deed',
+      lead: 'Een groep gelooft vast in haar groeimiddel, dus vertrekt ze van een smalle prior rond 3 cm. Het geld is krap: vier planten per groep. In werkelijkheid doet het product niets. Laat duizend zulke groepen het experiment doen.',
+      params: { m0: 'Wat ze vooraf geloven (cm)', s0: 'Hoe vast: breedte van de prior (SD, cm)', n: 'Planten per groep', d: 'Echt effect (cm)' },
+      acts: { again: 'Nog 1 000 groepen' },
+      reads: {
+        w: 'Aandeel van de gegevens in het antwoord',
+        pw: 'Aandeel van de prior in het antwoord',
+        yes: 'Groepen die minstens 95% zeker zijn dat het werkt',
+        weak: 'Hetzelfde, met een milde prior',
+        d: 'Echt effect'
+      },
+      lab: {
+        x: 'Effect (cm)',
+        x2: 'Schatting (cm)',
+        one: 'De eerste groep',
+        all: 'Alle 1 000 groepen',
+        prior: 'prior',
+        data: 'gegevens',
+        post: 'posterior',
+        true: 'de waarheid'
+      },
+      q: 'Het product doet niets. Hoeveel van de duizend enthousiaste groepen zijn op het einde minstens 95% zeker dat het werkt?',
+      o: ['Ongeveer 5%', 'Ongeveer de helft', 'Allemaal'],
+      a: 2,
+      why: 'Met vier planten per groep dragen de gegevens maar 10% van het antwoord bij. De rest is de prior die met zichzelf praat.',
+      tries: [
+        'Vergelijk de prior met de posterior van de eerste groep. Wat hebben ze uit het experiment geleerd?',
+        'Geef ze meer planten. Hoeveel zijn er nodig voor de waarheid een kans krijgt?',
+        'Maak de prior 2 of 3 cm breed, met vier planten. Hoeveel groepen laten zich nu misleiden?',
+        'Draai het om: een echt effect van 3 cm, en een groep die vast in 0 gelooft. Wat besluiten ze?'
+      ],
+      find: 'Elke enthousiaste groep is zeker van een product dat niets doet, en geen enkele uitkomst had haar van mening kunnen doen veranderen. Dat is geen experiment, maar een geloof met versiering. Met een milde prior laat maar een paar procent zich misleiden. Zelfs met 128 planten per groep richt de smalle prior nog schade aan. Het verweer is niet priors te vermijden, maar ze te tonen: teken de prior en de posterior in één figuur. Zien ze er hetzelfde uit, dan heb je niets uit de gegevens geleerd.'
+    },
+    '19.5': {
+      tab: 'Een toevalswandeling',
+      title: 'Hoe je naar de posterior wandelt',
+      lead: 'Voor de meeste modellen kan niemand de posterior opschrijven. Een computer vindt hem door te wandelen. Hij stelt een willekeurige stap voor. Is de nieuwe plaats aannemelijker? Dan gaat hij erheen. Minder aannemelijk? Dan gaat hij er soms heen. Hier zoekt de wandeling de kiemkracht, na 6 van de 10 zaden.',
+      params: { st: 'Grootte van de stappen (SD)' },
+      acts: { one: 'Eén stap', some: '100 stappen', many: '5 000 stappen', again: 'Begin opnieuw' },
+      reads: { n: 'Stappen', acc: 'Aanvaarde voorstellen', walk: 'Kiemkracht boven 50%, volgens de wandeling', exact: 'Kiemkracht boven 50%, exact' },
+      lab: {
+        step: 'Stap (de laatste 300)',
+        x: 'Kiemkracht',
+        hist: 'Waar de wandeling is geweest',
+        walk: 'de wandeling',
+        exact: 'de exacte posterior',
+        start: 'De wandeling begint op een rare plaats: 5%. Zet een stap.',
+        up: 'De nieuwe plaats is aannemelijker, dus gaat de wandeling erheen.',
+        lucky: 'De nieuwe plaats is minder aannemelijk (verhouding {r}), maar de wandeling gaat er toch heen.',
+        stay: 'De nieuwe plaats is minder aannemelijk (verhouding {r}), en deze keer blijft de wandeling waar ze is.'
+      },
+      q: 'Waarom aanvaardt de wandeling soms een plaats die minder aannemelijk is?',
+      o: ['Anders klimt ze naar de top en blijft ze daar', 'Om tijd te sparen', 'Bij vergissing'],
+      a: 0,
+      why: 'We willen niet alleen de aannemelijkste waarde. We willen alle aannemelijke waarden, elk zo vaak als ze verdient.',
+      tries: [
+        'Zet losse stappen vanaf het begin. Hoe snel verlaat de wandeling de rare plaats?',
+        'Zet 5 000 stappen, en vergelijk de staven met de curve.',
+        'Kies piepkleine stappen van 0,01, en begin opnieuw met 100 stappen. Wat loopt er mis?',
+        'Kies reuzenstappen van 2. Hoeveel voorstellen worden aanvaard, en hoe ziet de wandeling eruit?'
+      ],
+      find: 'Na genoeg stappen is de wandeling overal in de juiste verhouding geweest, en hoef je alleen nog te tellen: het aandeel stappen boven 50% is de kans die je zocht. Met piepkleine stappen wordt bijna alles aanvaard, maar de wandeling kruipt, en het duurt heel lang voor ze het hele landschap heeft gezien. Met reuzenstappen blijft ze meestal waar ze is. Daarom ga je na of de computer klaar is met zijn werk: verschillende onafhankelijke wandelingen moeten hetzelfde verhaal vertellen (Rhat dicht bij 1), en er moeten genoeg effectieve stappen zijn (n_eff).'
     },
     own: {
       describe: {

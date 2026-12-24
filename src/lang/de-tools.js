@@ -31,6 +31,7 @@ LANG.de.guide = {
   other: 'Wenn das nicht passt',
   see: 'Sieh, wie es funktioniert',
   own: 'Mit eigenen Daten probieren',
+  calc: 'Teststärke-Rechner öffnen',
   code: 'In R',
   names: 'Ersetze my_data und die Spaltennamen (y, x, group, individual) durch deine eigenen.',
   clear: 'Neu beginnen',
@@ -54,7 +55,8 @@ LANG.de.guide = {
     rrep: 'Wie viele Messungen hast du pro Individuum?',
     npred: 'Mit wie vielen Variablen sagst du vorher?',
     curve: 'Wie sieht der Zusammenhang aus?',
-    lrep: 'Wie viele Antworten hast du pro Individuum?'
+    lrep: 'Wie viele Antworten hast du pro Individuum?',
+    mwhat: 'Welche Art von Muster suchst du?'
   },
   hint: {
     factors: 'Ein Faktor ist etwas, das du variierst oder wonach du sortierst, etwa Behandlung, Geschlecht oder Temperatur.',
@@ -74,8 +76,10 @@ LANG.de.guide = {
       compare: 'Gruppen vergleichen',
       relate: 'Eine Zahl mit etwas anderem in Beziehung setzen',
       many: 'Ein Muster in vielen Variablen finden',
-      plan: 'Planen, wie viele Individuen ich brauche'
+      plan: 'Planen, wie viele Individuen ich brauche',
+      belief: 'Sagen, wie wahrscheinlich ein Effekt groß genug ist'
     },
+    mwhat: { view: 'Ein Bild, das den größten Teil der Variation zeigt', groups: 'Gruppen, die noch niemand benannt hat' },
     cwhat: {
       number: 'Eine Messung (Länge, Gewicht, Aktivität)',
       yesno: 'Ja oder nein, oder eine Kategorie',
@@ -256,6 +260,18 @@ LANG.de.guide = {
       what: 'Du entscheidest, welcher Unterschied zählen würde, schätzt die Streuung und berechnest, wie viele Individuen du brauchst, um ihn zu finden, bevor du anfängst.',
       check: 'Woher kommt deine Standardabweichung? Nimm sie aus früheren Arbeiten, und lieber zu groß als zu klein.',
       other: 'Steht die Anzahl fest? Dann dreh die Frage um: Welchen Unterschied könntest du noch entdecken?'
+    },
+    CLUSTER: {
+      name: 'Clusteranalyse',
+      what: 'Sie sortiert Individuen in Gruppen, deren Mitglieder einander ähneln. k-means passt zu vielen Individuen und kompakten Gruppen; ein Baum zeigt, wie die Gruppen zueinander stehen.',
+      check: 'Entscheide zuerst, was „ähnlich“ heißt: gleiches Niveau oder gleiche Form? Skaliere die Variablen, es sei denn, ihre Einheiten sind gleich. Und frag dich, ob die Antwort auch eine einzige Gruppe sein könnte.',
+      other: 'Kennst du die Gruppen schon und willst ihnen neue Individuen zuordnen? Das ist Klassifikation, und die hat ihre eigenen Methoden. Und teste die Gruppen nie an den Variablen, die sie gebildet haben.'
+    },
+    BAYES: {
+      name: 'Bayessche Schätzung',
+      what: 'Du beginnst mit dem, was vorher plausibel ist (dem Prior), fügst die Daten hinzu und erhältst eine Verteilung plausibler Effekte. Daraus liest du die Wahrscheinlichkeit ab, dass der Effekt größer ist als das, was du brauchst.',
+      check: 'Wähle den Prior, bevor du die Daten siehst, und wiederhole die Analyse mit einem anderen vernünftigen. Sieh auf Rhat (unter 1,01) und n_eff (mindestens einige Hundert).',
+      other: 'Bei einem Standardversuchsplan, genügend Daten und Lesern, die p-Werte erwarten, geben ein t-Test und sein Intervall fast dieselben Zahlen.'
     }
   }
 };
@@ -1345,6 +1361,374 @@ LANG.de.ex = {
       boot: 'Der Bootstrap zeigt, wie unsicher eine Schätzung ist, sofern die Stichprobe fair und nicht zu klein ist.',
       perm: 'Ein Permutationstest fragt, ob es einen Unterschied oder einen Zusammenhang gibt. Ein Intervall für eine Schätzung liefert er nicht.',
       none: 'Doch, eines davon kann es: Die Stichprobe ist fair, und die Frage passt.'
+    }
+  },
+  '17.a': {
+    t: 'Niveau oder Form?',
+    q: '{s} Welchen Abstand verwendest du?',
+    hint: 'Geht es dir darum, wie hoch die Werte sind, oder darum, wie sie steigen und fallen?',
+    o: { level: 'Geradliniger Abstand: Das Niveau zählt', shape: 'Korrelationsabstand: Die Form zählt' },
+    w: {
+      level: 'Dann würden zwei, die gleich reagieren, aber auf verschiedenem Niveau, weit auseinander landen.',
+      shape: 'Dann könnten ein hoher und ein niedriger Wert zusammen landen, solange nur das Muster gleich ist.'
+    },
+    s: {
+      blood: 'Du suchst Patienten mit ähnlichen Werten für Cholesterin, Glukose und Blutdruck.',
+      genes: 'Du suchst Gene, die während der Entwicklung gemeinsam angehen.',
+      lakes: 'Du suchst Seen mit demselben jahreszeitlichen Muster des Algenwachstums, obwohl manche viel reicher sind als andere.',
+      soil: 'Du suchst Parzellen mit etwa denselben Mengen an Stickstoff, Phosphor und Kalium.',
+      leaf: 'Du suchst Blätter von etwa gleicher Länge, Breite und Dicke.',
+      day: 'Du suchst Tiere, die zu denselben Stunden aktiv sind, ob sie sich nun viel oder wenig bewegen.'
+    },
+    ok: {
+      blood: 'Ein hoher Cholesterinwert ist nicht dasselbe wie ein niedriger. Das Niveau zählt (nach dem Skalieren, denn die Einheiten sind verschieden).',
+      genes: 'Sie dürfen häufig oder selten sein: Es zählt, dass sie gemeinsam steigen und fallen.',
+      lakes: 'Der reiche und der arme See haben denselben Rhythmus, und danach fragst du.',
+      soil: 'Du fragst, wie viel da ist, also zählt das Niveau.',
+      leaf: 'Größe ist ein Niveau. Zwei Blätter mit denselben Proportionen können sehr verschieden groß sein.',
+      day: 'Die Stunden machen das Muster. Wie viel sie sich bewegen, spielt hier keine Rolle.'
+    }
+  },
+  '17.b': {
+    t: 'Wohin geht das Zentrum?',
+    q: 'In einem k-means-Spiel gehören vier Hemmhöfe zur selben Gruppe: {a} mm. Ein fünfter, {out} mm, gehört zu einer anderen Gruppe. Auf welchen Wert geht das Zentrum der ersten Gruppe?',
+    hint: 'Das „mean“ (Mittelwert) steht nicht ohne Grund im Namen.',
+    ok: 'Der Mittelwert seiner eigenen vier Mitglieder: {sum} / 4 = {m} mm.',
+    w: {
+      median: 'Das ist der Median. k-means verschiebt das Zentrum auf den Mittelwert.',
+      mid: 'Das ist die Mitte zwischen dem kleinsten und dem größten. Verwende alle vier Werte.',
+      all: 'Du hast den fünften Wert mitgezählt, aber er gehört zu einer anderen Gruppe.'
+    }
+  },
+  '17.c': {
+    t: 'Nachbarn in einem Baum',
+    q: 'Welches Isolat ist Isolat {x} am ähnlichsten?',
+    hint: 'Schau nicht, wer neben wem steht. Geh von {x} nach oben, bis sein Ast auf einen anderen trifft.',
+    y: 'Unähnlichkeit',
+    iso: 'Isolat {n}',
+    same: 'Diese beiden sind gleich nah',
+    ok: 'Der Ast von {x} trifft den von {p} in einer Höhe von {lo}, und den von {far} erst bei {hi}. Die Reihenfolge von links nach rechts bedeutet wenig, denn jede Gabel lässt sich drehen.',
+    w: { far: 'Sie stehen nebeneinander, aber ihre Äste treffen sich erst ganz oben.', same: 'Vergleiche die Höhen, in denen ihre Äste den von {x} treffen.', p: '' }
+  },
+  '17.d': {
+    t: 'Ein fairer Test?',
+    q: '{s} Ist das eine faire Prüfung der Gruppen?',
+    hint: 'Haben die Daten der Prüfung beim Bilden der Gruppen mitgewirkt?',
+    o: { fair: 'Ja, das kann als Beleg gelten', circle: 'Nein, das ist ein Zirkelschluss' },
+    w: {
+      fair: 'Die Gruppen wurden so gebildet, dass sie sich genau darin unterscheiden. Das Ergebnis stand also vorher fest.',
+      circle: 'Diese Information hat beim Bilden der Gruppen keine Rolle gespielt, also hätte sie ihnen widersprechen können.'
+    },
+    s: {
+      select: 'Du wählst die 100 Gene aus, die sich zwischen Respondern und Non-Respondern am stärksten unterscheiden, clusterst die Patienten nach diesen Genen, und die beiden Gruppen trennen sich.',
+      same: 'Du clusterst Zellen nach 50 Genen und vergleichst die Gruppen dann bei denselben 50 Genen mit korrigierten t-Tests.',
+      stain: 'Du clusterst Zellen nach ihrer Genexpression, und dann zeigt sich, dass eine Färbung für ein Oberflächenprotein nur eine Gruppe färbt.',
+      fresh: 'Du wiederholst das ganze Experiment mit neuen Tieren, und dieselben Gruppen tauchen wieder auf.',
+      half: 'Du bildest die Gruppen mit der Hälfte der Gene und vergleichst sie bei der anderen Hälfte.',
+      diet: 'Du clusterst Fische nach Länge und Gewicht und zeigst dann mit einem t-Test, dass sich die Gruppen in der Länge unterscheiden.'
+    },
+    ok: {
+      select: 'Die Auswahl hat die Antwort schon benutzt. Diese Patienten müssen sich trennen, selbst wenn die Gene reines Rauschen sind.',
+      same: 'Die Gruppen wurden so gebildet, dass sie sich in diesen Genen unterscheiden. Keine Korrektur für multiples Testen behebt das.',
+      stain: 'Die Färbung ist ein Beleg anderer Art, und sie hätte beide Gruppen gleich färben können.',
+      fresh: 'Neue Daten sind die beste Prüfung von allen.',
+      half: 'Bei reinem Rauschen würde die andere Hälfte nichts zeigen. Dieser Test kann also scheitern, und darum ist er etwas wert.',
+      diet: 'Die Länge hat geholfen, die Gruppen zu bilden, also unterscheiden sie sich natürlich in der Länge.'
+    }
+  },
+  '18.a': {
+    t: 'Auf der Rückseite eines Briefumschlags',
+    q: 'Du willst einen Unterschied von {d} Einheiten nachweisen, und die Standardabweichung ist {sd}. Wie viele Individuen pro Gruppe brauchst du ungefähr, für eine Teststärke von 80%?',
+    hint: 'Verwende 16 × SD² / Unterschied².',
+    ok: '{sd} / {d} = {r}, im Quadrat ist das {r2}, und das 16-Fache davon ergibt {n} pro Gruppe. R kommt auf eines oder zwei mehr, weil es die t-Verteilung verwendet.',
+    w: {
+      once: 'Du hast vergessen, das Verhältnis von Rauschen zu Effekt zu quadrieren.',
+      both: 'Das ist die Summe für zwei Gruppen. Gefragt war pro Gruppe.',
+      turned: 'Du hast das Verhältnis umgedreht. Mehr Rauschen muss mehr Individuen kosten.'
+    }
+  },
+  '18.b': {
+    t: 'Ein kleinerer Effekt',
+    q: 'Um einen Unterschied von {d} Schlägen pro Minute nachzuweisen, brauchst du {n} Fische pro Gruppe. Wie viele brauchst du für einen Unterschied von {e}?',
+    hint: 'Der Effekt ist {k}-mal so klein. Das Verhältnis von Rauschen zu Effekt wird quadriert.',
+    ok: 'Ein {k}-mal so kleiner Effekt braucht {k}² = {k2}-mal so viele Fische: etwa {a} pro Gruppe.',
+    w: {
+      linear: 'Du hast mit {k} multipliziert. Das Verhältnis wird quadriert, also multipliziere mit {k2}.',
+      turned: 'Ein kleinerer Effekt ist schwerer zu sehen, also brauchst du mehr Fische, nicht weniger.',
+      same: 'Diese Anzahl reichte nur für den größeren Effekt.'
+    }
+  },
+  '18.c': {
+    t: 'Was ist ein Topf wert?',
+    q: 'Ein Topf enthält {m} Keimlinge, und der Anteil der Varianz, der zwischen den Töpfen liegt (die Intraklassenkorrelation), ist {i}. Wie viele unabhängige Pflanzen sind diese {m} Keimlinge wert?',
+    hint: 'm / (1 + (m − 1) × ICC)',
+    ok: '{m} / {f} = {w}. Keimlinge in einem Topf erzählen dir zum Teil dieselbe Geschichte.',
+    w: {
+      all: 'Nur wenn sich die Töpfe überhaupt nicht unterschieden. Keimlinge in einem Topf ähneln einander.',
+      one: 'Das würde stimmen, wenn alle Keimlinge eines Topfes identisch wären. Sie tragen aber etwas bei.',
+      part: 'Der Verlust wächst mit der Anzahl der Keimlinge. Verwende die Formel aus dem Hinweis.'
+    }
+  },
+  '18.d': {
+    t: 'Ein besserer Versuchsplan',
+    q: '{s} Was bringt am meisten?',
+    hint: 'Welche Variation kannst du im Voraus erkennen? Und was ist hier die Versuchseinheit?',
+    o: { pair: 'In Paaren arbeiten', block: 'In Blöcken arbeiten', units: 'Mehr Versuchseinheiten nehmen' },
+    w: {
+      pair: 'Gibt es hier etwas, das zu zweit vorkommt und von dem jede Hälfte eine andere Behandlung bekommen kann?',
+      block: 'Gibt es hier eine Quelle von Variation, die du gleichmäßig auf alle Behandlungen verteilen kannst?',
+      units: 'Das hilft immer, aber hier gewinnst du mehr für weniger, wenn du Variation entfernst, die du kennst.'
+    },
+    s: {
+      eyes: 'Du testest Augentropfen an 20 Kaninchen: 10 bekommen den Wirkstoff in beide Augen, und 10 ein Placebo in beide.',
+      donors: 'Du vergleichst behandelte und unbehandelte Zellen. Jeder Spender liefert genug Zellen für beides, aber du wolltest verschiedene Spender nehmen.',
+      shelves: 'Du vergleichst vier Dünger in einer Klimakammer mit sechs Regalböden, und jeder Boden hat sein eigenes Licht und seine eigene Temperatur.',
+      days: 'Du vergleichst drei Behandlungen, schaffst nur 12 Tiere am Tag, und kein Tag ist wie der andere.',
+      pots: 'Der Dünger ist im Wasser des Topfes. Du hast 3 Töpfe pro Behandlung, mit je 30 Keimlingen.',
+      dishes: 'Du behandelst 3 Schalen pro Bedingung und misst 500 Zellen in jeder Schale.'
+    },
+    ok: {
+      eyes: 'Ein Auge bekommt den Wirkstoff, das andere das Placebo. Dann fallen die Unterschiede zwischen Kaninchen heraus (vorausgesetzt, der Wirkstoff bleibt in seinem Auge).',
+      donors: 'Behandle die Hälfte der Zellen jedes Spenders. Die Unterschiede zwischen Spendern fallen heraus.',
+      shelves: 'Stelle jeden Dünger auf jeden Boden. Dann fallen die Unterschiede zwischen den Böden aus dem Vergleich heraus.',
+      days: 'Mach jeden Tag alle drei Behandlungen, mit je vier Tieren. Dann kann der Tag den Vergleich nicht mehr stören.',
+      pots: 'Der Topf ist die Einheit. Dreißig Keimlinge kennen ihren Topf in- und auswendig. Zehn Töpfe mit je ein paar Keimlingen würden dir viel mehr sagen.',
+      dishes: 'Die Schale ist die Einheit, also n = 3. Weniger Zellen und mehr Schalen, am besten aus getrennten Experimenten.'
+    }
+  },
+  '18.e': {
+    t: 'Manche werden sterben',
+    q: 'Du brauchst am Ende {n} Tiere pro Gruppe und erwartest, {l}% zu verlieren. Mit wie vielen beginnst du pro Gruppe?',
+    hint: 'Nach den Verlusten müssen {n} übrig sein. Durch welche Zahl teilst du?',
+    ok: '{n} / {q} = {e}, also {a} Tiere. Runde immer auf.',
+    w: {
+      times: 'Du hast {l}% zu {n} addiert. Aber du verlierst {l}% der größeren Zahl, und dann fehlen dir am Ende knapp welche.',
+      round: 'Du hast abgerundet. Dann fehlen dir am Ende knapp welche.',
+      none: 'Dann hast du am Ende zu wenige übrig.'
+    }
+  },
+  '19.a': {
+    t: 'Zähle die Enten',
+    q: 'In einer Region sind {pr}% der Enten infiziert. Ein Test findet {se}% der infizierten Enten und ist bei {sp}% der gesunden zu Recht negativ. Deine Ente testet positiv. Wie groß ist die Wahrscheinlichkeit, dass sie infiziert ist, in Prozent?',
+    hint: 'Stell dir 1 000 Enten vor. Wie viele infizierte testen positiv, und wie viele gesunde?',
+    ok: 'Von 1 000 Enten sind {I} infiziert, und {tp} davon testen positiv. Von den {H} gesunden testen {fp} positiv. Also {tp} von {all}: {a}%.',
+    w: {
+      sens: 'Das ist die Wahrscheinlichkeit eines positiven Tests, wenn die Ente infiziert ist. Du suchst das Umgekehrte.',
+      spec: 'Das ist die Wahrscheinlichkeit eines negativen Tests, wenn die Ente gesund ist.',
+      prev: 'Das wusstest du schon vor dem Test. Der positive Test hat dir etwas gesagt.',
+      count: 'Das ist eine Anzahl Enten. Teile sie durch alle positiven Enten.',
+      turned: 'Das ist die Wahrscheinlichkeit, dass die Ente gesund ist.'
+    }
+  },
+  '19.b': {
+    t: 'Alte Samen und neue',
+    q: 'Dein Prior für die Keimrate ist {w} frühere Samen wert, von denen {u} keimten. Jetzt säst du {n} Samen, und {k} keimen. Welche Rate ist jetzt die plausibelste, in Prozent?',
+    hint: 'Zähl sie einfach zusammen: alle Samen, die keimten, und alle Samen.',
+    ok: '{u} + {k} = {su} von {w} + {n} = {sn} Samen, also {a}%. Der Posterior liegt zwischen dem Prior und den Daten.',
+    w: {
+      data: 'Das ist die Antwort der Daten allein. Und dein Prior?',
+      prior: 'Das ist immer noch dein Prior. Die neuen Samen zählen auch.',
+      mean: 'Du hast die Mitte der beiden genommen. Aber jeder zählt nach seiner Anzahl Samen.'
+    }
+  },
+  '19.c': {
+    t: 'Wer darf das sagen?',
+    q: '„{s}“ Zu welchem Ergebnis gehört dieser Satz?',
+    hint: 'Geht es um die Daten, um die Methode oder um den Effekt selbst?',
+    o: { p: 'Ein p-Wert', conf: 'Ein 95%-Konfidenzintervall', cred: 'Ein 95%-Glaubwürdigkeitsintervall oder ein anderer Teil eines Posteriors' },
+    w: {
+      p: 'Ein p-Wert handelt von Daten: wie überraschend sie wären, wenn es keinen Effekt gäbe.',
+      conf: 'Ein Konfidenzintervall verspricht etwas über die Methode, über viele Studien hinweg.',
+      cred: 'Ein Posterior spricht über den Effekt selbst, gegeben diese Daten und einen Prior.'
+    },
+    s: {
+      h0: 'Wenn der Dünger nichts täte, käme ein so großer Unterschied in 1 von 700 Experimenten vor.',
+      many: 'Wenn wir die Studie viele Male wiederholten, würden 95% der so gebildeten Intervalle den wahren Unterschied enthalten.',
+      inside: 'Gegeben diese Daten und unseren Prior liegt der wahre Unterschied mit einer Wahrscheinlichkeit von 95% zwischen 1,1 und 4,3 cm.',
+      limit: 'Mit einer Wahrscheinlichkeit von 81% bringt der Dünger mehr als 2 cm.',
+      least: 'Gäbe es keinen Unterschied, wären mindestens so extreme Daten selten.',
+      method: 'Dieses Verfahren fängt die Wahrheit in 95 von 100 Studien, aber wir wissen nicht, ob in unserer.'
+    },
+    ok: {
+      h0: 'Der Satz geht von „kein Effekt“ aus und spricht über die Daten: Das ist ein p-Wert.',
+      many: 'Es geht um viele Wiederholungen, nicht um dieses eine Intervall: Das ist ein Konfidenzintervall.',
+      inside: 'Eine Wahrscheinlichkeit für den wahren Unterschied selbst, mit Nennung des Priors: Das ist ein Glaubwürdigkeitsintervall.',
+      limit: 'Eine Wahrscheinlichkeit, dass der Effekt eine Grenze überschreitet, kann nur aus einem Posterior kommen.',
+      least: 'Mindestens so extreme Daten, wenn es keinen Unterschied gibt: Das ist die Definition des p-Werts.',
+      method: 'Das Vertrauen gehört zum Verfahren, nicht zu diesem einen Intervall.'
+    }
+  },
+  '19.d': {
+    t: 'Entscheidet der Prior?',
+    q: 'Du hast dieselbe Analyse mit drei vernünftigen Priors gemacht. Die Tabelle zeigt die Wahrscheinlichkeit, dass der Effekt größer ist als 1 cm. Was berichtest du?',
+    hint: 'Führen die drei zum selben Schluss?',
+    prior: 'Prior',
+    prob: 'Wahrscheinlichkeit für mehr als 1 cm',
+    scep: 'Skeptisch',
+    mild: 'Mild',
+    wide: 'Sehr breit',
+    o: {
+      firm: 'Der Schluss hängt nicht vom Prior ab',
+      weak: 'Die Daten sind nicht stark genug, um das zu klären',
+      pick: 'Die höchste der drei, denn sie ist am deutlichsten'
+    },
+    ok: {
+      firm: 'Selbst der Skeptiker kommt auf {a}%. Die Diskussion über den Prior ist beendet.',
+      weak: 'Von {a}% bis {c}%: Die Antwort hängt davon ab, was du vorher geglaubt hast. Zeige alle drei und sammle mehr Daten.'
+    },
+    w: {
+      firm: 'Sieh auf den Skeptiker und auf den sehr breiten Prior. Würden sie dieselbe Entscheidung treffen?',
+      weak: 'Alle drei sagen fast dasselbe. Dann ist der Prior nicht mehr das Problem.',
+      pick: 'Dann wählst du den Prior nach seinem Ergebnis. Wähle ihn, bevor du die Daten siehst, und zeige auch die anderen.'
+    }
+  }
+};
+LANG.de.plan = {
+  title: 'Wie viele brauche ich?',
+  lead: 'Wähle den Versuchsplan deines Experiments und trage deine eigenen Zahlen ein. Du bekommst die Stichprobengröße, was eine kleinere noch zeigen könnte, und einen Satz für deinen Methodenteil.',
+  design: 'Dein Versuchsplan',
+  power: 'Teststärke',
+  alpha: 'Signifikanzniveau (zweiseitig)',
+  loss: 'Erwartete Verluste (%)',
+  own: 'Wie viele kannst du dir leisten?',
+  any: 'freiwillig',
+  p: {
+    d: 'Kleinster Unterschied, auf den es ankommt',
+    sd: 'Standardabweichung',
+    r: 'Korrelation innerhalb eines Paares',
+    sb: 'Standardabweichung zwischen Blöcken',
+    k: 'Anzahl der Vergleiche',
+    sp: 'Standardabweichung zwischen Einheiten (Töpfen)',
+    ss: 'Standardabweichung innerhalb einer Einheit (Keimlinge)',
+    m: 'Messungen pro Einheit',
+    p1: 'Anteil in Gruppe 1 (0 bis 1)',
+    p2: 'Anteil in Gruppe 2 (0 bis 1)',
+    m1: 'Mittlere Anzahl in Gruppe 1',
+    m2: 'Mittlere Anzahl in Gruppe 2',
+    th: 'Dispersion θ (klein = Anzahlen schwanken stark)',
+    hr: 'Hazard Ratio',
+    ev: 'Individuen mit dem Ereignis vor dem Ende (%)'
+  },
+  bad: 'Prüfe die Zahlen mit rotem Rand. Dezimalpunkt und Dezimalkomma funktionieren beide.',
+  badsame: 'Ohne Unterschied gibt es nichts nachzuweisen. Trage den kleinsten Effekt ein, der für dich noch wichtig wäre.',
+  badblock: 'Die Standardabweichung zwischen Blöcken muss kleiner sein als die gesamte Standardabweichung.',
+  toomany: 'Mit diesen Zahlen bräuchtest du mehr als zehn Millionen. Suche einen anderen Versuchsplan oder einen größeren Effekt.',
+  lossy: 'Wenn du unterwegs {l}% verlierst, beginne mit {b} statt mit {n}.',
+  withown: 'Mit {n} beträgt die Teststärke {pw}.',
+  noeff: 'Kein Effekt, wie groß auch immer, erreicht mit dieser Anzahl {pw}%.',
+  needed: 'nötig',
+  mine: 'deine',
+  wanted: 'die gewünschte Teststärke',
+  wrong: 'Und wenn du falsch geschätzt hast?',
+  guess: 'Wenn...',
+  asis: 'deine Zahlen stimmen',
+  smaller: 'der Effekt 25% kleiner ist',
+  noisier: 'die Standardabweichung 25% größer ist',
+  report: 'Für deinen Methodenteil',
+  reporthow: 'Ersetze die Teile in eckigen Klammern. Genau danach wird eine Ethikkommission fragen.',
+  copysay: 'Satz kopieren',
+  saylost: 'Da wir {l}% Verluste erwarten, beginnen wir mit {b}.',
+  learn: 'Sieh, warum',
+  d: {
+    two: {
+      name: 'Zwei Gruppen',
+      what: 'Zwei getrennte Gruppen, eine Messung pro Individuum, verglichen mit einem t-Test.',
+      n: 'Individuen pro Gruppe',
+      ans: 'Du brauchst {n} Individuen pro Gruppe, {tall} insgesamt.',
+      eff: 'Der kleinste Unterschied, den du mit {pw}% Teststärke nachweisen kannst, ist {e}.',
+      mind: 'Ist die Variation zwischen Individuen groß, sind Paare oder Blöcke viel billiger als mehr Individuen.',
+      say: 'Um einen Unterschied von {d} [Einheit; der kleinste Unterschied, auf den es ankommt, weil ...] mit {pw}% Teststärke bei einem zweiseitigen Signifikanzniveau von {a} nachzuweisen, brauchen wir bei einer angenommenen Standardabweichung von {sd} [Quelle] {n} Individuen pro Gruppe.'
+    },
+    paired: {
+      name: 'Paare, oder vorher und nachher',
+      what: 'Jedes Individuum bekommt beide Bedingungen, oder du arbeitest mit Paaren, die einander ähneln. Die Standardabweichung ist die zwischen Individuen. Der Rechner wandelt sie in die der Differenzen um.',
+      n: 'Paare',
+      ans: 'Du brauchst {n} Paare, also {tmeas} Messungen.',
+      eff: 'Der kleinste Unterschied, den du mit {pw}% Teststärke nachweisen kannst, ist {e}.',
+      mind: 'Vorher und nachher ohne Kontrollgruppe kann deine Behandlung nicht vom Lauf der Zeit unterscheiden. Wenn du selbst R verwendest: Es fragt nach der Standardabweichung der Differenzen.',
+      say: 'Um innerhalb der Paare einen mittleren Unterschied von {d} [Einheit; der kleinste Unterschied, auf den es ankommt, weil ...] mit {pw}% Teststärke bei einem zweiseitigen Signifikanzniveau von {a} nachzuweisen, brauchen wir bei einer angenommenen Standardabweichung von {sd} zwischen Individuen und einer Korrelation von {r} innerhalb der Paare [Quelle] {n} Paare.'
+    },
+    block: {
+      name: 'Blöcke',
+      what: 'Jeder Block (ein Regalboden, ein Tag, ein Wurf) enthält jede Behandlung einmal. Die Unterschiede zwischen den Blöcken fallen dann aus dem Vergleich zweier Behandlungen heraus.',
+      n: 'Blöcke',
+      ans: 'Du brauchst {n} Blöcke mit je einem Individuum pro Behandlung: {tall} Individuen für zwei Behandlungen.',
+      eff: 'Der kleinste Unterschied, den du mit {pw}% Teststärke nachweisen kannst, ist {e}.',
+      mind: 'Bei mehr als zwei Behandlungen bekommt jeder Block pro Behandlung ein Individuum mehr, und die Anzahl der Blöcke bleibt etwa gleich. Vergleichst du mehrmals, dann nimm ein strengeres Signifikanzniveau.',
+      say: 'Um einen Unterschied von {d} [Einheit; der kleinste Unterschied, auf den es ankommt, weil ...] zwischen zwei Behandlungen mit {pw}% Teststärke bei einem zweiseitigen Signifikanzniveau von {a} nachzuweisen, brauchen wir bei einer angenommenen gesamten Standardabweichung von {sd}, davon {sb} zwischen Blöcken [Quelle], {n} Blöcke.'
+    },
+    multi: {
+      name: 'Mehrere Gruppen',
+      what: 'Mehrere Behandlungen, jede mit einer Kontrolle verglichen. Das Signifikanzniveau wird durch die Anzahl der Vergleiche geteilt (Bonferroni).',
+      n: 'Individuen pro Gruppe',
+      ans: 'Du brauchst {n} Individuen pro Gruppe. Bei {g} Gruppen sind das {tall}.',
+      eff: 'Der kleinste Unterschied, den du in jedem Vergleich mit {pw}% Teststärke nachweisen kannst, ist {e}.',
+      mind: 'Eine Berechnung der Teststärke für die ANOVA als Ganzes ergibt eine kleinere Zahl, beantwortet aber eine andere Frage: Gibt es irgendwo einen Unterschied?',
+      say: 'Um einen Unterschied von {d} [Einheit; der kleinste Unterschied, auf den es ankommt, weil ...] in jedem von {k} geplanten Vergleichen mit {pw}% Teststärke bei einem gesamten zweiseitigen Signifikanzniveau von {a} (Bonferroni) nachzuweisen, brauchen wir bei einer angenommenen Standardabweichung von {sd} [Quelle] {n} Individuen pro Gruppe.'
+    },
+    main: {
+      name: '2 × 2, Haupteffekte',
+      what: 'Zwei Faktoren mit je zwei Stufen, vollständig gekreuzt. Jedes Individuum sagt dir etwas über beide Faktoren.',
+      n: 'Individuen pro Kombination',
+      ans: 'Du brauchst {n} Individuen pro Kombination, {tall} insgesamt, für beide Haupteffekte.',
+      eff: 'Der kleinste Haupteffekt, den du mit {pw}% Teststärke nachweisen kannst, ist {e}.',
+      mind: 'Diese Anzahl ist viel zu klein für die Interaktion. Ist das deine eigentliche Frage, dann wähle den nächsten Versuchsplan.',
+      say: 'Um einen Haupteffekt von {d} [Einheit; der kleinste Unterschied, auf den es ankommt, weil ...] eines der beiden Faktoren in einem 2 × 2-Plan mit {pw}% Teststärke bei einem zweiseitigen Signifikanzniveau von {a} nachzuweisen, brauchen wir bei einer angenommenen Standardabweichung von {sd} [Quelle] {n} Individuen pro Kombination.'
+    },
+    inter: {
+      name: '2 × 2, Interaktion',
+      what: 'Hängt der Effekt des einen Faktors vom anderen ab? Du trägst den Unterschied zwischen den beiden Effekten ein.',
+      n: 'Individuen pro Kombination',
+      ans: 'Du brauchst {n} Individuen pro Kombination, {tall} insgesamt.',
+      eff: 'Die kleinste Interaktion, die du mit {pw}% Teststärke nachweisen kannst, ist {e}.',
+      mind: 'Eine Interaktion braucht etwa viermal so viele Individuen wie ein gleich großer Haupteffekt. Eine nicht signifikante Interaktion in einem kleineren Experiment sagt so gut wie nichts.',
+      say: 'Um eine Interaktion von {d} [Einheit; der kleinste Unterschied zwischen den beiden Effekten, auf den es ankommt, weil ...] in einem 2 × 2-Plan mit {pw}% Teststärke bei einem zweiseitigen Signifikanzniveau von {a} nachzuweisen, brauchen wir bei einer angenommenen Standardabweichung von {sd} [Quelle] {n} Individuen pro Kombination.'
+    },
+    nested: {
+      name: 'Töpfe, Käfige oder Schalen',
+      what: 'Die Behandlung bekommt ein Topf, ein Käfig oder eine Schale, und du misst darin mehrere Keimlinge, Tiere oder Zellen. Der Topf ist die Versuchseinheit.',
+      n: 'Einheiten (Töpfe) pro Gruppe',
+      ans: 'Du brauchst {n} Einheiten pro Gruppe, {tpots} insgesamt, und damit {tall} Messungen.',
+      eff: 'Der kleinste Unterschied, den du mit {pw}% Teststärke nachweisen kannst, ist {e}.',
+      mind: 'Probiere mehr Messungen pro Einheit: Anfangs hilft es ein wenig, und bald nicht mehr. Nur mehr Einheiten zeigen, wie sehr sich Einheiten unterscheiden.',
+      say: 'Um einen Unterschied von {d} [Einheit; der kleinste Unterschied, auf den es ankommt, weil ...] mit {pw}% Teststärke bei einem zweiseitigen Signifikanzniveau von {a} nachzuweisen, brauchen wir bei einer angenommenen Standardabweichung von {sp} zwischen und {ss} innerhalb von [Töpfen] [Quelle] und mit {m} Messungen pro [Topf] {n} [Töpfe] pro Gruppe.'
+    },
+    prop: {
+      name: 'Anteile',
+      what: 'Ein Ja oder Nein pro Individuum: gekeimt oder nicht, infiziert oder nicht. Die Anteile selbst legen die Variation fest, also gibt es keine Standardabweichung einzutragen.',
+      n: 'Individuen pro Gruppe',
+      ans: 'Du brauchst {n} Individuen pro Gruppe, {tall} insgesamt.',
+      eff: 'Mit {pw}% Teststärke kannst du eine Änderung auf {e} in Gruppe 2 nachweisen.',
+      mind: 'Ein Ja oder Nein trägt wenig Information. Wenn du messen kannst, wann etwas passiert oder wie viel, dann tu das.',
+      say: 'Um eine Änderung des Anteils von [Samen, die keimen] von {p1} auf {p2} [die kleinste Änderung, auf die es ankommt, weil ...] mit {pw}% Teststärke bei einem zweiseitigen Signifikanzniveau von {a} nachzuweisen, brauchen wir {n} Individuen pro Gruppe.'
+    },
+    count: {
+      name: 'Anzahlen',
+      what: 'Eine Anzahl pro Individuum: Parasiten pro Fisch, Kolonien pro Platte. Die Anzahlen dürfen stärker schwanken, als reiner Zufall es erlaubt, wie in der negativen Binomialverteilung.',
+      n: 'Individuen pro Gruppe',
+      ans: 'Du brauchst {n} Individuen pro Gruppe, {tall} insgesamt.',
+      eff: 'Mit {pw}% Teststärke kannst du eine Änderung auf einen Mittelwert von {e} in Gruppe 2 nachweisen.',
+      mind: 'Die Dispersion θ ist entscheidend. In R schätzt MASS::glm.nb() sie aus früheren Daten. Ein sehr großes θ ergibt reine Poisson-Anzahlen, und die sind in der Biologie selten.',
+      say: 'Um eine Änderung der mittleren Anzahl von [Parasiten] von {m1} auf {m2} [die kleinste Änderung, auf die es ankommt, weil ...] mit {pw}% Teststärke bei einem zweiseitigen Signifikanzniveau von {a} nachzuweisen, brauchen wir bei angenommenen negativ-binomialen Anzahlen mit einer Dispersion θ von {th} [Quelle] {n} Individuen pro Gruppe.'
+    },
+    surv: {
+      name: 'Zeit bis zum Ereignis',
+      what: 'Du verfolgst zwei gleich große Gruppen, bis etwas passiert: Tod, Keimung, Rückfall. Es zählt die Anzahl der Ereignisse, nicht die der Individuen.',
+      n: 'Individuen, beide Gruppen zusammen',
+      ans: 'Du brauchst {tevents} Ereignisse, also {n} Individuen in beiden Gruppen zusammen.',
+      eff: 'Die Hazard Ratio, die am nächsten bei 1 liegt und die du mit {pw}% Teststärke nachweisen kannst, ist {e}.',
+      mind: 'Längere Beobachtung bringt mehr Ereignisse und ist oft billiger als mehr Individuen.',
+      say: 'Um eine Hazard Ratio von {hr} [der kleinste Effekt, auf den es ankommt, weil ...] mit {pw}% Teststärke bei einem zweiseitigen Signifikanzniveau von {a} nachzuweisen, brauchen wir {tevents} Ereignisse. Da wir bei {ev}% der Individuen vor dem Ende der Studie ein Ereignis erwarten [Quelle], brauchen wir insgesamt {n} Individuen.'
+    },
+    cor: {
+      name: 'Korrelation',
+      what: 'Zwei Messungen an jedem Individuum: Gehen sie miteinander einher?',
+      n: 'Individuen',
+      r: 'Schwächste Korrelation, auf die es ankommt',
+      ans: 'Du brauchst {n} Individuen.',
+      eff: 'Die schwächste Korrelation, die du mit {pw}% Teststärke nachweisen kannst, ist {e}.',
+      mind: 'Eine Korrelation von 0,3 erklärt nur 9% der Varianz. Frag dich, ob es darauf ankäme.',
+      say: 'Um eine Korrelation von {r} [die schwächste, auf die es ankommt, weil ...] mit {pw}% Teststärke bei einem zweiseitigen Signifikanzniveau von {a} nachzuweisen, brauchen wir {n} Individuen.'
     }
   }
 };

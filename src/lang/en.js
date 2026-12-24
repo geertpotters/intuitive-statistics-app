@@ -6,7 +6,7 @@ LANG.en = {
   ui: {
     title: 'Intuitive Statistics for Biologists', home: 'All modules',
     intro: 'Change a setting, watch what happens, and find out why. Each experiment belongs to a module of the course.',
-    start: 'Start with module 1', part1: 'Part I: the core', part2: 'Part II: extensions',
+    start: 'Start with module 1', plan: 'Power calculator', part1: 'Part I: the core', part2: 'Part II: extensions',
     ready: '{n} experiments', soon: 'Not built yet', module: 'Module {n}',
     predict: 'Predict first', tryit: 'Things to try', finding: 'What you should have found', rcode: 'The same in R',
     rnote: 'This code follows your current settings. R draws other random numbers than this app, so expect the same pattern and not the same digits.',
@@ -20,7 +20,8 @@ LANG.en = {
     4: 'Inferential statistics', 5: 'Choosing the right test', 6: 'Regression analysis', 7: 'Common pitfalls',
     8: 'From data to decision', 9: 'Generalized linear models', 10: 'Experimental design',
     11: 'Principal Component Analysis', 12: 'Reproducibility and open data', 13: 'Two-way ANOVA and multi-factor designs',
-    14: 'Repeated measures and mixed-effects models', 15: 'Survival analysis', 16: 'Resampling: bootstrap and permutation tests'
+    14: 'Repeated measures and mixed-effects models', 15: 'Survival analysis', 16: 'Resampling: bootstrap and permutation tests',
+    17: 'Cluster analysis', 18: 'Power and sample size', 19: 'Bayesian statistics'
   },
   intro: {
     1: 'You never see the whole population, only a sample of it. What does that sample tell you, and how far can it be wrong?',
@@ -38,7 +39,10 @@ LANG.en = {
     13: 'Two factors at once: genotype and drug, light and fertilizer. Does the effect of the first one depend on the second?',
     14: 'Ten readings from one fish are not ten fish. How do you use all of them, without fooling yourself?',
     15: 'How long does it take until something happens? And what do you do with the individuals to whom it has not happened yet?',
-    16: 'What if there is no formula, or you do not trust its assumptions? Then let the computer repeat the experiment, with the data you have.'
+    16: 'What if there is no formula, or you do not trust its assumptions? Then let the computer repeat the experiment, with the data you have.',
+    17: 'A computer finds groups in any data, also when there are none. How do you choose what "similar" means, and when should you believe the groups?',
+    18: 'How many do you need? For two groups you know the answer from module 4. Here it follows for the designs that you really use.',
+    19: 'How probable is it that something is true, given what you have seen? For that answer, you have to say first what you found plausible beforehand.'
   },
   exp: {
     '1.1': {
@@ -960,6 +964,210 @@ LANG.en = {
       why: 'More of the same biased data make you more certain, not more right.',
       tries: ['Set the invisible part to 0 and take a few samples. How often does the interval contain the truth?', 'Now raise it step by step, for 25 and for 400 observations. Which of the two goes wrong first?', 'Look at the interval alone, as your reader will. Can you see that something is wrong?'],
       find: 'Resampling repeats what is in the sample, the bias included. The interval only tells you how much your result would wobble if you repeated the same study with the same net. It says nothing about who was never caught. That was the message of the very first module, and it is a good one to end with: no method, however clever, replaces a good sample. So think about the net first.'
+    },
+    '17.1': {
+      tab: 'Level or shape', title: 'Which two belong together?',
+      lead: 'Three genes, followed over six time points after a heat shock. Before a computer can group what is similar, somebody has to say what "similar" means. That somebody is you.',
+      params: { kind: 'What do you compare?', up: 'Level of B above A', c: 'Response of C, compared with A' }, opts: { kind: { level: 'The level (Euclidean)', shape: 'The shape (correlation)' } },
+      reads: { near: 'Closest together', ab: 'Distance A to B', ac: 'Distance A to C', bc: 'Distance B to C' },
+      lab: { x: 'Time point', y: 'Expression', cap: { level: 'Straight-line distance', shape: 'Correlation distance: 1 − r' } },
+      q: 'B responds just like A, but at a much higher level. C has about the same level as A, and responds the other way round. Which gene is most like A?',
+      o: ['B', 'C', 'That depends on your question'], a: 2,
+      why: 'If you ask which genes are abundant in the same samples, the level counts. If you ask which genes respond together, the shape counts.',
+      tries: ['Switch between level and shape. Which pair is the closest each time?', 'Keep to the level, and lower B step by step. From which point does A prefer B to C?', 'Compare the shape, and set the response of C to 0.25: almost flat, but in step with A. How far apart are they now?', 'Would you use the level or the shape for patients with similar blood values? And for genes that switch on together?'],
+      find: 'The straight-line distance compares levels, so it pairs A with C. The correlation distance looks only at the rise and fall, so it puts A and B at distance 0 and C at the far end, at 2. Neither is right or wrong. The mistake is to let the software choose, because it always takes the straight line and never says so. Note that the correlation ignores the size of the response as well: a gene that barely moves can be at distance 0 from one that moves a lot.'
+    },
+    '17.2': {
+      tab: 'k-means', title: 'Move the centres until nobody changes sides',
+      lead: 'k-means is a simple game. Drop a few centres, let every point join the nearest one, move each centre to the middle of its points, and repeat. You can play it step by step.',
+      params: { data: 'Data', k: 'Number of groups you ask for, k' }, opts: { data: { round: 'Three round groups', iris: 'Iris flowers', sizes: 'One large, two small', long: 'Three long bands' } }, acts: { step: 'One step', run: 'Play to the end', start: 'New centres' },
+      reads: { n: 'Rounds', size: 'Group sizes', w: 'Sum of squares within the groups', log: 'Best result so far (games)' },
+      lab: { pic: 'Points and centres of the groups', begin: 'The centres have landed on randomly chosen points. Take a step.', assign: 'The centres have moved. Next, every point chooses its nearest centre again.', move: 'Every point has joined its nearest centre. Next, the centres move to the middle of their points.', done: 'Nobody changes sides any more. The game is over.' },
+      q: 'The irises belong to three species. You ask k-means for three groups, without showing the names. Will the groups be the species?',
+      o: ['Yes, exactly', 'One species perfectly, the other two mixed', 'Not at all'], a: 1,
+      why: 'Setosa lies apart. Between the other two species there is no gap, so k-means cuts the cloud into two compact halves.',
+      tries: ['Play the irises step by step. When do the centres stop moving?', 'Take the one large group with two small ones, and play it ten times from new centres. Do you always end at the same place?', 'Look at the three long bands. What does k-means make of them, and why?', 'Ask for five groups where there are three. Does k-means protest?'],
+      find: 'At every step the sum of squares within the groups shrinks, until nothing changes. But the game can get stuck in a mediocre solution if the centres land badly, so always play it many times and keep the best result (nstart in R). And k-means thinks in centres and distances, so it likes round groups of similar size. Long bands are cut into pieces, a large group is split, and if you ask for five groups you receive five. It never says that there is nothing to find.'
+    },
+    '17.3': {
+      tab: 'Dendrogram', title: 'Read the heights, not the neighbours',
+      lead: 'Fifteen bacterial isolates from a hospital, each tested against six antibiotics. Is one strain spreading, or are there several? Build a tree: join the two that are closest, then the next two, until everything hangs together.',
+      params: { k: 'Cut the tree into', sd: 'Noise within a strain (mm)', link: 'Distance between two groups' }, opts: { link: { ward: 'Ward', complete: 'Farthest members', average: 'Average', single: 'Nearest members' } }, acts: { flip: 'Flip the branches', again: 'Take other isolates' },
+      reads: { size: 'Group sizes', jump: 'The longest branches suggest', ok: 'Agreement with the true strains (1 = perfect)' },
+      lab: { y: 'Dissimilarity', cut: 'where you cut', low: 'Number of the isolate, and its true strain' },
+      q: 'Two isolates stand side by side at the bottom of the tree. Are they similar?',
+      o: ['Yes, that is why they are neighbours', 'Only if their branches meet low in the tree', 'Only if they have the same colour'], a: 1,
+      why: 'Every fork can be flipped like a mobile above a cradle. The height at which two branches meet tells you how different they are.',
+      tries: ['Flip the branches a few times. What changes, and what stays the same?', 'Cut the tree into 2, 3, and 5 groups. Which cut would you defend in front of the infection-control team?', 'Raise the noise to 6 or more. Do you still get a neat tree? Does it still show the strains?', 'Keep that noise, and choose the nearest members. What happens to the group sizes?'],
+      find: 'With little noise, long branches separate three groups, and every method finds the three strains. Those long vertical stretches are what you should look for. Raise the noise, and you still get a tree with branches and groups, but they no longer follow the strains: a tree always looks convincing. The nearest members then give one large group and a few stragglers, because one bridge of points is enough to join two groups. If your conclusion depends on the method, say so, and do not trust it too much.'
+    },
+    '17.4': {
+      tab: 'How many?', title: 'A method that can say "one"',
+      lead: 'How many groups are there? Here you know, since you make them yourself. The silhouette asks how well each point sits in its group. The gap statistic compares your data with a cloud in which there is nothing to find.',
+      params: { t: 'True number of groups', sep: 'Distance between the groups (in SD)', k: 'Number of groups you ask for, k' }, acts: { again: 'Take other data' },
+      reads: { true: 'True number', sil: 'The silhouette says', gap: 'The gap statistic says', own: 'Silhouette for your k' },
+      lab: { pic: 'The data, in your k groups', sil: 'Average silhouette', gap: 'Gap', k: 'Number of groups, k', best: 'the number that this method prefers' },
+      q: 'You give both methods one single cloud without any groups. What does the silhouette say?',
+      o: ['One group', 'Two groups or more', 'It gives an error'], a: 1,
+      why: 'The silhouette compares two groups with three, and three with four. It is not defined for one group, so it can never tell you that there is nothing to find.',
+      tries: ['Set the true number to 1 and take other data a few times. What do the two methods say?', 'Take three groups, and move them closer together. Which method loses them first?', 'Ask for more groups than there are, and look at the picture. Would you have believed them?', 'Can you find a setting in which the two methods disagree? What would you write in your report?'],
+      find: 'When the groups lie far apart, both methods find the right number. In one structureless cloud, the silhouette still picks some number of groups, and only the gap statistic says one. That is why you should ask that question first. Move the groups closer together, and the gap statistic becomes careful: it says one before you would. Neither of them knows the biology. For the irises both say two, while the botanists count three species, for reasons that these four measurements do not show.'
+    },
+    '17.5': {
+      tab: 'Again?', title: 'Would you find them again?',
+      lead: 'Your groups come from a sample, so another sample would have given somewhat different ones. Take 80% of the data twice, group each part separately, and see whether the points they share end up together both times.',
+      params: { data: 'Data', k: 'Number of groups, k' }, opts: { data: { iris: 'Iris flowers', cloud: 'One cloud, no groups' } }, acts: { one: 'Once more', many: '50 times', again: 'Start again' },
+      reads: { last: 'Agreement, this time', mean: 'Average agreement', n: 'Comparisons', real: 'Real groups' },
+      lab: { a: 'First 80%', b: 'Second 80%', x: 'Agreement (1 = the same groups, 0 = chance)', n: 'Comparisons', out: 'left out this time', mean: 'average', real: { iris: '3 species', cloud: 'none' } },
+      q: 'Groups that you find again and again: are they real?',
+      o: ['Yes, that proves it', 'Not necessarily'], a: 1,
+      why: 'Chance groups rarely come back, so stability is a good sign. But a batch effect comes back every single time as well.',
+      tries: ['Do it 50 times for the irises with 2 groups, and then with 3.', 'Ask for 5 groups of irises. Which part of the picture changes from one time to the next?', 'Now take the cloud without groups. How stable are groups that do not exist?', 'Take another cloud a few times, with 2 to 6 groups. What is the best agreement you can get out of nothing?'],
+      find: 'Two groups of irises come back identical every time, and three come back nearly so (about 0.9). With more groups the agreement drops, because the cuts run through the middle of a cloud. In a cloud without groups the agreement is usually far lower, but it is not zero, and now and then it is fairly high. So stability is necessary and not sufficient. It tells you that you would find the same groups in data collected in the same way. Whether they mean anything is a question for new data.'
+    },
+    '17.6': {
+      tab: 'Double dipping', title: 'The cell type that was not there',
+      lead: 'Two hundred cells, fifty genes, and nothing but noise. You cluster the cells into two groups, and then test each gene for a difference between the groups, with a proper correction for multiple testing. How many marker genes do you find?',
+      params: { test: 'Which genes do you test?', d: 'True difference between two cell types, in 10 of the genes (SD)' }, opts: { test: { same: 'The genes that made the groups', other: 'Other genes' } }, acts: { again: 'Take other cells' },
+      reads: { hit: 'Marker genes found', min: 'Smallest p', true: 'Real marker genes among them', n: 'Genes tested' },
+      lab: { gene: 'Gene', p: '−log10(p)', best: 'Expression of gene {j}', g: 'group {k}', made: 'used for the groups', hit: 'significant after correction', not: 'not significant' },
+      q: 'There is no structure at all in these data. How many of the 50 genes differ significantly between the two groups, after the correction?',
+      o: ['None, or nearly none', 'About 2 or 3', 'More than 10'], a: 2,
+      why: 'The groups were made to differ as much as possible in exactly these genes. So of course they differ.',
+      tries: ['Take other cells a few times. How many markers do you find each time, and how small is the smallest p?', 'Now test the genes that played no part in making the groups. What is left?', 'Make two real cell types, with a true difference of 1 SD. Do they survive the honest test?', 'And a true difference of 0.5 SD? What do both approaches tell you?'],
+      find: 'With pure noise you find some fifteen to twenty "marker genes", with very small p-values. The t-test asks how surprising the difference would be if the groups had been formed without looking at the data, but they were formed by looking. No correction for multiple testing repairs that. Test on genes that did not make the groups, and the cell type vanishes, as it should. A real difference survives that test if it is large enough. Better still is another kind of evidence: a stain, a function, or a new experiment.'
+    },
+    '18.1': {
+      tab: 'Noise squared', title: 'Half the effect, four times the plants',
+      lead: 'Every power calculation ties four things together: the effect, the noise, the sample size, and the errors you accept. Fix three of them, and the fourth follows.',
+      params: { d: 'Difference you want to detect (cm)', sd: 'Standard deviation (cm)', n: 'Plants per group that you can afford' },
+      reads: { pw: 'Power with your number of plants', need: 'Plants per group for 80%', half: 'The same, for half the difference', dbl: 'The same, for twice the difference', env: 'On an envelope: 16 × SD² / difference²', eff: 'Smallest difference your number can detect' },
+      lab: { x: 'Plants per group', y: 'Power', d: 'difference of {d} cm' },
+      q: 'You need 37 plants per group to detect 2 cm. How many do you need to detect 1 cm?',
+      o: ['About 74', 'About 145', 'About 20'], a: 1,
+      why: 'The ratio of noise to effect is squared. Half the effect takes four times as many plants.',
+      tries: ['Halve the difference, and compare the number of plants. Then halve the standard deviation instead.', 'How good is the calculation on the envelope? When does it fail?', 'You can afford 10 plants per group. Which difference can you detect? Would that be worth knowing about?', 'Follow one curve. How many plants does it take to go from 50% to 80%, and from 80% to 95%?'],
+      find: 'With a difference of 2 cm and a standard deviation of 3 cm you need 37 plants per group, for 1 cm you need 143, and for 4 cm only 10. Reduce the noise by half, and you need a quarter of the plants. Often you know better how many plants you can afford than how large the effect is. Then turn the question around: ten plants per group will probably miss anything smaller than 4 cm. If you care about 2 cm, that is not the experiment to do, and now you know it before you sow.'
+    },
+    '18.2': {
+      tab: 'The pilot', title: 'A small pilot makes a wild guess',
+      lead: 'You do not know the standard deviation, so you do a pilot with a few plants and plan your experiment with the outcome. The true value is 3 cm, but the labs in this experiment do not know that.',
+      params: { n0: 'Plants in the pilot', d: 'Difference you want to detect (cm)' }, acts: { one: 'One pilot', many: '500 pilots', again: 'Start again' },
+      reads: { sd: 'Standard deviation in the last pilot', range: 'True values that fit with it (95%)', nr: 'Plants per group that would then be needed', need: 'Really needed', few: 'Plans that are too small', k: 'Pilots' },
+      lab: { x: 'Planned number of plants per group', y: 'Labs', need: 'really needed', few: 'too small', ok: 'large enough' },
+      q: 'A pilot with 5 plants gives a standard deviation of 3 cm. How many plants per group could you need, if you take the uncertainty of that 3 into account?',
+      o: ['Between 30 and 45', 'Between 14 and 293', 'Exactly 37'], a: 1,
+      why: 'A standard deviation from five plants is itself a wild estimate: anything from 1.8 to 8.6 cm fits with it.',
+      tries: ['Do a few pilots one by one, and watch how the plan jumps up and down.', 'Do 500 pilots with 5 plants. How many labs plan an experiment that is too small?', 'How large must the pilot be before the plans come close to the truth?', 'What would you do instead of a larger pilot?'],
+      find: 'After a pilot of five plants, the planned sizes run from a handful to more than a hundred plants, and more than half of the labs plan too few. It takes a pilot of about the size of the real experiment before you can trust its standard deviation. So use a pilot to find out whether your protocol works. For the standard deviation, combine earlier experiments and the literature, and always show what happens to the sample size if your guess is off by a quarter.'
+    },
+    '18.3': {
+      tab: 'Designs', title: 'The only free lunch in this course',
+      lead: 'One question, one difference, one level of noise, and seven designs. How many plants does each of them cost for a power of 80%?',
+      params: { d: 'Difference to detect (cm)', sd: 'Standard deviation between plants (cm)', r: 'Correlation within a pair', sh: 'Share of the variance between shelves (%)', icc: 'Share of the variance between pots (%)', m: 'Seedlings per pot' },
+      reads: { two: 'Two groups: plants per group', paired: 'Pairs', block: 'Shelves, with two plants each', nested: 'Pots per group', worth: 'What the seedlings of one pot are worth together' },
+      lab: { x: 'Plants in the whole experiment', two: 'Two independent groups', paired: 'Pairs: two cuttings of one mother plant', block: 'Blocks: both treatments on every shelf', main: '2 × 2 factorial, main effects', multi: 'Two treatments against one control', nested: 'Several seedlings in one pot', inter: '2 × 2 factorial, interaction', ref: 'the reference', own: 'a different question: does one effect depend on the other?' },
+      q: 'Two independent groups take 74 plants. You use pairs of cuttings that resemble each other (correlation 0.7). How many plants do you need now?',
+      o: ['About 26', 'About 52', 'Still 74'], a: 0,
+      why: 'What the two cuttings have in common drops out of the comparison. Only the variation within a pair is left.',
+      tries: ['Lower the correlation within the pairs. From which value do pairs no longer save anything?', 'Raise the number of seedlings per pot from 5 to 100. How many pots does that save?', 'Set the share of the variance between pots to 0, and then to 100%. When is a seedling worth as much as a pot?', 'Compare the main effects with the interaction. How many times as many plants does the interaction take?'],
+      find: 'The same question costs 74 plants in two groups, 44 in blocks, and 26 in pairs, because pairs and blocks remove variation that you can recognise beforehand. A factorial design answers two questions for the price of one, but an interaction of the same size takes about four times as many plants. More seedlings in the same pot help a little at first, and soon hardly at all: a hundred of them are worth less than four independent plants when a quarter of the variance lies between the pots. So before you buy more plants, look for a better design.'
+    },
+    '18.4': {
+      tab: 'Fish or readings', title: 'More readings do not make more fish',
+      lead: 'A drug lowers the heart rate of zebrafish. Fish are expensive and readings are cheap, so why not measure a few fish very often?',
+      params: { f: 'Fish per group', k: 'Readings per fish', d: 'Effect of the drug (beats per minute)', sf: 'SD between fish', sr: 'SD between readings of one fish' }, acts: { sim: 'Carry out 200 experiments' },
+      reads: { pw: 'Power', sim: 'Significant in the simulation', tot: 'Readings in all', top: 'Power with endless readings per fish', more: 'Power with one more fish per group' },
+      lab: { x: 'Readings per fish', y: 'Power', you: '{f} fish per group (yours)', others: 'other numbers of fish', sim: 'simulated experiments' },
+      q: 'Three fish per group, ten readings each. You go to forty readings per fish. What happens to the power?',
+      o: ['It becomes about four times as large', 'It doubles', 'It hardly changes'], a: 2,
+      why: 'More readings tell you more about these six fish. They tell you nothing about how much fish differ.',
+      tries: ['Raise the number of readings for three fish. Where does the curve stop?', 'Now add fish instead. How many do you need for 80%?', 'Carry out 200 experiments, and compare the outcome with the curve. Then do it again. How much does it wobble?', 'Set the SD between fish to 0. Do the readings help now? When would that be realistic?'],
+      find: 'Three fish per group have a power of about 24%, whether you take ten readings or forty. Every line soon becomes flat, and only more fish lift you to the next line: ten per group bring you to about 80%. You can find the same number by simulation: let the computer do the experiment a few hundred times, and count how often it finds the effect. That works for any design, also when there is no formula. And if you cannot write down how to simulate your experiment, you are not ready to do it.'
+    },
+    '18.5': {
+      tab: 'Winner’s curse', title: 'Significant, and far too large',
+      lead: 'Five thousand labs study the same fertiliser. The true effect is the same for all of them, but the experiments are small. Like a journal that prefers positive results, we look at the significant ones.',
+      params: { n: 'Plants per group', d: 'True difference (cm)' }, acts: { again: 'Let 5 000 other labs do it' },
+      reads: { pw: 'Significant studies', all: 'Average estimate, all studies', sig: 'Average estimate, significant studies', ex: 'Significant estimate against the truth', plan: 'Plants per group in a follow-up planned on that', pw2: 'Real power of that follow-up' },
+      lab: { x: 'Estimated difference (cm)', y: 'Studies', true: 'the truth', yes: 'significant', no: 'not significant', mean: 'average of the significant ones' },
+      q: 'The true difference is 2 cm, and each lab uses 10 plants per group. What do the significant studies find on average?',
+      o: ['About 2 cm', 'Less than 2 cm', 'About 3.5 cm'], a: 2,
+      why: 'With so few plants, a difference of 2 cm is not enough to become significant. Only labs with luck on their side pass the filter.',
+      tries: ['Compare the average of all studies with the average of the significant ones.', 'Raise the number of plants to 37, and then to 100. What happens to the exaggeration?', 'With 4 plants per group: do some labs find a significant effect in the wrong direction?', 'You plan a follow-up on a significant estimate from a small study. How large is your real chance of success?'],
+      find: 'All studies together are right on average. But with 10 plants per group, the significant ones report about 3.5 cm where the truth is 2 cm, and hardly any of them gets the size right. This is the winner’s curse: with low power, being significant and being accurate hardly go together. Plan a new study on such an estimate, and you take 13 plants per group and have a real power of about 37%. Then the effect "fails to replicate", although nobody cheated. With enough power, the curse disappears.'
+    },
+    '18.6': {
+      tab: 'Afterwards', title: 'The p-value in another costume',
+      lead: 'Your result is not significant, and a reviewer asks for the "observed power": the power, calculated from the difference and the standard deviation that you found. What does that number add?',
+      params: { d: 'True difference (cm)', n: 'Plants per group' }, acts: { one: 'One study', many: '50 studies', again: 'Start again' },
+      reads: { p: 'p-value of the last study', o: 'Its observed power', real: 'True power', ci: '95% interval of the difference', n: 'Studies' },
+      lab: { x: 'p-value', y: 'Observed power', real: 'true power', last: 'the last study' },
+      q: 'A study gives p = 0.05 exactly. What is its observed power?',
+      o: ['About 5%', 'About 50%', 'About 80%', 'Impossible to say'], a: 1,
+      why: 'Observed power is calculated from the same numbers as the p-value. Each p has its own observed power, and for p = 0.05 it is about 50%.',
+      tries: ['Do 50 studies. Does any of them leave the curve?', 'Look at the studies with p above 0.05. How high does their observed power get?', 'Compare the observed power with the true power. Does the one tell you anything about the other?', 'Look at the interval of a study that is not significant. What can it exclude?'],
+      find: 'All studies lie on one curve. If you know p, you know the observed power, so it adds nothing. A result that is not significant always has an observed power below about 50%, whatever the true power is, and the calculation will therefore "explain" every negative result as a lack of power. If you want to know what a finished study could exclude, look at the interval. If it runs from −0.3 to 0.4 cm, there is no important effect. If it runs from −3 to 4 cm, you have learned very little.'
+    },
+    '19.1': {
+      tab: 'The duck test', title: 'A good test, a positive duck, and probably healthy',
+      lead: 'You screen wild ducks for avian influenza. The test finds 90% of the infected birds, and is correctly negative in 95% of the healthy ones. You catch a duck, and it tests positive. How sure are you that it is infected? Do not calculate, but count.',
+      params: { prev: 'Infected ducks in the region (%)', sens: 'Infected ducks that test positive (%)', spec: 'Healthy ducks that test negative (%)' }, acts: { next: 'Test the positive ones again', first: 'Back to the first test' },
+      reads: { prior: 'Infected, before this test', pos: 'Positive tests among 1 000 ducks', post: 'Infected, if the test is positive', npv: 'Healthy, if the test is negative', fa: 'False alarms among the positive tests' },
+      lab: { pic: '1 000 ducks', flock: '1 000 ducks, of which {q} are infected.', again: 'Test {t}: 1 000 ducks that were positive every time so far. Of these, {q} are infected.', tp: 'infected, positive: {n}', fn: 'infected, but missed: {n}', fp: 'healthy, but positive: {n}', tn: 'healthy, negative: {n}' },
+      q: 'Of all ducks, 2% are infected. Yours tests positive. How likely is it that it is infected?',
+      o: ['About 90%', 'About 95%', 'About 27%'], a: 2,
+      why: 'Of 1 000 ducks, 18 are infected and positive, and 49 are healthy and positive. So 18 out of 67.',
+      tries: ['Count the coloured ducks: how many are orange, and how many blue?', 'Test the positive ones again. How sure are you after the second test?', 'What if 20% of the ducks are infected, as in an outbreak? And 0.1%?', 'You may improve one thing: find more infected ducks, or give fewer false alarms. Which one helps most when the infection is rare?'],
+      find: 'The test is good, but the infection is rare. So there are many more healthy ducks that can give a false alarm than infected ones that can give a true one. "How probable is a positive test, if the duck is infected?" (90%) and "How probable is an infection, if the test is positive?" (27%) are different questions. To get from one to the other you need the prior: what you knew before the test. After a second positive test the outcome is 87%, provided that the two tests make their errors independently: today’s posterior is tomorrow’s prior.'
+    },
+    '19.2': {
+      tab: 'Prior and data', title: 'Two people, the same seeds',
+      lead: 'A new seed lot: you sow ten seeds, and six germinate. The supplier says that it is usually about 80%. A sceptic believes nothing beforehand. What should each of them think now?',
+      params: { c: 'Germination that you expect beforehand', w: 'How sure are you? Worth this many earlier seeds', th: 'Limit: the rate should be above' }, acts: { ten: 'Sow 10 more', hundred: 'Sow 100 more', again: 'Take another seed lot' },
+      reads: { data: 'Germinated so far', ea: 'Best estimate of the sceptic', eb: 'Your best estimate', ci: 'Your 95% credible interval', pa: 'Above the limit, says the sceptic', pb: 'Above the limit, say you' },
+      lab: { x: 'Germination rate', y: 'Plausibility', flat: 'the sceptic', own: 'you', prior: 'dashed: before the data', data: 'the data alone' },
+      q: 'The two disagree after 10 seeds. What happens after a few hundred?',
+      o: ['They still disagree, because their priors differ', 'They end up close together', 'The sceptic always wins'], a: 1,
+      why: 'The posterior is a compromise between the prior and the data. With many data, the prior hardly counts any more.',
+      tries: ['Sow 10 more a few times, and then 100 more. When do the two curves meet?', 'Make the prior worth 200 seeds. How many data does it take now to change your mind?', 'Be very sure of something wrong: expect 0.1. What does your curve say after 10 seeds, and after 300?', 'Move the limit. "The probability that the rate is above 50%": was any earlier method allowed to say that?'],
+      find: 'The prior and the data each count according to the information they carry. After ten seeds, the prior that is worth twenty seeds still leads. After a hundred, the data have the upper hand, and the two curves nearly merge. The outcome is not one number but a whole distribution, and you can ask it whatever you like: the sceptic gives a probability of about 73% that more than half of the seeds will germinate. Only somebody who is completely sure beforehand cannot be reached by any data.'
+    },
+    '19.3': {
+      tab: 'More than 2 cm?', title: 'The question that a grower asks',
+      lead: 'The fertiliser of module 4 once more, on the same plants. The grower does not ask for a p-value, but for the chance that the gain is more than 2 cm, since that is what it takes to recover the cost.',
+      params: { s0: 'Width of the prior (SD, cm)', m0: 'Centre of the prior (cm)', n: 'Plants per group', th: 'Gain that you need (cm)' }, acts: { again: 'Repeat the experiment' },
+      reads: { est: 'Estimate from the data alone', ci: '95% confidence interval', med: 'Bayesian estimate', cr: '95% credible interval', any: 'Probability of any gain', th: 'Probability of the gain that you need' },
+      lab: { x: 'Effect of the fertiliser (cm)', y: 'Plausibility', prior: 'prior: before the data', data: 'the data', post: 'posterior: after the data' },
+      q: 'With a mild prior, how does the Bayesian interval compare with the confidence interval?',
+      o: ['It is much narrower', 'It is almost the same', 'It is much wider'], a: 1,
+      why: 'With reasonable data and a mild prior, the numbers hardly differ. What differs is what you may say about them.',
+      tries: ['Set the width of the prior to 1 cm: a sceptic who does not believe in large effects. What happens to the estimate?', 'Set it to 50 cm. Does anything change compared with 5 cm?', 'Move the gain that you need from 0 to 4 cm, and follow the probability.', 'Take 4 plants per group, and then 100. When does the prior matter?'],
+      find: 'The mild prior and the very wide one give almost the same answer as module 4: about 1.1 to 4.3 cm. But now you may say that the true effect lies in it with a probability of 95%, given this model and this prior, and that a gain of more than 2 cm has a probability of about 81%. The sceptic with a prior of 1 cm ends at 1.6 cm. So "it works" is a robust conclusion, and "it gives more than 2 cm" is not. Always repeat the analysis with another reasonable prior. If the conclusion changes, the data are not strong enough to settle the matter.'
+    },
+    '19.4': {
+      tab: 'A stubborn prior', title: 'The prior that did the experiment',
+      lead: 'A group believes firmly in its growth promoter, so it starts from a narrow prior around 3 cm. Money is short: four plants per group. In reality the product does nothing. Let a thousand such groups do the experiment.',
+      params: { m0: 'What they believe beforehand (cm)', s0: 'How firmly: width of the prior (SD, cm)', n: 'Plants per group', d: 'True effect (cm)' }, acts: { again: 'Another 1 000 groups' },
+      reads: { w: 'Share of the data in the answer', pw: 'Share of the prior in the answer', yes: 'Groups that are at least 95% sure that it works', weak: 'The same, with a mild prior', d: 'True effect' },
+      lab: { x: 'Effect (cm)', x2: 'Estimate (cm)', one: 'The first group', all: 'All 1 000 groups', prior: 'prior', data: 'data', post: 'posterior', true: 'the truth' },
+      q: 'The product does nothing. How many of the thousand enthusiastic groups end up at least 95% sure that it works?',
+      o: ['About 5%', 'About half', 'All of them'], a: 2,
+      why: 'With four plants per group, the data contribute only 10% of the answer. The rest is the prior talking to itself.',
+      tries: ['Compare the prior with the posterior of the first group. What did they learn from the experiment?', 'Give them more plants. How many does it take before the truth gets a chance?', 'Widen the prior to 2 or 3 cm, with four plants. How many groups are fooled now?', 'Turn it around: a true effect of 3 cm, and a group that firmly believes in 0. What do they conclude?'],
+      find: 'Every one of the enthusiastic groups is sure of a product that does nothing, and no outcome could have changed their minds. That is not an experiment, but a belief with decorations. With a mild prior only a few per cent are fooled. Even with 128 plants per group, the narrow prior still does harm. The defence is not to avoid priors but to show them: draw the prior and the posterior in one figure. If they look the same, you have learned nothing from the data.'
+    },
+    '19.5': {
+      tab: 'A random walk', title: 'How to walk to the posterior',
+      lead: 'For most models nobody can write down the posterior. A computer finds it by walking. It proposes a random step. Is the new place more plausible? Then it goes there. Less plausible? Then it goes there sometimes. Here the walk looks for the germination rate, after 6 of 10 seeds.',
+      params: { st: 'Size of the steps (SD)' }, acts: { one: 'One step', some: '100 steps', many: '5 000 steps', again: 'Start again' },
+      reads: { n: 'Steps', acc: 'Proposals accepted', walk: 'Rate above 50%, according to the walk', exact: 'Rate above 50%, exact' },
+      lab: { step: 'Step (the last 300)', x: 'Germination rate', hist: 'Where the walk has been', walk: 'the walk', exact: 'the exact posterior', start: 'The walk starts in a silly place: 5%. Take a step.', up: 'The new place is more plausible, so the walk goes there.', lucky: 'The new place is less plausible (ratio {r}), but the walk goes there all the same.', stay: 'The new place is less plausible (ratio {r}), and this time the walk stays where it is.' },
+      q: 'Why does the walk sometimes accept a place that is less plausible?',
+      o: ['Otherwise it would climb to the top and stay there', 'To save time', 'By mistake'], a: 0,
+      why: 'We do not want only the most plausible value. We want all plausible values, each as often as it deserves.',
+      tries: ['Take single steps from the start. How soon does the walk leave the silly place?', 'Take 5 000 steps, and compare the bars with the curve.', 'Choose tiny steps of 0.01, and start again with 100 steps. What goes wrong?', 'Choose huge steps of 2. How many proposals are accepted, and what does the walk look like?'],
+      find: 'After enough steps, the walk has been everywhere in the right proportion, and counting is all you need: the share of steps above 50% is the probability you were looking for. With tiny steps almost everything is accepted, but the walk creeps, and it takes very long to see the whole landscape. With huge steps it stays where it is most of the time. That is why you check whether the computer has finished its work: several independent walks should tell the same story (Rhat close to 1), and there should be enough effective steps (n_eff).'
     }
   }
 };

@@ -24,6 +24,7 @@ LANG.nl.guide = {
   other: 'Als dat niet past',
   see: 'Bekijk hoe het werkt',
   own: 'Probeer het op je eigen gegevens',
+  calc: 'Open de powercalculator',
   code: 'In R',
   names: 'Vervang my_data en de kolomnamen (y, x, group, individual) door de jouwe.',
   clear: 'Begin opnieuw',
@@ -47,7 +48,8 @@ LANG.nl.guide = {
     rrep: 'Hoeveel metingen heb je per individu?',
     npred: 'Met hoeveel variabelen voorspel je?',
     curve: 'Hoe ziet het verband eruit?',
-    lrep: 'Hoeveel antwoorden heb je per individu?'
+    lrep: 'Hoeveel antwoorden heb je per individu?',
+    mwhat: 'Welk soort patroon zoek je?'
   },
   hint: {
     factors: 'Een factor is iets dat je varieert of waarop je sorteert, zoals behandeling, geslacht of temperatuur.',
@@ -67,8 +69,10 @@ LANG.nl.guide = {
       compare: 'Vergelijk groepen',
       relate: 'Een getal met iets anders in verband brengen',
       many: 'Een patroon vinden in veel variabelen',
-      plan: 'Plannen hoeveel individuen ik nodig heb'
+      plan: 'Plannen hoeveel individuen ik nodig heb',
+      belief: 'Zeggen hoe waarschijnlijk het is dat een effect groot genoeg is'
     },
+    mwhat: { view: 'Een beeld dat het grootste deel van de variatie toont', groups: 'Groepen die nog niemand een naam heeft gegeven' },
     cwhat: {
       number: 'Een meting (lengte, gewicht, activiteit)',
       yesno: 'Ja of nee, of een categorie',
@@ -249,6 +253,18 @@ LANG.nl.guide = {
       what: 'Je beslist welk verschil ertoe zou doen, schat de spreiding, en berekent hoeveel individuen je nodig hebt om het te vinden, voor je begint.',
       check: 'Waar komt je standaardafwijking vandaan? Haal ze uit eerder werk, en neem ze liever te groot dan te klein.',
       other: 'Ligt het aantal vast? Draai de vraag dan om: welk verschil zou je nog kunnen aantonen?'
+    },
+    CLUSTER: {
+      name: 'Clusteranalyse',
+      what: 'Ze sorteert individuen in groepen waarvan de leden op elkaar lijken. k-means past bij veel individuen en compacte groepen; een boom toont hoe de groepen zich tot elkaar verhouden.',
+      check: 'Kies eerst wat “gelijkend” betekent: hetzelfde niveau, of dezelfde vorm? Schaal de variabelen, tenzij ze dezelfde eenheid hebben. En vraag je af of het antwoord ook één groep kan zijn.',
+      other: 'Ken je de groepen al, en wil je er nieuwe individuen aan toewijzen? Dat is classificatie, en die heeft haar eigen methodes. En test de groepen nooit op de variabelen die ze gemaakt hebben.'
+    },
+    BAYES: {
+      name: 'Bayesiaanse schatting',
+      what: 'Je vertrekt van wat vooraf aannemelijk is (de prior), voegt de gegevens toe, en krijgt een verdeling van aannemelijke effecten. Daaruit lees je de kans af dat het effect groter is dan wat je nodig hebt.',
+      check: 'Kies de prior voor je de gegevens ziet, en doe de analyse opnieuw met een andere redelijke prior. Kijk naar Rhat (onder 1,01) en n_eff (minstens enkele honderden).',
+      other: 'Met een standaardproefopzet, genoeg gegevens en lezers die p-waarden verwachten, geven een t-toets en zijn interval bijna dezelfde getallen.'
     }
   }
 };
@@ -1333,6 +1349,374 @@ LANG.nl.ex = {
       boot: 'De bootstrap toont hoe onzeker een schatting is, als de steekproef tenminste eerlijk is en niet te klein.',
       perm: 'Een permutatietoets vraagt of er een verschil of een verband is. Hij geeft geen interval voor een schatting.',
       none: 'Toch wel, een van beide kan het: de steekproef is eerlijk, en de vraag past.'
+    }
+  },
+  '17.a': {
+    t: 'Niveau of vorm?',
+    q: '{s} Welke afstand gebruik je?',
+    hint: 'Gaat het je om hoe hoog de waarden zijn, of om hoe ze stijgen en dalen?',
+    o: { level: 'Rechtlijnige afstand: het niveau telt', shape: 'Correlatieafstand: de vorm telt' },
+    w: {
+      level: 'Dan zouden twee die op dezelfde manier reageren, maar op een ander niveau, ver uit elkaar belanden.',
+      shape: 'Dan zouden een hoge en een lage waarde samen kunnen belanden, zolang het patroon maar hetzelfde is.'
+    },
+    s: {
+      blood: 'Je zoekt patiënten met gelijkende waarden voor cholesterol, glucose en bloeddruk.',
+      genes: 'Je zoekt genen die samen aangaan tijdens de ontwikkeling.',
+      lakes: 'Je zoekt meren met hetzelfde seizoenspatroon in de algengroei, al zijn sommige veel rijker dan andere.',
+      soil: 'Je zoekt percelen met ongeveer dezelfde hoeveelheden stikstof, fosfor en kalium.',
+      leaf: 'Je zoekt bladeren met ongeveer dezelfde lengte, breedte en dikte.',
+      day: 'Je zoekt dieren die op dezelfde uren actief zijn, of ze nu veel of weinig bewegen.'
+    },
+    ok: {
+      blood: 'Een hoge cholesterol is niet hetzelfde als een lage. Het niveau telt (na schalen, want de eenheden verschillen).',
+      genes: 'Ze mogen talrijk of zeldzaam zijn: wat telt, is dat ze samen stijgen en dalen.',
+      lakes: 'Het rijke en het arme meer hebben hetzelfde ritme, en daar vraag je naar.',
+      soil: 'Je vraagt hoeveel er is, dus telt het niveau.',
+      leaf: 'Grootte is een niveau. Twee bladeren met dezelfde verhoudingen kunnen sterk in grootte verschillen.',
+      day: 'De uren maken het patroon. Hoeveel ze bewegen, doet er hier niet toe.'
+    }
+  },
+  '17.b': {
+    t: 'Waar gaat het centrum heen?',
+    q: 'In een spelletje k-means horen vier remzones bij dezelfde groep: {a} mm. Een vijfde, {out} mm, hoort bij een andere groep. Naar welke waarde gaat het centrum van de eerste groep?',
+    hint: 'Dat er “mean” (gemiddelde) in de naam zit, is geen toeval.',
+    ok: 'Het gemiddelde van zijn eigen vier leden: {sum} / 4 = {m} mm.',
+    w: {
+      median: 'Dat is de mediaan. k-means verplaatst het centrum naar het gemiddelde.',
+      mid: 'Dat is halverwege tussen de kleinste en de grootste. Gebruik alle vier de waarden.',
+      all: 'Je hebt de vijfde waarde meegeteld, maar die hoort bij een andere groep.'
+    }
+  },
+  '17.c': {
+    t: 'Buren in een boom',
+    q: 'Welk isolaat lijkt het meest op isolaat {x}?',
+    hint: 'Kijk niet naar wie naast wie staat. Ga vanaf {x} omhoog tot zijn tak een andere ontmoet.',
+    y: 'Ongelijkheid',
+    iso: 'Isolaat {n}',
+    same: 'Deze twee liggen even dichtbij',
+    ok: 'De tak van {x} ontmoet die van {p} op een hoogte van {lo}, en die van {far} pas op {hi}. De volgorde van links naar rechts zegt weinig, want elke vork kan worden omgedraaid.',
+    w: { far: 'Ze staan naast elkaar, maar hun takken ontmoeten elkaar pas bovenaan.', same: 'Vergelijk de hoogtes waarop hun takken die van {x} ontmoeten.', p: '' }
+  },
+  '17.d': {
+    t: 'Een eerlijke test?',
+    q: '{s} Is dat een eerlijke controle van de groepen?',
+    hint: 'Speelden de gegevens van de controle een rol bij het maken van de groepen?',
+    o: { fair: 'Ja, dit kan als bewijs gelden', circle: 'Nee, dit is een cirkelredenering' },
+    w: {
+      fair: 'De groepen zijn gemaakt om juist hierin te verschillen. De uitkomst stond dus vooraf vast.',
+      circle: 'Deze informatie speelde geen rol bij het maken van de groepen, en had ze dus kunnen tegenspreken.'
+    },
+    s: {
+      select: 'Je selecteert de 100 genen die het sterkst verschillen tussen responders en non-responders, clustert de patiënten op die genen, en de twee groepen komen uit elkaar.',
+      same: 'Je clustert cellen op 50 genen, en vergelijkt de groepen dan voor dezelfde 50 genen met gecorrigeerde t-toetsen.',
+      stain: 'Je clustert cellen op hun genexpressie, en dan blijkt een kleuring voor een oppervlakte-eiwit maar één groep te kleuren.',
+      fresh: 'Je herhaalt het hele experiment met nieuwe dieren, en dezelfde groepen duiken weer op.',
+      half: 'Je maakt de groepen met de helft van de genen, en vergelijkt ze voor de andere helft.',
+      diet: 'Je clustert vissen op lengte en gewicht, en toont dan met een t-toets dat de groepen in lengte verschillen.'
+    },
+    ok: {
+      select: 'De selectie gebruikte het antwoord al. Deze patiënten moeten wel uit elkaar komen, zelfs als de genen zuivere ruis zijn.',
+      same: 'De groepen zijn gevormd om in deze genen te verschillen. Geen correctie voor meervoudig testen herstelt dat.',
+      stain: 'De kleuring is een ander soort bewijs, en had ook beide groepen gelijk kunnen kleuren.',
+      fresh: 'Nieuwe gegevens zijn de beste controle van allemaal.',
+      half: 'Bij zuivere ruis zou de andere helft niets tonen. Deze test kan dus mislukken, en daarom is hij iets waard.',
+      diet: 'De lengte hielp de groepen maken, dus natuurlijk verschillen ze in lengte.'
+    }
+  },
+  '18.a': {
+    t: 'Op de achterkant van een envelop',
+    q: 'Je wilt een verschil van {d} eenheden aantonen, en de standaardafwijking is {sd}. Hoeveel individuen per groep heb je ongeveer nodig, voor een power van 80%?',
+    hint: 'Gebruik 16 × SD² / verschil².',
+    ok: '{sd} / {d} = {r}, in het kwadraat is dat {r2}, en 16 keer dat geeft {n} per groep. R geeft er een of twee meer, omdat het de t-verdeling gebruikt.',
+    w: {
+      once: 'Je vergat de verhouding van de ruis tot het effect te kwadrateren.',
+      both: 'Dat is het totaal voor twee groepen. De vraag was per groep.',
+      turned: 'Je hebt de verhouding omgekeerd. Meer ruis moet meer individuen vragen.'
+    }
+  },
+  '18.b': {
+    t: 'Een kleiner effect',
+    q: 'Om een verschil van {d} slagen per minuut aan te tonen heb je {n} vissen per groep nodig. Hoeveel heb je er nodig voor een verschil van {e}?',
+    hint: 'Het effect is {k} keer zo klein. De verhouding van ruis tot effect wordt gekwadrateerd.',
+    ok: 'Een effect dat {k} keer zo klein is, vraagt {k}² = {k2} keer zo veel vissen: ongeveer {a} per groep.',
+    w: {
+      linear: 'Je hebt met {k} vermenigvuldigd. De verhouding wordt gekwadrateerd, dus vermenigvuldig met {k2}.',
+      turned: 'Een kleiner effect is moeilijker te zien, dus heb je meer vissen nodig, niet minder.',
+      same: 'Dat aantal volstond alleen voor het grotere effect.'
+    }
+  },
+  '18.c': {
+    t: 'Wat is een pot waard?',
+    q: 'In een pot staan {m} zaailingen, en het aandeel van de variantie dat tussen de potten zit (de intraclasscorrelatie) is {i}. Hoeveel onafhankelijke planten zijn deze {m} zaailingen waard?',
+    hint: 'm / (1 + (m − 1) × ICC)',
+    ok: '{m} / {f} = {w}. Zaailingen in één pot vertellen je deels hetzelfde verhaal.',
+    w: {
+      all: 'Alleen als de potten helemaal niet verschilden. Zaailingen in één pot lijken op elkaar.',
+      one: 'Dat zou kloppen als alle zaailingen van een pot identiek waren. Ze voegen wel iets toe.',
+      part: 'Het verlies groeit met het aantal zaailingen. Gebruik de formule uit de hint.'
+    }
+  },
+  '18.d': {
+    t: 'Een betere proefopzet',
+    q: '{s} Wat levert het meest op?',
+    hint: 'Welke variatie kun je vooraf herkennen? En wat is hier de experimentele eenheid?',
+    o: { pair: 'In paren werken', block: 'In blokken werken', units: 'Meer experimentele eenheden nemen' },
+    w: {
+      pair: 'Is er hier iets dat per twee komt, en waarvan elke helft een andere behandeling kan krijgen?',
+      block: 'Is er hier een bron van variatie die je gelijk over alle behandelingen kunt verdelen?',
+      units: 'Dat helpt altijd, maar hier win je meer voor minder door variatie weg te nemen die je kent.'
+    },
+    s: {
+      eyes: 'Je test oogdruppels op 20 konijnen: 10 krijgen het geneesmiddel in beide ogen, en 10 krijgen een placebo in beide.',
+      donors: 'Je vergelijkt behandelde en onbehandelde cellen. Elke donor geeft genoeg cellen voor beide, maar je was van plan verschillende donoren te gebruiken.',
+      shelves: 'Je vergelijkt vier meststoffen in een groeikamer met zes schappen, en elk schap heeft zijn eigen licht en temperatuur.',
+      days: 'Je vergelijkt drie behandelingen, je kunt maar 12 dieren per dag aan, en de ene dag is de andere niet.',
+      pots: 'De meststof zit in het water van de pot. Je hebt 3 potten per behandeling, met elk 30 zaailingen.',
+      dishes: 'Je behandelt 3 schaaltjes per conditie, en je meet 500 cellen in elk schaaltje.'
+    },
+    ok: {
+      eyes: 'Het ene oog het geneesmiddel, het andere de placebo. Dan vallen de verschillen tussen konijnen weg (op voorwaarde dat het middel in zijn eigen oog blijft).',
+      donors: 'Behandel de helft van de cellen van elke donor. De verschillen tussen donoren vallen weg.',
+      shelves: 'Zet elke meststof op elk schap. Dan vallen de verschillen tussen de schappen weg uit de vergelijking.',
+      days: 'Doe elke dag alle drie de behandelingen, met elk vier dieren. Dan kan de dag de vergelijking niet meer verstoren.',
+      pots: 'De pot is de eenheid. Dertig zaailingen kennen hun pot vanbuiten. Tien potten met elk een paar zaailingen zouden je veel meer vertellen.',
+      dishes: 'Het schaaltje is de eenheid, dus n = 3. Minder cellen en meer schaaltjes, liefst uit aparte experimenten.'
+    }
+  },
+  '18.e': {
+    t: 'Er zullen er sterven',
+    q: 'Je hebt op het einde {n} dieren per groep nodig, en je verwacht {l}% te verliezen. Met hoeveel begin je per groep?',
+    hint: 'Na de verliezen moeten er {n} over zijn. Door welk getal deel je?',
+    ok: '{n} / {q} = {e}, dus {a} dieren. Rond altijd naar boven af.',
+    w: {
+      times: 'Je hebt {l}% bij {n} opgeteld. Maar je verliest {l}% van het grotere getal, en dan kom je net tekort.',
+      round: 'Je hebt naar beneden afgerond. Dan kom je net tekort.',
+      none: 'Dan hou je er op het einde te weinig over.'
+    }
+  },
+  '19.a': {
+    t: 'Tel de eenden',
+    q: 'In een streek is {pr}% van de eenden besmet. Een test vindt {se}% van de besmette eenden, en is terecht negatief bij {sp}% van de gezonde. Jouw eend test positief. Wat is de kans dat ze besmet is, in procent?',
+    hint: 'Stel je 1 000 eenden voor. Hoeveel besmette testen positief, en hoeveel gezonde?',
+    ok: 'Van 1 000 eenden zijn er {I} besmet, en {tp} daarvan testen positief. Van de {H} gezonde testen er {fp} positief. Dus {tp} op {all}: {a}%.',
+    w: {
+      sens: 'Dat is de kans op een positieve test, als de eend besmet is. Je zoekt het omgekeerde.',
+      spec: 'Dat is de kans op een negatieve test, als de eend gezond is.',
+      prev: 'Dat is wat je voor de test wist. De positieve test heeft je iets verteld.',
+      count: 'Dat is een aantal eenden. Deel het door alle positieve eenden.',
+      turned: 'Dat is de kans dat de eend gezond is.'
+    }
+  },
+  '19.b': {
+    t: 'Oude zaden en nieuwe',
+    q: 'Je prior voor de kiemkracht is {w} eerdere zaden waard, waarvan er {u} ontkiemden. Nu zaai je {n} zaden, en {k} ontkiemen. Welke kiemkracht is nu de aannemelijkste, in procent?',
+    hint: 'Tel ze gewoon op: alle zaden die ontkiemden, en alle zaden.',
+    ok: '{u} + {k} = {su} van {w} + {n} = {sn} zaden, dus {a}%. De posterior ligt tussen de prior en de gegevens.',
+    w: {
+      data: 'Dat is het antwoord van de gegevens alleen. En je prior?',
+      prior: 'Dat is nog altijd je prior. De nieuwe zaden tellen ook mee.',
+      mean: 'Je hebt het midden van de twee genomen. Maar elk telt mee volgens zijn aantal zaden.'
+    }
+  },
+  '19.c': {
+    t: 'Wie mag dit zeggen?',
+    q: '“{s}” Bij welk resultaat hoort deze zin?',
+    hint: 'Gaat hij over de gegevens, over de methode, of over het effect zelf?',
+    o: { p: 'Een p-waarde', conf: 'Een 95%-betrouwbaarheidsinterval', cred: 'Een 95%-geloofwaardigheidsinterval, of een ander deel van een posterior' },
+    w: {
+      p: 'Een p-waarde gaat over gegevens: hoe verrassend ze zouden zijn als er geen effect was.',
+      conf: 'Een betrouwbaarheidsinterval belooft iets over de methode, over vele studies.',
+      cred: 'Een posterior spreekt over het effect zelf, gegeven deze gegevens en een prior.'
+    },
+    s: {
+      h0: 'Als de meststof niets deed, zou een zo groot verschil in 1 van de 700 experimenten voorkomen.',
+      many: 'Als we de studie vele keren herhaalden, zou 95% van de zo gemaakte intervallen het echte verschil bevatten.',
+      inside: 'Gegeven deze gegevens en onze prior ligt het echte verschil met een kans van 95% tussen 1,1 en 4,3 cm.',
+      limit: 'Er is een kans van 81% dat de meststof meer dan 2 cm geeft.',
+      least: 'Als er geen verschil was, zouden minstens zo extreme gegevens zeldzaam zijn.',
+      method: 'Deze procedure vangt de waarheid in 95 van de 100 studies, maar we weten niet of dat in de onze zo is.'
+    },
+    ok: {
+      h0: 'De zin vertrekt van “geen effect” en spreekt over de gegevens: dat is een p-waarde.',
+      many: 'De zin gaat over vele herhalingen, niet over dit ene interval: dat is een betrouwbaarheidsinterval.',
+      inside: 'Een kans voor het echte verschil zelf, met vermelding van de prior: dat is een geloofwaardigheidsinterval.',
+      limit: 'Een kans dat het effect een grens overschrijdt, kan alleen uit een posterior komen.',
+      least: 'Minstens zo extreme gegevens, als er geen verschil is: dat is de definitie van de p-waarde.',
+      method: 'Het vertrouwen hoort bij de procedure, niet bij dit ene interval.'
+    }
+  },
+  '19.d': {
+    t: 'Beslist de prior?',
+    q: 'Je deed dezelfde analyse met drie redelijke priors. De tabel toont de kans dat het effect groter is dan 1 cm. Wat rapporteer je?',
+    hint: 'Leiden de drie tot dezelfde conclusie?',
+    prior: 'Prior',
+    prob: 'Kans op meer dan 1 cm',
+    scep: 'Sceptisch',
+    mild: 'Mild',
+    wide: 'Heel breed',
+    o: {
+      firm: 'De conclusie hangt niet af van de prior',
+      weak: 'De gegevens zijn niet sterk genoeg om dit te beslechten',
+      pick: 'De hoogste van de drie, want die is het duidelijkst'
+    },
+    ok: {
+      firm: 'Zelfs de scepticus komt op {a}% uit. De discussie over de prior is voorbij.',
+      weak: 'Van {a}% tot {c}%: het antwoord hangt af van wat je vooraf geloofde. Toon ze alle drie, en verzamel meer gegevens.'
+    },
+    w: {
+      firm: 'Kijk naar de scepticus en naar de heel brede prior. Zouden ze dezelfde beslissing nemen?',
+      weak: 'Alle drie zeggen ze bijna hetzelfde. Dan is de prior niet langer het probleem.',
+      pick: 'Dan kies je de prior op zijn uitkomst. Kies hem voor je de gegevens ziet, en toon ook de andere.'
+    }
+  }
+};
+LANG.nl.plan = {
+  title: 'Hoeveel heb ik er nodig?',
+  lead: 'Kies de opzet van je experiment en vul je eigen getallen in. Je krijgt de steekproefgrootte, wat een kleinere nog kan aantonen, en een zin voor je methodesectie.',
+  design: 'Jouw proefopzet',
+  power: 'Power',
+  alpha: 'Significantieniveau (tweezijdig)',
+  loss: 'Verliezen die je verwacht (%)',
+  own: 'Hoeveel kun je je veroorloven?',
+  any: 'optioneel',
+  p: {
+    d: 'Kleinste verschil dat ertoe doet',
+    sd: 'Standaardafwijking',
+    r: 'Correlatie binnen een paar',
+    sb: 'Standaardafwijking tussen blokken',
+    k: 'Aantal vergelijkingen',
+    sp: 'Standaardafwijking tussen eenheden (potten)',
+    ss: 'Standaardafwijking binnen een eenheid (zaailingen)',
+    m: 'Metingen per eenheid',
+    p1: 'Proportie in groep 1 (0 tot 1)',
+    p2: 'Proportie in groep 2 (0 tot 1)',
+    m1: 'Gemiddeld aantal in groep 1',
+    m2: 'Gemiddeld aantal in groep 2',
+    th: 'Dispersie θ (klein = aantallen variëren sterk)',
+    hr: 'Hazardratio',
+    ev: 'Individuen met de gebeurtenis voor het einde (%)'
+  },
+  bad: 'Kijk de getallen met een rode rand na. Een decimale punt en een decimale komma werken allebei.',
+  badsame: 'Zonder verschil valt er niets aan te tonen. Vul het kleinste effect in dat voor jou nog van belang is.',
+  badblock: 'De standaardafwijking tussen blokken moet kleiner zijn dan de totale standaardafwijking.',
+  toomany: 'Met deze getallen zou je er meer dan tien miljoen nodig hebben. Zoek een andere proefopzet, of een groter effect.',
+  lossy: 'Als je onderweg {l}% verliest, begin dan met {b} in plaats van {n}.',
+  withown: 'Met {n} is de power {pw}.',
+  noeff: 'Geen enkel effect, hoe groot ook, haalt {pw}% met dat aantal.',
+  needed: 'nodig',
+  mine: 'het jouwe',
+  wanted: 'de power die je wilt',
+  wrong: 'En als je gok verkeerd is?',
+  guess: 'Als...',
+  asis: 'je getallen juist zijn',
+  smaller: 'het effect 25% kleiner is',
+  noisier: 'de standaardafwijking 25% groter is',
+  report: 'Voor je methodesectie',
+  reporthow: 'Vervang de delen tussen vierkante haakjes. Een ethische commissie zal precies daarnaar vragen.',
+  copysay: 'Kopieer de zin',
+  saylost: 'Omdat we {l}% verlies verwachten, beginnen we met {b}.',
+  learn: 'Zie waarom',
+  d: {
+    two: {
+      name: 'Twee groepen',
+      what: 'Twee aparte groepen, één meting per individu, vergeleken met een t-toets.',
+      n: 'Individuen per groep',
+      ans: 'Je hebt {n} individuen per groep nodig, {tall} in totaal.',
+      eff: 'Het kleinste verschil dat je met {pw}% power kunt aantonen, is {e}.',
+      mind: 'Is de variatie tussen individuen groot, dan zijn paren of blokken veel goedkoper dan meer individuen.',
+      say: 'Om een verschil van {d} [eenheid; het kleinste verschil dat ertoe doet, omdat ...] aan te tonen met {pw}% power bij een tweezijdig significantieniveau van {a}, uitgaande van een standaardafwijking van {sd} [bron], hebben we {n} individuen per groep nodig.'
+    },
+    paired: {
+      name: 'Paren, of voor en na',
+      what: 'Elk individu krijgt beide condities, of je werkt met paren die op elkaar lijken. De standaardafwijking is die tussen individuen. De calculator zet ze om in die van de verschillen.',
+      n: 'Paren',
+      ans: 'Je hebt {n} paren nodig, dus {tmeas} metingen.',
+      eff: 'Het kleinste verschil dat je met {pw}% power kunt aantonen, is {e}.',
+      mind: 'Voor en na zonder controlegroep kan je behandeling niet onderscheiden van het verstrijken van de tijd. Gebruik je zelf R: het vraagt de standaardafwijking van de verschillen.',
+      say: 'Om binnen paren een gemiddeld verschil van {d} [eenheid; het kleinste verschil dat ertoe doet, omdat ...] aan te tonen met {pw}% power bij een tweezijdig significantieniveau van {a}, uitgaande van een standaardafwijking van {sd} tussen individuen en een correlatie van {r} binnen paren [bron], hebben we {n} paren nodig.'
+    },
+    block: {
+      name: 'Blokken',
+      what: 'Elk blok (een schap, een dag, een worp) bevat elke behandeling één keer. De verschillen tussen de blokken vallen dan weg uit de vergelijking van twee behandelingen.',
+      n: 'Blokken',
+      ans: 'Je hebt {n} blokken nodig, met in elk één individu per behandeling: {tall} individuen voor twee behandelingen.',
+      eff: 'Het kleinste verschil dat je met {pw}% power kunt aantonen, is {e}.',
+      mind: 'Met meer dan twee behandelingen krijgt elk blok één individu meer per behandeling, en blijft het aantal blokken ongeveer gelijk. Vergelijk je meerdere keren, gebruik dan een strenger significantieniveau.',
+      say: 'Om een verschil van {d} [eenheid; het kleinste verschil dat ertoe doet, omdat ...] tussen twee behandelingen aan te tonen met {pw}% power bij een tweezijdig significantieniveau van {a}, uitgaande van een totale standaardafwijking van {sd}, waarvan {sb} tussen blokken [bron], hebben we {n} blokken nodig.'
+    },
+    multi: {
+      name: 'Meerdere groepen',
+      what: 'Meerdere behandelingen, elk vergeleken met één controle. Het significantieniveau wordt gedeeld door het aantal vergelijkingen (Bonferroni).',
+      n: 'Individuen per groep',
+      ans: 'Je hebt {n} individuen per groep nodig. Met {g} groepen is dat {tall}.',
+      eff: 'Het kleinste verschil dat je in elke vergelijking met {pw}% power kunt aantonen, is {e}.',
+      mind: 'Een powerberekening voor de ANOVA als geheel geeft een kleiner aantal, maar beantwoordt een andere vraag: is er ergens een verschil?',
+      say: 'Om een verschil van {d} [eenheid; het kleinste verschil dat ertoe doet, omdat ...] aan te tonen in elk van {k} geplande vergelijkingen met {pw}% power bij een globaal tweezijdig significantieniveau van {a} (Bonferroni), uitgaande van een standaardafwijking van {sd} [bron], hebben we {n} individuen per groep nodig.'
+    },
+    main: {
+      name: '2 × 2, hoofdeffecten',
+      what: 'Twee factoren met elk twee niveaus, volledig gekruist. Elk individu vertelt je iets over beide factoren.',
+      n: 'Individuen per combinatie',
+      ans: 'Je hebt {n} individuen per combinatie nodig, {tall} in totaal, voor beide hoofdeffecten.',
+      eff: 'Het kleinste hoofdeffect dat je met {pw}% power kunt aantonen, is {e}.',
+      mind: 'Dit aantal is veel te klein voor de interactie. Is dat je echte vraag, kies dan de volgende proefopzet.',
+      say: 'Om een hoofdeffect van {d} [eenheid; het kleinste verschil dat ertoe doet, omdat ...] van elk van beide factoren aan te tonen in een 2 × 2-proefopzet met {pw}% power bij een tweezijdig significantieniveau van {a}, uitgaande van een standaardafwijking van {sd} [bron], hebben we {n} individuen per combinatie nodig.'
+    },
+    inter: {
+      name: '2 × 2, interactie',
+      what: 'Hangt het effect van de ene factor af van de andere? Je vult het verschil tussen de twee effecten in.',
+      n: 'Individuen per combinatie',
+      ans: 'Je hebt {n} individuen per combinatie nodig, {tall} in totaal.',
+      eff: 'De kleinste interactie die je met {pw}% power kunt aantonen, is {e}.',
+      mind: 'Een interactie vraagt ongeveer vier keer zo veel individuen als een hoofdeffect van dezelfde grootte. Een niet-significante interactie in een kleiner experiment zegt bijna niets.',
+      say: 'Om een interactie van {d} [eenheid; het kleinste verschil tussen de twee effecten dat ertoe doet, omdat ...] aan te tonen in een 2 × 2-proefopzet met {pw}% power bij een tweezijdig significantieniveau van {a}, uitgaande van een standaardafwijking van {sd} [bron], hebben we {n} individuen per combinatie nodig.'
+    },
+    nested: {
+      name: 'Potten, kooien of schaaltjes',
+      what: 'De behandeling wordt aan een pot, een kooi of een schaaltje gegeven, en je meet er meerdere zaailingen, dieren of cellen in. De pot is de experimentele eenheid.',
+      n: 'Eenheden (potten) per groep',
+      ans: 'Je hebt {n} eenheden per groep nodig, {tpots} in totaal, en dus {tall} metingen.',
+      eff: 'Het kleinste verschil dat je met {pw}% power kunt aantonen, is {e}.',
+      mind: 'Probeer meer metingen per eenheid: eerst helpt het een beetje, en al snel niet meer. Alleen meer eenheden tonen hoe sterk eenheden verschillen.',
+      say: 'Om een verschil van {d} [eenheid; het kleinste verschil dat ertoe doet, omdat ...] aan te tonen met {pw}% power bij een tweezijdig significantieniveau van {a}, uitgaande van een standaardafwijking van {sp} tussen en {ss} binnen [potten] [bron], met {m} metingen per [pot], hebben we {n} [potten] per groep nodig.'
+    },
+    prop: {
+      name: 'Proporties',
+      what: 'Een ja of een nee per individu: ontkiemd of niet, besmet of niet. De proporties zelf leggen de variatie vast, dus er is geen standaardafwijking in te vullen.',
+      n: 'Individuen per groep',
+      ans: 'Je hebt {n} individuen per groep nodig, {tall} in totaal.',
+      eff: 'Met {pw}% power kun je een verandering naar {e} in groep 2 aantonen.',
+      mind: 'Een ja of een nee draagt weinig informatie. Kun je meten wanneer iets gebeurt, of hoeveel, doe dat dan.',
+      say: 'Om een verandering in de proportie [zaden die ontkiemen] van {p1} naar {p2} [de kleinste verandering die ertoe doet, omdat ...] aan te tonen met {pw}% power bij een tweezijdig significantieniveau van {a}, hebben we {n} individuen per groep nodig.'
+    },
+    count: {
+      name: 'Aantallen',
+      what: 'Een aantal per individu: parasieten per vis, kolonies per plaat. De aantallen mogen meer variëren dan zuiver toeval toelaat, zoals in de negatief-binomiale verdeling.',
+      n: 'Individuen per groep',
+      ans: 'Je hebt {n} individuen per groep nodig, {tall} in totaal.',
+      eff: 'Met {pw}% power kun je een verandering naar een gemiddelde van {e} in groep 2 aantonen.',
+      mind: 'De dispersie θ is doorslaggevend. In R schat MASS::glm.nb() ze uit eerdere gegevens. Een heel grote θ geeft zuivere Poisson-aantallen, en die zijn zeldzaam in de biologie.',
+      say: 'Om een verandering in het gemiddelde aantal [parasieten] van {m1} naar {m2} [de kleinste verandering die ertoe doet, omdat ...] aan te tonen met {pw}% power bij een tweezijdig significantieniveau van {a}, uitgaande van negatief-binomiale aantallen met een dispersie θ van {th} [bron], hebben we {n} individuen per groep nodig.'
+    },
+    surv: {
+      name: 'Tijd tot een gebeurtenis',
+      what: 'Je volgt twee even grote groepen tot er iets gebeurt: sterfte, kieming, herval. Het aantal gebeurtenissen telt, niet het aantal individuen.',
+      n: 'Individuen, beide groepen samen',
+      ans: 'Je hebt {tevents} gebeurtenissen nodig, dus {n} individuen in de twee groepen samen.',
+      eff: 'De hazardratio het dichtst bij 1 die je met {pw}% power kunt aantonen, is {e}.',
+      mind: 'Langer opvolgen geeft meer gebeurtenissen, en is vaak goedkoper dan meer individuen.',
+      say: 'Om een hazardratio van {hr} [het kleinste effect dat ertoe doet, omdat ...] aan te tonen met {pw}% power bij een tweezijdig significantieniveau van {a}, hebben we {tevents} gebeurtenissen nodig. We verwachten een gebeurtenis bij {ev}% van de individuen voor het einde van de studie [bron], en hebben dus {n} individuen in totaal nodig.'
+    },
+    cor: {
+      name: 'Correlatie',
+      what: 'Twee metingen op elk individu: gaan ze samen?',
+      n: 'Individuen',
+      r: 'Zwakste correlatie die ertoe doet',
+      ans: 'Je hebt {n} individuen nodig.',
+      eff: 'De zwakste correlatie die je met {pw}% power kunt aantonen, is {e}.',
+      mind: 'Een correlatie van 0,3 verklaart maar 9% van de variantie. Vraag je af of dat ertoe zou doen.',
+      say: 'Om een correlatie van {r} [de zwakste die ertoe doet, omdat ...] aan te tonen met {pw}% power bij een tweezijdig significantieniveau van {a}, hebben we {n} individuen nodig.'
     }
   }
 };

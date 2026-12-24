@@ -24,6 +24,7 @@ LANG.fr.guide = {
   other: 'Si cela ne convient pas',
   see: 'Voir comment cela marche',
   own: 'Essayer sur vos propres données',
+  calc: 'Ouvrir le calculateur de puissance',
   code: 'En R',
   names: 'Remplacez my_data et les noms de colonnes (y, x, group, individual) par les vôtres.',
   clear: 'Recommencer',
@@ -47,7 +48,8 @@ LANG.fr.guide = {
     rrep: 'Combien de mesures avez-vous par individu ?',
     npred: 'Avec combien de variables prédisez-vous ?',
     curve: 'À quoi ressemble la relation ?',
-    lrep: 'Combien de réponses avez-vous par individu ?'
+    lrep: 'Combien de réponses avez-vous par individu ?',
+    mwhat: 'Quel genre de structure cherchez-vous ?'
   },
   hint: {
     factors: 'Un facteur est ce que vous faites varier ou ce qui vous sert à trier, comme le traitement, le sexe ou la température.',
@@ -67,8 +69,10 @@ LANG.fr.guide = {
       compare: 'Comparer des groupes',
       relate: 'Relier un nombre à autre chose',
       many: 'Trouver un motif dans beaucoup de variables',
-      plan: 'Prévoir combien d’individus il me faut'
+      plan: 'Prévoir combien d’individus il me faut',
+      belief: 'Dire à quel point il est probable qu’un effet soit assez grand'
     },
+    mwhat: { view: 'Une vue qui montre l’essentiel de la variation', groups: 'Des groupes que personne n’a encore nommés' },
     cwhat: {
       number: 'Une mesure (longueur, poids, activité)',
       yesno: 'Oui ou non, ou une catégorie',
@@ -249,6 +253,18 @@ LANG.fr.guide = {
       what: 'Vous décidez quelle différence compterait, estimez la dispersion et calculez combien d’individus il faut pour la trouver, avant de commencer.',
       check: 'D’où vient votre écart-type ? Prenez-le dans des travaux antérieurs, et plutôt trop grand que trop petit.',
       other: 'Le nombre est-il fixé ? Retournez alors la question : quelle différence pourriez-vous encore détecter ?'
+    },
+    CLUSTER: {
+      name: 'Analyse de groupes (clustering)',
+      what: 'Elle range les individus en groupes dont les membres se ressemblent. k-means convient à beaucoup d’individus et à des groupes compacts ; un arbre montre comment les groupes sont liés entre eux.',
+      check: 'Choisissez d’abord ce que « semblable » veut dire : le même niveau, ou la même forme ? Mettez les variables à la même échelle, sauf si leurs unités sont identiques. Et demandez-vous si la réponse pourrait être un seul groupe.',
+      other: 'Vous connaissez déjà les groupes et voulez y affecter de nouveaux individus ? C’est du classement supervisé, qui a ses propres méthodes. Et ne testez jamais les groupes sur les variables qui les ont faits.'
+    },
+    BAYES: {
+      name: 'Estimation bayésienne',
+      what: 'Vous partez de ce qui est plausible au départ (l’a priori), vous ajoutez les données, et vous obtenez une distribution d’effets plausibles. Vous y lisez la probabilité que l’effet dépasse la taille dont vous avez besoin.',
+      check: 'Choisissez l’a priori avant de voir les données, et refaites l’analyse avec un autre a priori raisonnable. Regardez Rhat (sous 1,01) et n_eff (plusieurs centaines au moins).',
+      other: 'Avec un plan standard, assez de données et des lecteurs qui attendent des valeurs p, un test t et son intervalle donnent presque les mêmes nombres.'
     }
   }
 };
@@ -1340,6 +1356,370 @@ LANG.fr.ex = {
       boot: 'Le bootstrap montre l’incertitude d’une estimation, à condition que l’échantillon soit juste et pas trop petit.',
       perm: 'Un test de permutation demande s’il y a une différence ou un lien. Il ne donne pas d’intervalle pour une estimation.',
       none: 'Si, l’un d’eux le peut : l’échantillon est juste, et la question convient.'
+    }
+  },
+  '17.a': {
+    t: 'Niveau ou forme ?',
+    q: '{s} Quelle distance utilisez-vous ?',
+    hint: 'Ce qui vous intéresse, est-ce la hauteur des valeurs, ou leurs hausses et leurs baisses ?',
+    o: { level: 'Distance en ligne droite : le niveau compte', shape: 'Distance de corrélation : la forme compte' },
+    w: {
+      level: 'Alors deux qui réagissent de la même façon, à des niveaux différents, se retrouveraient loin l’un de l’autre.',
+      shape: 'Alors une valeur élevée et une basse pourraient se retrouver ensemble, pourvu que le profil soit le même.'
+    },
+    s: {
+      blood: 'Vous cherchez des patients au cholestérol, à la glycémie et à la tension semblables.',
+      genes: 'Vous cherchez des gènes qui s’activent ensemble au cours du développement.',
+      lakes: 'Vous cherchez des lacs au même rythme saisonnier de croissance des algues, même si certains sont bien plus riches que d’autres.',
+      soil: 'Vous cherchez des parcelles contenant à peu près les mêmes quantités d’azote, de phosphore et de potassium.',
+      leaf: 'Vous cherchez des feuilles d’à peu près la même longueur, la même largeur et la même épaisseur.',
+      day: 'Vous cherchez des animaux actifs aux mêmes heures, qu’ils bougent beaucoup ou peu.'
+    },
+    ok: {
+      blood: 'Un cholestérol élevé n’est pas la même chose qu’un bas. Le niveau compte (après mise à l’échelle, car les unités diffèrent).',
+      genes: 'Ils peuvent être abondants ou rares : ce qui compte, c’est qu’ils montent et descendent ensemble.',
+      lakes: 'Le lac riche et le lac pauvre ont le même rythme, et c’est ce que vous demandez.',
+      soil: 'Vous demandez combien il y en a : le niveau compte.',
+      leaf: 'La taille est un niveau. Deux feuilles aux mêmes proportions peuvent être de tailles très différentes.',
+      day: 'Ce sont les heures qui font le profil. Peu importe ici combien ils bougent.'
+    }
+  },
+  '17.b': {
+    t: 'Où va le centre ?',
+    q: 'Dans une partie de k-means, quatre zones d’inhibition appartiennent au même groupe : {a} mm. Une cinquième, {out} mm, appartient à un autre groupe. Vers quelle valeur le centre du premier groupe se déplace-t-il ?',
+    hint: 'Le « mean » (moyenne) du nom n’est pas là par hasard.',
+    ok: 'La moyenne de ses quatre membres : {sum} / 4 = {m} mm.',
+    w: {
+      median: 'C’est la médiane. k-means déplace le centre vers la moyenne.',
+      mid: 'C’est le milieu entre la plus petite et la plus grande. Utilisez les quatre valeurs.',
+      all: 'Vous avez compté aussi la cinquième valeur, mais elle appartient à un autre groupe.'
+    }
+  },
+  '17.c': {
+    t: 'Voisins dans un arbre',
+    q: 'Quel isolat ressemble le plus à l’isolat {x} ?',
+    hint: 'Ne regardez pas qui est à côté de qui. Montez à partir de {x} jusqu’à ce que sa branche en rencontre une autre.',
+    y: 'Dissemblance',
+    iso: 'Isolat {n}',
+    same: 'Ces deux-là sont aussi proches l’un que l’autre',
+    ok: 'La branche de {x} rejoint celle de {p} à une hauteur de {lo}, et celle de {far} seulement à {hi}. L’ordre de gauche à droite ne dit pas grand-chose, car chaque fourche peut pivoter.',
+    w: { far: 'Ils sont côte à côte, mais leurs branches ne se rejoignent qu’au sommet.', same: 'Comparez les hauteurs où leurs branches rejoignent celle de {x}.', p: '' }
+  },
+  '17.d': {
+    t: 'Un test loyal ?',
+    q: '{s} Est-ce un contrôle loyal des groupes ?',
+    hint: 'Les données du contrôle ont-elles servi à faire les groupes ?',
+    o: { fair: 'Oui, cela peut compter comme preuve', circle: 'Non, c’est un raisonnement circulaire' },
+    w: {
+      fair: 'Les groupes ont été faits pour différer exactement sur ce point. Le résultat était donc fixé d’avance.',
+      circle: 'Cette information n’a pas servi à faire les groupes : elle aurait pu les contredire.'
+    },
+    s: {
+      select: 'Vous choisissez les 100 gènes qui diffèrent le plus entre répondeurs et non-répondeurs, vous groupez les patients sur ces gènes, et les deux groupes se séparent.',
+      same: 'Vous groupez des cellules sur 50 gènes, puis vous comparez les groupes pour ces mêmes 50 gènes avec des tests t corrigés.',
+      stain: 'Vous groupez des cellules selon leur expression génique, et il s’avère qu’un marquage d’une protéine de surface ne colore qu’un seul groupe.',
+      fresh: 'Vous refaites toute l’expérience avec de nouveaux animaux, et les mêmes groupes réapparaissent.',
+      half: 'Vous faites les groupes avec la moitié des gènes, et vous les comparez pour l’autre moitié.',
+      diet: 'Vous groupez des poissons selon la longueur et le poids, puis vous montrez par un test t que les groupes diffèrent en longueur.'
+    },
+    ok: {
+      select: 'La sélection a déjà utilisé la réponse. Ces patients se séparent forcément, même si les gènes sont du pur bruit.',
+      same: 'Les groupes ont été formés pour différer sur ces gènes. Aucune correction pour tests multiples ne répare cela.',
+      stain: 'Le marquage est une preuve d’un autre genre, et il aurait pu colorer les deux groupes de la même façon.',
+      fresh: 'De nouvelles données sont le meilleur contrôle de tous.',
+      half: 'Avec du pur bruit, l’autre moitié ne montrerait rien. Ce test peut donc échouer, et c’est pourquoi il vaut quelque chose.',
+      diet: 'La longueur a servi à faire les groupes : bien sûr qu’ils diffèrent en longueur.'
+    }
+  },
+  '18.a': {
+    t: 'Au dos d’une enveloppe',
+    q: 'Vous voulez détecter une différence de {d} unités, et l’écart-type est {sd}. Combien d’individus par groupe vous faut-il environ, pour une puissance de 80% ?',
+    hint: 'Utilisez 16 × ET² / différence² (ET = écart-type).',
+    ok: '{sd} / {d} = {r}, au carré cela fait {r2}, et 16 fois cela donne {n} par groupe. R en donne un ou deux de plus, car il utilise la loi t.',
+    w: {
+      once: 'Vous avez oublié d’élever au carré le rapport du bruit à l’effet.',
+      both: 'C’est le total pour deux groupes. La question portait sur un groupe.',
+      turned: 'Vous avez inversé le rapport. Plus de bruit doit demander plus d’individus.'
+    }
+  },
+  '18.b': {
+    t: 'Un effet plus petit',
+    q: 'Pour détecter une différence de {d} battements par minute, il vous faut {n} poissons par groupe. Combien pour une différence de {e} ?',
+    hint: 'L’effet est {k} fois plus petit. Le rapport du bruit à l’effet est élevé au carré.',
+    ok: 'Un effet {k} fois plus petit demande {k}² = {k2} fois plus de poissons : environ {a} par groupe.',
+    w: {
+      linear: 'Vous avez multiplié par {k}. Le rapport est élevé au carré : multipliez par {k2}.',
+      turned: 'Un effet plus petit est plus difficile à voir : il faut plus de poissons, pas moins.',
+      same: 'Ce nombre ne suffisait que pour l’effet plus grand.'
+    }
+  },
+  '18.c': {
+    t: 'Que vaut un pot ?',
+    q: 'Un pot contient {m} plantules, et la part de la variance située entre les pots (la corrélation intraclasse) est {i}. Combien de plantes indépendantes ces {m} plantules valent-elles ?',
+    hint: 'm / (1 + (m − 1) × ICC)',
+    ok: '{m} / {f} = {w}. Les plantules d’un même pot racontent en partie la même histoire.',
+    w: {
+      all: 'Seulement si les pots ne différaient pas du tout. Les plantules d’un même pot se ressemblent.',
+      one: 'Ce serait vrai si toutes les plantules d’un pot étaient identiques. Elles apportent tout de même quelque chose.',
+      part: 'La perte augmente avec le nombre de plantules. Utilisez la formule de l’indice.'
+    }
+  },
+  '18.d': {
+    t: 'Un meilleur plan',
+    q: '{s} Qu’est-ce qui rapporte le plus ?',
+    hint: 'Quelle variation pouvez-vous reconnaître d’avance ? Et quelle est ici l’unité expérimentale ?',
+    o: { pair: 'Travailler par paires', block: 'Travailler en blocs', units: 'Prendre plus d’unités expérimentales' },
+    w: {
+      pair: 'Y a-t-il ici quelque chose qui va par deux, et dont chaque moitié peut recevoir un autre traitement ?',
+      block: 'Y a-t-il ici une source de variation que vous pouvez répartir également sur tous les traitements ?',
+      units: 'Cela aide toujours, mais ici vous gagnez plus à moindre coût en retirant une variation que vous connaissez.'
+    },
+    s: {
+      eyes: 'Vous testez un collyre sur 20 lapins : 10 reçoivent le médicament dans les deux yeux, et 10 un placebo dans les deux.',
+      donors: 'Vous comparez des cellules traitées et non traitées. Chaque donneur fournit assez de cellules pour les deux, mais vous pensiez utiliser des donneurs différents.',
+      shelves: 'Vous comparez quatre engrais dans une chambre de culture à six étagères, et chaque étagère a sa lumière et sa température.',
+      days: 'Vous comparez trois traitements, vous ne pouvez traiter que 12 animaux par jour, et les jours ne se ressemblent pas.',
+      pots: 'L’engrais est dans l’eau du pot. Vous avez 3 pots par traitement, de 30 plantules chacun.',
+      dishes: 'Vous traitez 3 boîtes par condition, et vous mesurez 500 cellules dans chaque boîte.'
+    },
+    ok: {
+      eyes: 'Un œil reçoit le médicament, l’autre le placebo. Les différences entre lapins disparaissent (à condition que le produit reste dans son œil).',
+      donors: 'Traitez la moitié des cellules de chaque donneur. Les différences entre donneurs disparaissent.',
+      shelves: 'Mettez chaque engrais sur chaque étagère. Les différences entre étagères disparaissent alors de la comparaison.',
+      days: 'Faites les trois traitements chaque jour, avec quatre animaux chacun. Le jour ne peut plus perturber la comparaison.',
+      pots: 'L’unité, c’est le pot. Trente plantules connaissent leur pot par cœur. Dix pots de quelques plantules vous en diraient bien plus.',
+      dishes: 'L’unité, c’est la boîte, donc n = 3. Moins de cellules et plus de boîtes, de préférence issues d’expériences séparées.'
+    }
+  },
+  '18.e': {
+    t: 'Certains mourront',
+    q: 'Il vous faut {n} animaux par groupe à la fin, et vous pensez en perdre {l}%. Avec combien commencez-vous par groupe ?',
+    hint: 'Après les pertes, il doit en rester {n}. Par quel nombre divisez-vous ?',
+    ok: '{n} / {q} = {e}, donc {a} animaux. Arrondissez toujours vers le haut.',
+    w: {
+      times: 'Vous avez ajouté {l}% à {n}. Mais vous perdez {l}% du plus grand nombre, et il vous en manque alors de peu.',
+      round: 'Vous avez arrondi vers le bas. Il vous en manque alors de peu.',
+      none: 'Alors il vous en reste trop peu à la fin.'
+    }
+  },
+  '19.a': {
+    t: 'Comptez les canards',
+    q: 'Dans une région, {pr}% des canards sont infectés. Un test trouve {se}% des canards infectés, et il est négatif à juste titre chez {sp}% des sains. Le test de votre canard est positif. Quelle est la probabilité qu’il soit infecté, en pour cent ?',
+    hint: 'Imaginez 1 000 canards. Combien d’infectés ont un test positif, et combien de sains ?',
+    ok: 'Sur 1 000 canards, {I} sont infectés, dont {tp} au test positif. Parmi les {H} sains, {fp} ont un test positif. Donc {tp} sur {all} : {a}%.',
+    w: {
+      sens: 'C’est la probabilité d’un test positif, si le canard est infecté. Vous cherchez l’inverse.',
+      spec: 'C’est la probabilité d’un test négatif, si le canard est sain.',
+      prev: 'C’est ce que vous saviez avant le test. Le test positif vous a appris quelque chose.',
+      count: 'C’est un nombre de canards. Divisez-le par tous les canards positifs.',
+      turned: 'C’est la probabilité que le canard soit sain.'
+    }
+  },
+  '19.b': {
+    t: 'Anciennes graines et nouvelles',
+    q: 'Votre a priori pour le taux de germination vaut {w} graines antérieures, dont {u} ont germé. Vous semez maintenant {n} graines, et {k} germent. Quel taux est maintenant le plus plausible, en pour cent ?',
+    hint: 'Additionnez simplement : toutes les graines qui ont germé, et toutes les graines.',
+    ok: '{u} + {k} = {su} sur {w} + {n} = {sn} graines, donc {a}%. L’a posteriori se situe entre l’a priori et les données.',
+    w: {
+      data: 'C’est la réponse des données seules. Et votre a priori ?',
+      prior: 'C’est encore votre a priori. Les nouvelles graines comptent aussi.',
+      mean: 'Vous avez pris le milieu des deux. Mais chacun compte selon son nombre de graines.'
+    }
+  },
+  '19.c': {
+    t: 'Qui a le droit de dire cela ?',
+    q: '« {s} » À quel résultat cette phrase appartient-elle ?',
+    hint: 'Parle-t-elle des données, de la méthode, ou de l’effet lui-même ?',
+    o: { p: 'Une valeur p', conf: 'Un intervalle de confiance à 95%', cred: 'Un intervalle de crédibilité à 95%, ou une autre partie d’un a posteriori' },
+    w: {
+      p: 'Une valeur p parle des données : à quel point elles seraient surprenantes s’il n’y avait pas d’effet.',
+      conf: 'Un intervalle de confiance fait une promesse sur la méthode, à travers de nombreuses études.',
+      cred: 'Un a posteriori parle de l’effet lui-même, étant donné ces données et un a priori.'
+    },
+    s: {
+      h0: 'Si l’engrais ne faisait rien, une différence aussi grande apparaîtrait dans 1 expérience sur 700.',
+      many: 'Si nous répétions l’étude de nombreuses fois, 95% des intervalles ainsi construits contiendraient la vraie différence.',
+      inside: 'Étant donné ces données et notre a priori, la vraie différence se situe entre 1,1 et 4,3 cm avec une probabilité de 95%.',
+      limit: 'Il y a une probabilité de 81% que l’engrais donne plus de 2 cm.',
+      least: 'S’il n’y avait pas de différence, des données au moins aussi extrêmes seraient rares.',
+      method: 'Cette procédure attrape la vérité dans 95 études sur 100, mais nous ne savons pas si c’est le cas de la nôtre.'
+    },
+    ok: {
+      h0: 'Elle part de « aucun effet » et parle des données : c’est une valeur p.',
+      many: 'Elle parle de nombreuses répétitions, pas de cet intervalle-ci : c’est un intervalle de confiance.',
+      inside: 'Une probabilité pour la vraie différence elle-même, avec mention de l’a priori : c’est un intervalle de crédibilité.',
+      limit: 'La probabilité que l’effet dépasse une limite ne peut venir que d’un a posteriori.',
+      least: 'Des données au moins aussi extrêmes, s’il n’y a pas de différence : c’est la définition de la valeur p.',
+      method: 'La confiance appartient à la procédure, pas à cet intervalle-ci.'
+    }
+  },
+  '19.d': {
+    t: 'L’a priori décide-t-il ?',
+    q: 'Vous avez fait la même analyse avec trois a priori raisonnables. Le tableau montre la probabilité que l’effet dépasse 1 cm. Que rapportez-vous ?',
+    hint: 'Les trois mènent-ils à la même conclusion ?',
+    prior: 'A priori',
+    prob: 'Probabilité de plus de 1 cm',
+    scep: 'Sceptique',
+    mild: 'Doux',
+    wide: 'Très large',
+    o: { firm: 'La conclusion ne dépend pas de l’a priori', weak: 'Les données ne suffisent pas à trancher', pick: 'La plus élevée des trois, car c’est la plus claire' },
+    ok: {
+      firm: 'Même le sceptique arrive à {a}%. La discussion sur l’a priori est close.',
+      weak: 'De {a}% à {c}% : la réponse dépend de ce que vous croyiez au départ. Montrez les trois, et récoltez plus de données.'
+    },
+    w: {
+      firm: 'Regardez le sceptique et l’a priori très large. Prendraient-ils la même décision ?',
+      weak: 'Tous trois disent presque la même chose. L’a priori n’est donc plus le problème.',
+      pick: 'Vous choisissez alors l’a priori d’après son résultat. Choisissez-le avant de voir les données, et montrez aussi les autres.'
+    }
+  }
+};
+LANG.fr.plan = {
+  title: 'Combien m’en faut-il ?',
+  lead: 'Choisissez le plan de votre expérience et entrez vos propres nombres. Vous obtenez la taille d’échantillon, ce qu’une plus petite pourrait encore montrer, et une phrase pour votre section Méthodes.',
+  design: 'Votre plan',
+  power: 'Puissance',
+  alpha: 'Seuil de signification (bilatéral)',
+  loss: 'Pertes attendues (%)',
+  own: 'Combien pouvez-vous vous en permettre ?',
+  any: 'facultatif',
+  p: {
+    d: 'Plus petite différence qui compte',
+    sd: 'Écart-type',
+    r: 'Corrélation au sein d’une paire',
+    sb: 'Écart-type entre blocs',
+    k: 'Nombre de comparaisons',
+    sp: 'Écart-type entre unités (pots)',
+    ss: 'Écart-type au sein d’une unité (plantules)',
+    m: 'Mesures par unité',
+    p1: 'Proportion dans le groupe 1 (0 à 1)',
+    p2: 'Proportion dans le groupe 2 (0 à 1)',
+    m1: 'Comptage moyen dans le groupe 1',
+    m2: 'Comptage moyen dans le groupe 2',
+    th: 'Dispersion θ (petite = comptages très variables)',
+    hr: 'Rapport de risques',
+    ev: 'Individus ayant l’événement avant la fin (%)'
+  },
+  bad: 'Vérifiez les nombres au bord rouge. Le point décimal et la virgule décimale fonctionnent tous deux.',
+  badsame: 'Sans différence, il n’y a rien à détecter. Entrez le plus petit effet qui compterait encore pour vous.',
+  badblock: 'L’écart-type entre blocs doit être plus petit que l’écart-type total.',
+  toomany: 'Avec ces nombres, il vous en faudrait plus de dix millions. Cherchez un autre plan, ou un effet plus grand.',
+  lossy: 'Si vous en perdez {l}% en route, commencez avec {b} au lieu de {n}.',
+  withown: 'Avec {n}, la puissance est de {pw}.',
+  noeff: 'Aucun effet, si grand soit-il, n’atteint {pw}% avec ce nombre.',
+  needed: 'nécessaire',
+  mine: 'le vôtre',
+  wanted: 'la puissance voulue',
+  wrong: 'Et si vous vous trompez ?',
+  guess: 'Si...',
+  asis: 'vos nombres sont justes',
+  smaller: 'l’effet est 25% plus petit',
+  noisier: 'l’écart-type est 25% plus grand',
+  report: 'Pour votre section Méthodes',
+  reporthow: 'Remplacez les parties entre crochets. C’est précisément ce que demandera un comité d’éthique.',
+  copysay: 'Copier la phrase',
+  saylost: 'Comme nous attendons {l}% de pertes, nous commençons avec {b}.',
+  learn: 'Comprendre pourquoi',
+  d: {
+    two: {
+      name: 'Deux groupes',
+      what: 'Deux groupes séparés, une mesure par individu, comparés par un test t.',
+      n: 'Individus par groupe',
+      ans: 'Il vous faut {n} individus par groupe, {tall} en tout.',
+      eff: 'La plus petite différence détectable avec une puissance de {pw}% est {e}.',
+      mind: 'Si la variation entre individus est grande, des paires ou des blocs coûtent bien moins que plus d’individus.',
+      say: 'Pour détecter une différence de {d} [unité ; la plus petite différence qui compte, parce que ...] avec une puissance de {pw}% à un seuil bilatéral de {a}, en supposant un écart-type de {sd} [source], il nous faut {n} individus par groupe.'
+    },
+    paired: {
+      name: 'Paires, ou avant et après',
+      what: 'Chaque individu reçoit les deux conditions, ou vous travaillez avec des paires qui se ressemblent. L’écart-type est celui entre individus. Le calculateur le convertit en celui des différences.',
+      n: 'Paires',
+      ans: 'Il vous faut {n} paires, donc {tmeas} mesures.',
+      eff: 'La plus petite différence détectable avec une puissance de {pw}% est {e}.',
+      mind: 'Sans groupe témoin, avant et après ne distinguent pas votre traitement du temps qui passe. Si vous utilisez R vous-même : il demande l’écart-type des différences.',
+      say: 'Pour détecter une différence moyenne de {d} [unité ; la plus petite différence qui compte, parce que ...] au sein des paires avec une puissance de {pw}% à un seuil bilatéral de {a}, en supposant un écart-type de {sd} entre individus et une corrélation de {r} au sein des paires [source], il nous faut {n} paires.'
+    },
+    block: {
+      name: 'Blocs',
+      what: 'Chaque bloc (une étagère, un jour, une portée) contient une fois chaque traitement. Les différences entre blocs disparaissent alors de la comparaison de deux traitements.',
+      n: 'Blocs',
+      ans: 'Il vous faut {n} blocs, avec dans chacun un individu par traitement : {tall} individus pour deux traitements.',
+      eff: 'La plus petite différence détectable avec une puissance de {pw}% est {e}.',
+      mind: 'Avec plus de deux traitements, chaque bloc reçoit un individu de plus par traitement, et le nombre de blocs reste à peu près le même. Si vous faites plusieurs comparaisons, prenez un seuil plus sévère.',
+      say: 'Pour détecter une différence de {d} [unité ; la plus petite différence qui compte, parce que ...] entre deux traitements avec une puissance de {pw}% à un seuil bilatéral de {a}, en supposant un écart-type total de {sd}, dont {sb} entre blocs [source], il nous faut {n} blocs.'
+    },
+    multi: {
+      name: 'Plusieurs groupes',
+      what: 'Plusieurs traitements, chacun comparé à un même témoin. Le seuil de signification est divisé par le nombre de comparaisons (Bonferroni).',
+      n: 'Individus par groupe',
+      ans: 'Il vous faut {n} individus par groupe. Avec {g} groupes, cela fait {tall}.',
+      eff: 'La plus petite différence détectable dans chaque comparaison avec une puissance de {pw}% est {e}.',
+      mind: 'Un calcul de puissance pour l’ANOVA entière donne un nombre plus petit, mais il répond à une autre question : y a-t-il une différence quelque part ?',
+      say: 'Pour détecter une différence de {d} [unité ; la plus petite différence qui compte, parce que ...] dans chacune des {k} comparaisons prévues avec une puissance de {pw}% à un seuil bilatéral global de {a} (Bonferroni), en supposant un écart-type de {sd} [source], il nous faut {n} individus par groupe.'
+    },
+    main: {
+      name: '2 × 2, effets principaux',
+      what: 'Deux facteurs à deux niveaux, entièrement croisés. Chaque individu vous renseigne sur les deux facteurs.',
+      n: 'Individus par combinaison',
+      ans: 'Il vous faut {n} individus par combinaison, {tall} en tout, pour les deux effets principaux.',
+      eff: 'Le plus petit effet principal détectable avec une puissance de {pw}% est {e}.',
+      mind: 'Ce nombre est bien trop petit pour l’interaction. Si c’est là votre vraie question, choisissez le plan suivant.',
+      say: 'Pour détecter un effet principal de {d} [unité ; la plus petite différence qui compte, parce que ...] de l’un ou l’autre facteur dans un plan 2 × 2 avec une puissance de {pw}% à un seuil bilatéral de {a}, en supposant un écart-type de {sd} [source], il nous faut {n} individus par combinaison.'
+    },
+    inter: {
+      name: '2 × 2, interaction',
+      what: 'L’effet d’un facteur dépend-il de l’autre ? Vous entrez la différence entre les deux effets.',
+      n: 'Individus par combinaison',
+      ans: 'Il vous faut {n} individus par combinaison, {tall} en tout.',
+      eff: 'La plus petite interaction détectable avec une puissance de {pw}% est {e}.',
+      mind: 'Une interaction demande environ quatre fois plus d’individus qu’un effet principal de même taille. Une interaction non significative dans une expérience plus petite ne dit presque rien.',
+      say: 'Pour détecter une interaction de {d} [unité ; la plus petite différence entre les deux effets qui compte, parce que ...] dans un plan 2 × 2 avec une puissance de {pw}% à un seuil bilatéral de {a}, en supposant un écart-type de {sd} [source], il nous faut {n} individus par combinaison.'
+    },
+    nested: {
+      name: 'Pots, cages ou boîtes',
+      what: 'Le traitement est donné à un pot, une cage ou une boîte, et vous y mesurez plusieurs plantules, animaux ou cellules. L’unité expérimentale, c’est le pot.',
+      n: 'Unités (pots) par groupe',
+      ans: 'Il vous faut {n} unités par groupe, {tpots} en tout, donc {tall} mesures.',
+      eff: 'La plus petite différence détectable avec une puissance de {pw}% est {e}.',
+      mind: 'Essayez plus de mesures par unité : cela aide un peu au début, et bientôt plus du tout. Seules plus d’unités montrent combien les unités diffèrent.',
+      say: 'Pour détecter une différence de {d} [unité ; la plus petite différence qui compte, parce que ...] avec une puissance de {pw}% à un seuil bilatéral de {a}, en supposant un écart-type de {sp} entre les [pots] et de {ss} en leur sein [source], avec {m} mesures par [pot], il nous faut {n} [pots] par groupe.'
+    },
+    prop: {
+      name: 'Proportions',
+      what: 'Un oui ou un non par individu : germé ou non, infecté ou non. Les proportions fixent elles-mêmes la variation ; il n’y a donc pas d’écart-type à entrer.',
+      n: 'Individus par groupe',
+      ans: 'Il vous faut {n} individus par groupe, {tall} en tout.',
+      eff: 'Avec une puissance de {pw}%, vous pouvez détecter un passage à {e} dans le groupe 2.',
+      mind: 'Un oui ou un non porte peu d’information. Si vous pouvez mesurer quand une chose arrive, ou combien, faites-le.',
+      say: 'Pour détecter un passage de la proportion de [graines qui germent] de {p1} à {p2} [le plus petit changement qui compte, parce que ...] avec une puissance de {pw}% à un seuil bilatéral de {a}, il nous faut {n} individus par groupe.'
+    },
+    count: {
+      name: 'Comptages',
+      what: 'Un nombre par individu : parasites par poisson, colonies par boîte. Les comptages peuvent varier plus que le pur hasard ne le permet, comme dans la loi binomiale négative.',
+      n: 'Individus par groupe',
+      ans: 'Il vous faut {n} individus par groupe, {tall} en tout.',
+      eff: 'Avec une puissance de {pw}%, vous pouvez détecter un passage à une moyenne de {e} dans le groupe 2.',
+      mind: 'La dispersion θ est décisive. Dans R, MASS::glm.nb() l’estime à partir de données antérieures. Une très grande θ donne de purs comptages de Poisson, rares en biologie.',
+      say: 'Pour détecter un passage du nombre moyen de [parasites] de {m1} à {m2} [le plus petit changement qui compte, parce que ...] avec une puissance de {pw}% à un seuil bilatéral de {a}, en supposant des comptages binomiaux négatifs de dispersion θ égale à {th} [source], il nous faut {n} individus par groupe.'
+    },
+    surv: {
+      name: 'Temps jusqu’à l’événement',
+      what: 'Vous suivez deux groupes égaux jusqu’à ce que quelque chose arrive : mort, germination, rechute. C’est le nombre d’événements qui compte, pas le nombre d’individus.',
+      n: 'Individus, les deux groupes ensemble',
+      ans: 'Il vous faut {tevents} événements, donc {n} individus dans les deux groupes ensemble.',
+      eff: 'Le rapport de risques le plus proche de 1 détectable avec une puissance de {pw}% est {e}.',
+      mind: 'Un suivi plus long donne plus d’événements, et coûte souvent moins que plus d’individus.',
+      say: 'Pour détecter un rapport de risques de {hr} [le plus petit effet qui compte, parce que ...] avec une puissance de {pw}% à un seuil bilatéral de {a}, il nous faut {tevents} événements. Comme nous attendons un événement chez {ev}% des individus avant la fin de l’étude [source], il nous faut {n} individus en tout.'
+    },
+    cor: {
+      name: 'Corrélation',
+      what: 'Deux mesures sur chaque individu : vont-elles ensemble ?',
+      n: 'Individus',
+      r: 'Plus faible corrélation qui compte',
+      ans: 'Il vous faut {n} individus.',
+      eff: 'La plus faible corrélation détectable avec une puissance de {pw}% est {e}.',
+      mind: 'Une corrélation de 0,3 n’explique que 9% de la variance. Demandez-vous si cela compterait.',
+      say: 'Pour détecter une corrélation de {r} [la plus faible qui compte, parce que ...] avec une puissance de {pw}% à un seuil bilatéral de {a}, il nous faut {n} individus.'
     }
   }
 };
