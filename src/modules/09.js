@@ -1,20 +1,20 @@
 'use strict';
 /* ---------- Module 9 ---------- */
-const DOSES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const DOSES = STORY.yesno.xs;
 EXP['9.1'] = {
-  params: { b0: { min: -2, max: 8, step: 0.1, def: 2 }, b1: { min: -2, max: 0.5, step: 0.05, def: -0.2 }, n: { vals: [5, 10, 20, 50, 100, 200], def: 20 } }, acts: ['fit', 'again'],
+  params: { b0: STORY.yesno.b0, b1: STORY.yesno.b1, n: { vals: [5, 10, 20, 50, 100, 200], def: 20 } }, acts: ['fit', 'again'],
   run(act, s) {
     if (act === 'fit') { s.m.show = !s.m.show; return; }
     const key = s.seed + '/' + s.p.n; if (s.m.key === key) return; s.m.key = key;
-    const g = S.rng(s.seed + 40); s.m.y = DOSES.map(d => g.binom(s.p.n, S.logistic(3 - 0.6 * d)));
+    const g = S.rng(s.seed + 40); s.m.y = DOSES.map(d => g.binom(s.p.n, S.logistic(STORY.yesno.t0 + STORY.yesno.t1 * d)));
     s.m.fit = S.glm(DOSES, s.m.y, 'binomial', DOSES.map(() => s.p.n));
   },
   draw(s, w) {
-    const p = new Plot({ w, h: Math.max(320, Math.round(w * .52)), x: [-.4, 10.4], y: [0, 1], mt: 34 }), L = k => T('exp.9.1.lab.' + k);
+    const YN = STORY.yesno, p = new Plot({ w, h: Math.max(320, Math.round(w * .52)), x: [-YN.edge, YN.xs[YN.xs.length - 1] + YN.edge], y: [0, 1], mt: 34 }), L = k => T('exp.9.1.lab.' + k);
     const { b0, b1, n } = s.p, fit = s.m.fit, ld = -b0 / b1, lbl = [];
-    p.axes({ xl: L('x'), yl: L('y'), xt: [0, 2, 4, 6, 8, 10], yt: [0, .25, .5, .75, 1] });
+    p.axes({ xl: L('x'), yl: L('y'), xt: YN.xt, yt: [0, .25, .5, .75, 1] });
     p.clip(() => {
-      if (b1 !== 0 && ld > -.4 && ld < 10.4) p.add(`<path class="drop" d="M${p.x0} ${p.sy(.5)}H${p.sx(ld).toFixed(1)}V${p.y0}"/>`);
+      if (b1 !== 0 && ld > p.x[0] && ld < p.x[1]) p.add(`<path class="drop" d="M${p.x0} ${p.sy(.5)}H${p.sx(ld).toFixed(1)}V${p.y0}"/>`);
       if (s.m.show && fit.ok) p.fn(x => S.logistic(fit.b0 + fit.b1 * x), 'line blue');
       p.fn(x => S.logistic(b0 + b1 * x), 'line orange');
     });
@@ -26,7 +26,7 @@ EXP['9.1'] = {
     const { b0, b1, n } = s.p, N = DOSES.map(() => n), f = s.m.fit, ld = -b0 / b1, L = (k, v) => T('exp.9.1.lab.' + k, v);
     const dv = (a, b) => S.devBinom(s.m.y, N, DOSES.map(d => Math.min(1 - 1e-12, Math.max(1e-12, S.logistic(a + b * d)))));
     const hid = v => s.m.show ? (f.ok ? v() : L('sep')) : L('hidden');
-    return [['ld', b1 === 0 ? L('none') : ld < 0 || ld > 10 ? L('out', { v: f1(ld) }) : f2(ld), 'orange'], ['dev', f1(dv(b0, b1)), 'orange'], ['best', hid(() => f1(dv(f.b0, f.b1))), 'blue'],
+    return [['ld', b1 === 0 ? L('none') : ld < 0 || ld > DOSES[DOSES.length - 1] ? L('out', { v: f1(ld) }) : f2(ld), 'orange'], ['dev', f1(dv(b0, b1)), 'orange'], ['best', hid(() => f1(dv(f.b0, f.b1))), 'blue'],
       ['coef', hid(() => `${f2(f.b0)} / ${f2(f.b1)}`.replace('-', '−')), 'blue'], ['or', hid(() => f2(Math.exp(f.b1))), 'blue'], ['ldb', hid(() => f2(-f.b0 / f.b1)), 'blue']];
   },
   r: p => HEAD(1) + R(`cells <- tibble(dose = 0:10, n = ${p.n}) |>`, '  mutate(alive = rbinom(n(), size = n, prob = plogis(3 - 0.6 * dose)))', '',

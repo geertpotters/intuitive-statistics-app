@@ -11,9 +11,10 @@ function T(k, v) {
 }
 const U = (k, v) => esc(T('ui.' + k, v)), $ = (q, e = document) => e.querySelector(q);
 const ids = m => all().filter(i => i.split('.')[0] === String(m));
-const all = () => Object.keys(EXP).filter(i => /^\d/.test(i)).sort((a, b) => a.split('.')[0] - b.split('.')[0] || a.split('.')[1] - b.split('.')[1]);
+const all = () => Object.keys(EXP).filter(i => /^\d/.test(i) && (!STORY.modules || STORY.modules.includes(+i.split('.')[0]))).sort((a, b) => a.split('.')[0] - b.split('.')[0] || a.split('.')[1] - b.split('.')[1]);
 const href = id => '#' + id.replace('.', '-');
 const web = /^https?:$/.test(location.protocol) && !window.SINGLE;
+const has = k => STORY.pages.includes(k); /* does this edition have the page? */
 const PAGES = {}; /* guide, data and exercises add themselves here */
 let S0 = null; /* the experiment on screen: { id, p, seed, m } */
 
@@ -34,13 +35,13 @@ function home() {
   S0 = null; document.title = T('ui.title');
   const row = n => { const k = ids(n), on = k.length, tag = on ? 'a' : 'div'; return `<li><${tag} class="mod${on ? ' on' : ''}"${on ? ` href="${href(k[0])}"` : ''}><b>${n}</b><span>${esc(T('modules.' + n))}</span><small>${on ? U('ready', { n: on }) : U('soon')}</small></${tag}></li>`; };
   const list = (a, b) => { let o = ''; for (let i = a; i <= b; i++) o += row(i); return `<ol>${o}</ol>`; };
-  $('main').innerHTML = `<section class="hero"><div class="pond" aria-hidden="true"></div><div class="heroin"><h1>${U('title')}</h1><p>${U('intro')}</p><div class="opts"><a class="btn main" href="${href('1.1')}">${U('start')}</a><a class="btn" href="#power">${U('plan')}</a></div></div></section>
+  $('main').innerHTML = `<section class="hero"><div class="pond" aria-hidden="true"></div><div class="heroin"><h1>${U('title')}</h1><p>${U('intro')}</p><div class="opts"><a class="btn main" href="${href('1.1')}">${U('start')}</a>${has('power') ? `<a class="btn" href="#power">${U('plan')}</a>` : ''}</div></div></section>
     <section class="wrap parts"><div><h2>${U('part1')}</h2>${list(1, 8)}</div><div><h2>${U('part2')}</h2>${list(9, 19)}</div></section>`;
   pond();
 }
 function pond() {
   const e = $('.pond'); if (!e) return; const w = e.clientWidth, h = e.clientHeight, g = S.rng(5), n = Math.round(w * h / 5200); let b = '';
-  for (let i = 0; i < n; i++) { const d = g.u(); b += fish(g.u() * w, 20 + g.u() * (h - 40), 16 + d * 46 + g.u() * 14, i % 9 === 4 ? 'fish caught' : 'fish f' + (d > .6 ? 2 : 1), -1); }
+  for (let i = 0; i < n; i++) { const d = g.u(); b += STORY.glyph(g.u() * w, 20 + g.u() * (h - 40), 16 + d * 46 + g.u() * 14, i % 9 === 4 ? 'fish caught' : 'fish f' + (d > .6 ? 2 : 1), -1); }
   e.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${b}</svg>`;
 }
 
@@ -51,7 +52,7 @@ function control(id, k) {
   return `<div class="ctl"><label for="${at}">${name}</label><output id="o-${k}" for="${at}">${shown(v)}</output><div class="rng"><button type="button" class="nud" data-nud="${k}" data-d="-1" aria-label="−, ${name}">−</button><input type="range" id="${at}" data-k="${k}" min="${a}" max="${b}" step="${st}" value="${x}" aria-valuetext="${shown(v)}"><button type="button" class="nud" data-nud="${k}" data-d="1" aria-label="+, ${name}">+</button></div></div>`;
 }
 function page(id, q) {
-  const E = EXP[id], m = id.split('.')[0], X = k => T(`exp.${id}.${k}`), list = all(), at = list.indexOf(id), own = ownFor(id), work = exFor(m);
+  const E = EXP[id], m = id.split('.')[0], X = k => T(`exp.${id}.${k}`), list = all(), at = list.indexOf(id), own = has('data') && ownFor(id), work = has('exercises') && exFor(m);
   S0 = { id, ...parse(id, q), m: {} }; document.title = `${id} ${X('title')}`;
   const step = (i, k, c) => list[i] ? `<a class="btn ${c}" href="${href(list[i])}">${U(k)}${CL()} ${esc(T(`exp.${list[i]}.tab`))}</a>` : '<span></span>';
   if (/(^|&)teach=1/.test(q)) BIG.on = true; BIG.ask = false; BIG.key = '';
@@ -65,7 +66,7 @@ function page(id, q) {
     <div class="cols"><section><h2>${U('tryit')}</h2><ol class="tries">${X('tries').map(t => `<li>${esc(t)}</li>`).join('')}</ol></section>
       <section><details class="find"><summary>${U('finding')}</summary><p>${esc(X('find'))}</p></details>
       <details class="code"><summary>${U('rcode')}</summary><p>${U('rnote')}</p><pre id="rcode" tabindex="0"></pre><button type="button" class="btn" id="copy">${U('copy')}</button></details></section></div>
-    <p class="tools"><button type="button" class="plain" id="reset">${U('reset')}</button><button type="button" class="plain" id="share">${U('share.title')}</button><button type="button" class="plain" id="bigon">${U('teach.open')}</button>${own ? `<a class="plain" href="#data?view=${own}">${U('withown')}</a>` : ''}${work ? `<a class="plain" href="#exercises?m=${m}">${U('work', { n: m })}</a>` : ''}${m === '18' ? `<a class="plain" href="#power">${U('plan')}</a>` : ''}</p>
+    <p class="tools"><button type="button" class="plain" id="reset">${U('reset')}</button><button type="button" class="plain" id="share">${U('share.title')}</button><button type="button" class="plain" id="bigon">${U('teach.open')}</button>${own ? `<a class="plain" href="#data?view=${own}">${U('withown')}</a>` : ''}${work ? `<a class="plain" href="#exercises?m=${m}">${U('work', { n: m })}</a>` : ''}${m === '18' && has('power') ? `<a class="plain" href="#power">${U('plan')}</a>` : ''}</p>
     <div class="steps">${step(at - 1, 'prev', '')}${step(at + 1, 'next', 'main')}</div></div>`;
   E.run('init', S0); marks(); paint();
   const tb = $('.tabs'), ac = $('.tabs [aria-current]'); tb.scrollLeft = ac.offsetLeft - tb.offsetLeft - 40;
@@ -146,14 +147,14 @@ addEventListener('scroll', hideTip, { passive: true });
 
 function frame() {
   document.documentElement.lang = lang; const L = Object.keys(LANG);
-  $('header').innerHTML = `<div class="wrap"><a class="name" href="#home">${U('title')}</a><nav aria-label="${U('menu')}">${['home', 'guide', 'data', 'exercises'].map(k => `<a href="#${k}" data-nav="${k}">${U('nav.' + k)}</a>`).join('')}</nav>${L.length > 1 ? `<div class="lang"><button type="button" id="langb" aria-expanded="false" aria-controls="langs"><span lang="${lang}">${esc(LANG[lang].name)}</span></button><div id="langs" hidden>${L.map(l => `<button type="button" lang="${l}" data-lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${esc(LANG[l].name)}</button>`).join('')}</div></div>` : ''}</div>`;
+  $('header').innerHTML = `<div class="wrap"><a class="name" href="#home">${U('title')}</a><nav aria-label="${U('menu')}">${['home', 'guide', 'data', 'exercises'].filter(k => k === 'home' || has(k)).map(k => `<a href="#${k}" data-nav="${k}">${U('nav.' + k)}</a>`).join('')}</nav>${L.length > 1 ? `<div class="lang"><button type="button" id="langb" aria-expanded="false" aria-controls="langs"><span lang="${lang}">${esc(LANG[lang].name)}</span></button><div id="langs" hidden>${L.map(l => `<button type="button" lang="${l}" data-lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${esc(LANG[l].name)}</button>`).join('')}</div></div>` : ''}</div>`;
   $('footer').innerHTML = `<div class="wrap"><p>${U('simulated')} ${U('offline')}</p></div>`;
 }
 let here = '';
 function route(e) {
   const [name, q] = location.hash.slice(1).split('?'), path = name.replace('-', '.');
   const l = new URLSearchParams(q).get('lang'); if (e !== false && l && LANG[l] && l !== lang) { lang = l; frame(); }
-  if (EXP[path] && /^\d/.test(path)) page(path, q || ''); else if (PAGES[path]) { S0 = null; PAGES[path](q || ''); } else home();
+  if (all().includes(path)) page(path, q || ''); else if (PAGES[path] && has(path)) { S0 = null; PAGES[path](q || ''); } else home();
   marks(); if (here !== path) scrollTo(0, 0); here = path; document.querySelectorAll('[data-nav]').forEach(a => { const on = a.dataset.nav === (path === 'power' ? 'guide' : PAGES[path] ? path : 'home'); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
 }
 addEventListener('hashchange', route);
