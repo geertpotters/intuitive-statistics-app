@@ -2,6 +2,8 @@
 'use strict';
 /* adds the texts of an edition to those of a language; a text that is not given stays as it was */
 const merge = (a, b) => { for (const k in b) a[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) ? merge(a[k], b[k]) : a[k] = b[k]; return a; };
+/* replaces words in all texts of a, whatever their depth: a list of [word, new word], used in that order */
+const swap = (a, words) => { for (const k in a) a[k] = typeof a[k] === 'string' ? words.reduce((t, [x, y]) => t.split(x).join(y), a[k]) : a[k] && typeof a[k] === 'object' ? swap(a[k], words) : a[k]; return a; };
 /* after words have changed, the continuation lines and the comments of R code line up again as they did before */
 const realign = (was, now) => {
   const A = was.split('\n'), B = now.split('\n'); if (A.length !== B.length) return now; let open = []; const gap = l => /^(.*?\S)(\s+)#/.exec(l);

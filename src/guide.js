@@ -59,7 +59,7 @@ function guideDraw() {
     const own = GUIDE.own[leaf];
     h += `<section class="card leaf" id="leaf" tabindex="-1"><h2>${gE(`leaf.${leaf}.name`)}</h2><p>${gE(`leaf.${leaf}.what`)}</p><h3>${gE('check')}</h3><p>${gE(`leaf.${leaf}.check`)}</p><h3>${gE('other')}</h3><p>${gE(`leaf.${leaf}.other`)}</p>
       <h3>${gE('see')}</h3><ul class="see">${GUIDE.leaf[leaf].map(i => `<li><a href="${href(i)}">${i} ${esc(T(`exp.${i}.title`))}</a></li>`).join('')}</ul>${own ? `<p><a class="btn main" href="#data?view=${own}">${gE('own')}</a></p>` : ''}${leaf === 'POWER' ? `<p><a class="btn main" href="#power">${gE('calc')}</a></p>` : ''}
-      <h3>${gE('code')}</h3><p>${gE('names')}</p><pre id="rcode" tabindex="0">${esc(R('library(tidyverse)', '', 'my_data <- read_csv("my_data.csv")', '', ...GUIDE.r[leaf]).replace('my_data <- read_csv("my_data.csv")\n\n# n per', '# n per'))}</pre><button type="button" class="btn" data-copy="rcode">${U('copy')}</button></section>
+      <h3>${gE('code')}</h3><p>${gE('names')}</p><pre id="rcode" tabindex="0">${esc(R('library(tidyverse)', '', 'my_data <- read_csv("my_data.csv")', '', ...GUIDE.r[leaf]).replace(/\bindividual\b/g, STORY.who).replace('my_data <- read_csv("my_data.csv")\n\n# n per', '# n per'))}</pre><button type="button" class="btn" data-copy="rcode">${U('copy')}</button></section>
       <p class="tools"><button type="button" class="plain" data-guide="clear">${gE('clear')}</button></p>`;
   }
   $('#guide').innerHTML = h;

@@ -27,5 +27,10 @@ const STORY = {
   /* 12.2: names that a spreadsheet takes for a date, with their new name; names that it also damages or leaves alone; one to try */
   names: { risky: [['SEPT2', 'SEPTIN2'], ['MARCH1', 'MARCHF1'], ['DEC1', 'DELEC1']], rest: ['OCT4', '2310009E13', '00421', 'TP53', 'BRCA1'], try: 'SEPT9' },
   /* 12.3: the words in the table that is not tidy: two groups (a and b), the units in them, and what was measured in cm */
-  messy: { group: 'soil', unit: 'plant', value: 'height', a: 'chalk', b: 'sand' }
+  messy: { group: 'soil', unit: 'plant', value: 'height', a: 'chalk', b: 'sand' },
+  /* the exercises: units of the masses (1.a, 4.a), the lengths (2.a, 2.b), the calibration (6.d) and the five values (17.b) */
+  units: { weight: 'g', length: 'mm', curve: 'mg/ml', zone: 'mm', row: 'P' },
+  /* who or what is measured, as a column in the R code of the guide and of 14.c; what a treatment is given to, in the R code of the calculator */
+  who: 'individual', nests: 'pots, cages, or dishes',
+  examples: null /* the example tables of the page for own data; null: those in data.js */
 };

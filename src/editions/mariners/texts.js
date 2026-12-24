@@ -3,8 +3,7 @@
 {
   merge(LANG.en, {
     ui: {
-      title: 'Intuitive Statistics for Mariners',
-      simulated: 'The data in this app are simulated and the numbers are invented, except for the ship damage data in 9.6, which come with R (MASS::ships). Nothing in this app is an operational limit.'
+      title: 'Intuitive Statistics for Mariners'
     },
     modules: { 1: 'Thinking statistically at sea', 9: 'Generalized linear models' },
     intro: {

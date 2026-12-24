@@ -1,11 +1,11 @@
 /* The exercises, the test guide, the page for own data, and the teaching mode. Every text must be complete, every right
    answer accepted, and every known mistake recognised. With a folder as argument it also writes the R code and the
-   example data there, so that they can be run. Run after node build.mjs: node test/tools.cjs [language] [folder] */
+   example data there, so that they can be run. Run after node build.mjs: [EDITION=mariners] node test/tools.cjs [language] [folder] */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const lang = process.argv[2] || 'en', dir = process.argv[3];
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1000, height: 900 }, locale: lang }), err = []; p.on('pageerror', e => err.push(e.stack)); p.on('console', m => m.type() === 'error' && err.push(m.text()));
-  const home = 'file://' + path.resolve(__dirname, '../dist/site/index.html'); await p.goto(home); await p.waitForTimeout(300);
+  const home = 'file://' + path.resolve(__dirname, `../dist/site/${process.env.EDITION ? process.env.EDITION + '/' : ''}index.html`); await p.goto(home); await p.waitForTimeout(300);
   const bad = await p.evaluate(() => {
     const bad = {}, BAD = /undefined|NaN|\{\w+\}|\[object|Infinity|\b(guide|data|work|ex|exp|ui)\.\w+\./, note = (k, x) => { bad[k] = bad[k] || String(x).slice(0, 300); }, chk = (k, s) => { if (!s || BAD.test(s)) note(k, s); };
     /* exercises */
@@ -26,7 +26,7 @@ const lang = process.argv[2] || 'en', dir = process.argv[3];
   const plan = await p.evaluate(() => { const o = []; let n = 0; for (const k in PLANS) for (const x of ['', '&loss=20&own=12', '&power=95&alpha=0.001&own=500']) { PL.loss = 0; PL.own = ''; PAGES.power('design=' + k + x); const t = $('main').innerText + $('#plan').innerHTML + $('#rcode').textContent, m = /.{0,50}(undefined|NaN|\{\w+\}|Infinity|\bplan\.\w+).{0,30}/.exec(t); n++; if (m || !$('.verdict')) o.push(k + x + ' ' + (m ? m[0] : 'no answer')); } PL.k = 'two'; PL.pw = 80; PL.a = .05; PL.loss = 0; PL.own = ''; planPage(); if (!/37/.test($('.verdict').innerText)) o.push('two groups should be 37'); return [n, o]; });
   plan[1].forEach(x => console.log('FAIL power', x)); if (plan[1].length) bad.power = 1; console.log(`${plan[0]} settings of the power calculator`);
   /* own data: every view of every example, with every setting */
-  let n = 0; for (const ex of ['perch', 'heart', 'seeds']) {
+  let n = 0; for (const ex of await p.evaluate(() => Object.keys(EXAMPLES))) {
     await p.evaluate(e => { DATA.d = null; location.hash = '#data'; dataPage(); }, ex); await p.waitForTimeout(50); await p.click(`[data-example="${ex}"]`); if (dir) fs.writeFileSync(path.join(dir, ex + '.csv'), await p.evaluate(e => EXAMPLES[e](), ex));
     for (const v of await p.$$eval('[data-view]:not(:disabled)', a => a.map(x => x.dataset.view))) {
       await p.click(`[data-view="${v}"]`); const look = async t => { const s = await p.evaluate(() => $('main').innerText + $('#rcode').textContent + $('#fig').innerHTML); n++; if (/undefined|NaN|\{\w+\}|\[object|Infinity/.test(s)) console.log('FAIL', ex, v, t, s.match(/.{60}(undefined|NaN|\{\w+\}|\[object|Infinity).{40}/s)?.[0]); const o = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (o > 0) console.log('FAIL too wide', ex, v, o); };

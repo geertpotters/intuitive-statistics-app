@@ -2,7 +2,6 @@
 'use strict';
 Object.assign(STORY, {
   site: 'https://geertpotters.github.io/intuitive-statistics-app/mariners/', file: 'mariners',
-  modules: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19], pages: [], /* the modules whose stories are ready; the other pages still tell biological stories */
   /* a small container ship, drawn like the fish of the biology edition: bow to the left when dir = 1 */
   glyph: (x, y, len, c, dir = 1, tip = '') => { const s = len / 20; return `<g class="${c}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(s * dir).toFixed(3)} ${s.toFixed(3)})"${tip ? ` data-tip="${esc(tip)}"` : ''}><path d="M-12 0H11.5L10.5 4.2H-9.4Z"/><path d="M-7.5-.6V-3.4H-4.2V-.6ZM-3.7-.6V-4.8H-.4V-.6ZM.1-.6V-3.9H3.4V-.6Z"/><path d="M5-.6V-6.4H8.6V-.6Z"/><circle class="eye" cx="6.8" cy="-4.8" r=".7"/></g>`; },
   one: { mu: 390, sd: 60, sdMin: 20, sdStep: 5, floor: 180, unit: 'min' },
@@ -21,5 +20,11 @@ Object.assign(STORY, {
     [195,194,199,233,215,211,226,211,232,229,220,196,205,220,198,189,212,224,213,205,221,225,227,216,221,216,206,202,201,220,214,233,216,248,223,222,209,207,223,221,189,212,231,203,215,231,219,215,215,214,213,244,216,217,235,245,240,228,220,218,229,189,225,228,220,222,222,228,236,220,250,207,224,217,222,241,239,234,218,245,211,229,216,208,252,218,220,250,216,227,222,221,258,222,221,230,222,217,222,213,265,257,260,265,271,262,259,274,268,276,259,249,270,257,235,272,262,267,277,251,259,280,258,265,269,268,268,270,260,259,291,276,269,268,299,273,250,270,260,262,264,250,250,286,256,268,262,261,276,256],
     [136,131,153,140,133,140,137,144,153,140,123,125,126,132,152,123,158,146,126,144,141,132,139,148,149,142,155,149,148,138,145,141,129,128,134,133,140,137,134,145,133,141,151,149,152,134,149,142,137,148,140,157,154,151,158,146,138,144,164,134,151,132,148,133,144,161,141,144,144,139,152,155,142,156,145,145,140,151,144,148,143,140,166,135,151,148,144,146,133,136,151,140,155,136,139,138,140,153,139,133,236,212,221,224,228,220,213,216,220,219,208,212,220,221,202,209,214,206,218,223,219,218,203,224,207,215,195,208,210,227,204,210,212,202,219,229,223,218,194,209,201,208,209,215,228,217,210,204,218,221]], div: [10, 10, 1, 10], unit: { km: .001, m: 1, ft: 3.281, cm: 100 }, def: 'm' },
   names: { risky: [['SEP2', 'SEPR2'], ['MAR1', 'MAIR1'], ['DEC1', 'DKCR1']], rest: ['OCT4', '2310009E13', '00421', 'ME01', 'DG2'], try: 'SEP9' },
-  messy: { group: 'place', unit: 'well', value: 'depth', a: 'fore', b: 'aft' }
+  messy: { group: 'place', unit: 'well', value: 'depth', a: 'fore', b: 'aft' },
+  units: { weight: 'min', length: 'min', curve: 'm', zone: 'mg/kg', row: 'L' }, who: 'unit', nests: 'ships, engines, or crews',
+  examples: {
+    calls() { const g = S.rng(11), o = ['port,arrival,hours_in_port,containers,deficiencies,delayed']; for (let i = 0; i < 72; i++) { const k = i % 3, h = Math.max(9, 24 + 2.5 * k + 5 * g.norm()), c = Math.max(20, -60 + 21 * h + 45 * g.norm()), d = g.negbin([1.5, 2.5, 4.5][k], 1.4); o.push([['Westport', 'Midport', 'Eastport'][k], g.u() < .5 ? 'night' : 'day', h.toFixed(1), c.toFixed(0), d, g.u() < S.logistic(-7.5 + .29 * h) ? 'yes' : 'no'].join()); } return o.join('\n'); },
+    engines() { const g = S.rng(12), o = ['engine,overhaul,reading,exhaust_temp']; for (let i = 0; i < 12; i++) { const a = 372 + 8 * g.norm() - (i > 5 ? 12 : 0); for (let j = 1; j <= 10; j++) o.push([`E${i + 1}`, i > 5 ? 'recent' : 'due', j, (a + 5 * g.norm()).toFixed(1)].join()); } return o.join('\n'); },
+    seals() { const g = S.rng(17), o = ['seal,water,leak_ml_h,temperature,month,failed']; for (let i = 0; i < 80; i++) { const p = i % 2, l = i % 4 > 1, m = 46 + 4 * g.norm(), t = (p ? 16 : 9) * gexp(g) + .3; o.push([p ? 'new' : 'standard', l ? 'salt' : 'fresh', (30 - (p ? 3 : 0) + (l ? 14 : 0) - (p && l ? 9 : 0) + .5 * (m - 46) + 5 * g.norm()).toFixed(1), m.toFixed(1), Math.min(24, t).toFixed(1), +(t <= 24)].join()); } return o.join('\n'); }
+  }
 });

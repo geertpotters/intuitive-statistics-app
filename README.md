@@ -2,7 +2,7 @@
 
 Interactive experiments that go with the course *Intuitive Statistics for Biologists*, for the web and for Android. The website is at https://geertpotters.github.io/intuitive-statistics-app/. Change a setting, watch what happens, and find out why. Each experiment also shows the matching R code (tidyverse).
 
-The edition for mariners, *Intuitive Statistics for Mariners*, tells the same statistics with stories for bridge officers, captains, pilots, and marine engineers: https://geertpotters.github.io/intuitive-statistics-app/mariners/. Modules 1 and 9 are ready, in English; the other modules follow.
+The edition for mariners, *Intuitive Statistics for Mariners*, tells the same statistics with stories for bridge officers, captains, pilots, and marine engineers: https://geertpotters.github.io/intuitive-statistics-app/mariners/. All 19 modules, the exercises, the test guide, and the calculator are ready in English; the other languages follow.
 
 The edition for biologists has 89 experiments, spread over the 19 modules of the course, exercises for every module, a guide to the right test, and a power calculator for eleven designs. The data are simulated, except for a few classical data sets that come with R (`PlantGrowth`, `iris`, `anscombe` and, for mariners, `MASS::ships`). The app asks for no permissions, works offline and records nothing.
 
@@ -34,7 +34,7 @@ The key is stored as two repository secrets, `SIGNING_KEY_BASE64` and `SIGNING_K
 
 ## Checks
 
-With `EDITION=mariners` in front, `dump`, `clicks`, `shots`, and `site` check that edition.
+With `EDITION=mariners` in front, `dump`, `clicks`, `shots`, `tools`, and `site` check that edition.
 
 | Command | What it checks |
 |---|---|

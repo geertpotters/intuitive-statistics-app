@@ -17,7 +17,7 @@ const plR = (k, o, a, pw) => {
     multi: () => [t(q(Math.abs(o.d)), q(o.sd), '', `sig.level = ${a} / ${o.k}`), `# n is the number per group; there are ${o.k + 1} groups`],
     main: () => [`n <- ${t(q(Math.abs(o.d)), q(o.sd))}$n`, 'ceiling(n / 2)      # per cell: each level of a factor is spread over two cells'],
     inter: () => [t(q(Math.abs(o.d)), `sqrt(2) * ${q(o.sd)}`), '# n is the number per cell'],
-    nested: () => [`sd_unit_mean <- sqrt(${q(o.sp)}^2 + ${q(o.ss)}^2 / ${o.m})`, t(q(Math.abs(o.d)), 'sd_unit_mean'), '# n is the number of pots, cages, or dishes per group'],
+    nested: () => [`sd_unit_mean <- sqrt(${q(o.sp)}^2 + ${q(o.ss)}^2 / ${o.m})`, t(q(Math.abs(o.d)), 'sd_unit_mean'), `# n is the number of ${STORY.nests} per group`],
     prop: () => [`power.prop.test(p1 = ${q(o.p1)}, p2 = ${q(o.p2)}, ${end})`, '# n is the number per group'],
     count: () => [`z2 <- (qnorm(1 - ${a} / 2) + qnorm(${pw}))^2`, `z2 * (1 / ${q(o.m1)} + 1 / ${q(o.m2)} + 2 / ${q(o.th)}) / log(${q(o.m1)} / ${q(o.m2)})^2      # per group`],
     surv: () => [`z2 <- (qnorm(1 - ${a} / 2) + qnorm(${pw}))^2`, `events <- ceiling(4 * z2 / log(${q(o.hr)})^2)`, 'events', `ceiling(events / ${q(o.ev / 100)})      # subjects, both groups together`],
